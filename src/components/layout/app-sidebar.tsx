@@ -29,12 +29,13 @@ import { SignInDialog } from "@/components/auth/sign-in-dialog";
 import { PromoteDialog } from "@/components/students/promote-dialog";
 import { AppTourDialog } from "@/components/tour/app-tour-dialog";
 
-const classItems = [
+type ClassItem = { label: string; href: string; standard: string; icon?: typeof GraduationCap };
+const classItems: ClassItem[] = [
   { label: "8th Class", href: "/class/8", standard: "8" },
   { label: "9th Class", href: "/class/9", standard: "9" },
   { label: "10th Class", href: "/class/10", standard: "10" },
   { label: "Graduated", href: "/class/graduated", standard: "graduated", icon: GraduationCap },
-] as const;
+];
 
 export function AppSidebar() {
   const { state } = useSidebar();
