@@ -9,9 +9,6 @@ import {
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
-import { ThemeProvider } from "@/components/theme-provider";
-import { AuthProvider } from "@/contexts/auth-context";
-import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
   return (
@@ -45,7 +42,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           This page didn't load
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">{error.message}</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <div className="mt-6">
           <button
             onClick={() => {
               router.invalidate();
@@ -55,12 +52,6 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           >
             Try again
           </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
-          </a>
         </div>
       </div>
     </div>
@@ -73,18 +64,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "GHS Kotabagi — Student Portal" },
-      {
-        name: "description",
-        content:
-          "Modern AI-powered student portal: profiles, attendance, mood monitoring, and reports.",
-      },
-      { property: "og:title", content: "GHS Kotabagi — Student Portal" },
-      {
-        property: "og:description",
-        content:
-          "AI-powered student management with face recognition attendance and class mood monitoring.",
-      },
-      { property: "og:type", content: "website" },
+      { name: "description", content: "Modern AI-powered student portal." },
     ],
     links: [{ rel: "stylesheet", href: appCss }],
   }),
@@ -112,12 +92,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <AuthProvider>
-          <Outlet />
-          <Toaster richColors position="bottom-center" />
-        </AuthProvider>
-      </ThemeProvider>
+      <Outlet />
     </QueryClientProvider>
   );
 }
