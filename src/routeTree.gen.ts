@@ -9,50 +9,215 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppMoodRouteImport } from './routes/_app/mood'
+import { Route as AppAttendanceRouteImport } from './routes/_app/attendance'
+import { Route as AppStudentStudentIdRouteImport } from './routes/_app/student.$studentId'
+import { Route as AppClassClassIdRouteImport } from './routes/_app/class.$classId'
+import { Route as AppAttendanceClassIdRouteImport } from './routes/_app/attendance.$classId'
+import { Route as AppStudentsClassIdGenderRouteImport } from './routes/_app/students.$classId.$gender'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoodRoute = AppMoodRouteImport.update({
+  id: '/mood',
+  path: '/mood',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAttendanceRoute = AppAttendanceRouteImport.update({
+  id: '/attendance',
+  path: '/attendance',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStudentStudentIdRoute = AppStudentStudentIdRouteImport.update({
+  id: '/student/$studentId',
+  path: '/student/$studentId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppClassClassIdRoute = AppClassClassIdRouteImport.update({
+  id: '/class/$classId',
+  path: '/class/$classId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAttendanceClassIdRoute = AppAttendanceClassIdRouteImport.update({
+  id: '/$classId',
+  path: '/$classId',
+  getParentRoute: () => AppAttendanceRoute,
+} as any)
+const AppStudentsClassIdGenderRoute =
+  AppStudentsClassIdGenderRouteImport.update({
+    id: '/students/$classId/$gender',
+    path: '/students/$classId/$gender',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AppIndexRoute
+  '/attendance': typeof AppAttendanceRouteWithChildren
+  '/mood': typeof AppMoodRoute
+  '/attendance/$classId': typeof AppAttendanceClassIdRoute
+  '/class/$classId': typeof AppClassClassIdRoute
+  '/student/$studentId': typeof AppStudentStudentIdRoute
+  '/students/$classId/$gender': typeof AppStudentsClassIdGenderRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/attendance': typeof AppAttendanceRouteWithChildren
+  '/mood': typeof AppMoodRoute
+  '/': typeof AppIndexRoute
+  '/attendance/$classId': typeof AppAttendanceClassIdRoute
+  '/class/$classId': typeof AppClassClassIdRoute
+  '/student/$studentId': typeof AppStudentStudentIdRoute
+  '/students/$classId/$gender': typeof AppStudentsClassIdGenderRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/_app/attendance': typeof AppAttendanceRouteWithChildren
+  '/_app/mood': typeof AppMoodRoute
+  '/_app/': typeof AppIndexRoute
+  '/_app/attendance/$classId': typeof AppAttendanceClassIdRoute
+  '/_app/class/$classId': typeof AppClassClassIdRoute
+  '/_app/student/$studentId': typeof AppStudentStudentIdRoute
+  '/_app/students/$classId/$gender': typeof AppStudentsClassIdGenderRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/attendance'
+    | '/mood'
+    | '/attendance/$classId'
+    | '/class/$classId'
+    | '/student/$studentId'
+    | '/students/$classId/$gender'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/attendance'
+    | '/mood'
+    | '/'
+    | '/attendance/$classId'
+    | '/class/$classId'
+    | '/student/$studentId'
+    | '/students/$classId/$gender'
+  id:
+    | '__root__'
+    | '/_app'
+    | '/_app/attendance'
+    | '/_app/mood'
+    | '/_app/'
+    | '/_app/attendance/$classId'
+    | '/_app/class/$classId'
+    | '/_app/student/$studentId'
+    | '/_app/students/$classId/$gender'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/': {
+      id: '/_app/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/mood': {
+      id: '/_app/mood'
+      path: '/mood'
+      fullPath: '/mood'
+      preLoaderRoute: typeof AppMoodRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/attendance': {
+      id: '/_app/attendance'
+      path: '/attendance'
+      fullPath: '/attendance'
+      preLoaderRoute: typeof AppAttendanceRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/student/$studentId': {
+      id: '/_app/student/$studentId'
+      path: '/student/$studentId'
+      fullPath: '/student/$studentId'
+      preLoaderRoute: typeof AppStudentStudentIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/class/$classId': {
+      id: '/_app/class/$classId'
+      path: '/class/$classId'
+      fullPath: '/class/$classId'
+      preLoaderRoute: typeof AppClassClassIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/attendance/$classId': {
+      id: '/_app/attendance/$classId'
+      path: '/$classId'
+      fullPath: '/attendance/$classId'
+      preLoaderRoute: typeof AppAttendanceClassIdRouteImport
+      parentRoute: typeof AppAttendanceRoute
+    }
+    '/_app/students/$classId/$gender': {
+      id: '/_app/students/$classId/$gender'
+      path: '/students/$classId/$gender'
+      fullPath: '/students/$classId/$gender'
+      preLoaderRoute: typeof AppStudentsClassIdGenderRouteImport
+      parentRoute: typeof AppRoute
     }
   }
 }
 
+interface AppAttendanceRouteChildren {
+  AppAttendanceClassIdRoute: typeof AppAttendanceClassIdRoute
+}
+
+const AppAttendanceRouteChildren: AppAttendanceRouteChildren = {
+  AppAttendanceClassIdRoute: AppAttendanceClassIdRoute,
+}
+
+const AppAttendanceRouteWithChildren = AppAttendanceRoute._addFileChildren(
+  AppAttendanceRouteChildren,
+)
+
+interface AppRouteChildren {
+  AppAttendanceRoute: typeof AppAttendanceRouteWithChildren
+  AppMoodRoute: typeof AppMoodRoute
+  AppIndexRoute: typeof AppIndexRoute
+  AppClassClassIdRoute: typeof AppClassClassIdRoute
+  AppStudentStudentIdRoute: typeof AppStudentStudentIdRoute
+  AppStudentsClassIdGenderRoute: typeof AppStudentsClassIdGenderRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppAttendanceRoute: AppAttendanceRouteWithChildren,
+  AppMoodRoute: AppMoodRoute,
+  AppIndexRoute: AppIndexRoute,
+  AppClassClassIdRoute: AppClassClassIdRoute,
+  AppStudentStudentIdRoute: AppStudentStudentIdRoute,
+  AppStudentsClassIdGenderRoute: AppStudentsClassIdGenderRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
