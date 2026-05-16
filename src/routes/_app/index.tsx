@@ -1,0 +1,171 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useStudents, useAttendanceForDate } from "@/hooks/use-students";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Users, GraduationCap, UserCheck, Sparkles } from "lucide-react";
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
+} from "recharts";
+import { useMemo } from "react";
+import { format } from "date-fns";
+
+export const Route = createFileRoute("/_app/")({
+  component: Dashboard,
+});
+
+function Dashboard() {
+  const { data: students = [] } = useStudents();
+  const today = format(new Date(), "yyyy-MM-dd");
+  const { data: attendance = [] } = useAttendanceForDate(today);
+
+  const stats = useMemo(() => {
+    const total = students.length;
+    const byClass = (cls: string) =>
+      students.filter((s) => s.standard === cls).length;
+    return {
+      total,
+      c8: byClass("8"),
+      c9: byClass("9"),
+      c10: byClass("10"),
+      presentToday: attendance.length,
+    };
+  }, [students, attendance]);
+
+  const classData = [
+    { name: "Class 8", count: stats.c8 },
+    { name: "Class 9", count: stats.c9 },
+    { name: "Class 10", count: stats.c10 },
+  ];
+
+  const genderData = [
+    { name: "Boys", value: students.filter((s) => s.gender === "male").length },
+    { name: "Girls", value: students.filter((s) => s.gender === "female").length },
+  ];
+  const COLORS = ["hsl(217 91% 60%)", "hsl(330 81% 60%)"];
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
+        <p className="text-sm text-muted-foreground">
+          Real-time overview of students and today's attendance.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <StatCard label="Total Students" value={stats.total} Icon={Users} />
+        <StatCard label="Class 8" value={stats.c8} Icon={GraduationCap} />
+        <StatCard label="Class 9" value={stats.c9} Icon={GraduationCap} />
+        <StatCard label="Class 10" value={stats.c10} Icon={GraduationCap} />
+      </div>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="flex items-center gap-2">
+            <UserCheck className="h-5 w-5 text-primary" /> Today's Attendance
+          </CardTitle>
+          <span className="text-sm text-muted-foreground">
+            {stats.presentToday} present
+          </span>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          {(["8", "9", "10"] as const).map((cls) => {
+            const present = attendance.filter((a: any) => a.class === cls).length;
+            const total = students.filter((s) => s.standard === cls).length;
+            return (
+              <Link
+                key={cls}
+                to="/attendance/$classId"
+                params={{ classId: cls }}
+                className="rounded-lg border p-4 transition hover:bg-accent"
+              >
+                <div className="text-sm text-muted-foreground">Class {cls}</div>
+                <div className="text-2xl font-bold">
+                  {present}/{total}
+                </div>
+                <div className="text-xs text-primary">View report →</div>
+              </Link>
+            );
+          })}
+        </CardContent>
+      </Card>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Class Distribution</CardTitle>
+          </CardHeader>
+          <CardContent style={{ height: 260 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={classData}>
+                <XAxis dataKey="name" />
+                <YAxis allowDecimals={false} />
+                <Tooltip />
+                <Bar dataKey="count" fill="hsl(217 91% 60%)" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-primary" /> Gender Split
+            </CardTitle>
+          </CardHeader>
+          <CardContent style={{ height: 260 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={genderData}
+                  dataKey="value"
+                  nameKey="name"
+                  outerRadius={80}
+                  label
+                >
+                  {genderData.map((_, i) => (
+                    <Cell key={i} fill={COLORS[i % COLORS.length]} />
+                  ))}
+                </Pie>
+                <Legend />
+                <Tooltip />
+              </PieChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function StatCard({
+  label,
+  value,
+  Icon,
+}: {
+  label: string;
+  value: number;
+  Icon: any;
+}) {
+  return (
+    <Card>
+      <CardContent className="flex items-center gap-3 p-4">
+        <div className="rounded-lg bg-primary/10 p-2">
+          <Icon className="h-5 w-5 text-primary" />
+        </div>
+        <div>
+          <div className="text-xs text-muted-foreground">{label}</div>
+          <div className="text-2xl font-bold">{value}</div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
