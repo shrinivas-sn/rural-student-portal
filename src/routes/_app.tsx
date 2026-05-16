@@ -1,0 +1,239 @@
+import { createFileRoute, Outlet, Link, useRouterState } from "@tanstack/react-router";
+import {
+  LayoutDashboard,
+  ScanFace,
+  Smile,
+  ArrowUpCircle,
+  LogIn,
+  LogOut,
+  HelpCircle,
+  Sun,
+  Moon,
+  Mic,
+  GraduationCap,
+} from "lucide-react";
+import { useState } from "react";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+  SidebarHeader,
+  SidebarFooter,
+} from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/contexts/auth-context";
+import { useTheme } from "@/contexts/theme-context";
+import { useVoiceCommand } from "@/hooks/use-voice-command";
+import { useRouter } from "@tanstack/react-router";
+import { SignInDialog } from "@/components/auth/sign-in-dialog";
+import { AppTourDialog } from "@/components/tour/app-tour-dialog";
+import { PromoteDialog } from "@/components/students/promote-dialog";
+
+export const Route = createFileRoute("/_app")({
+  component: AppLayout,
+});
+
+function AppLayout() {
+  return (
+    <SidebarProvider>
+      <div className="flex min-h-screen w-full bg-background">
+        <AppSidebar />
+        <div className="flex flex-1 flex-col">
+          <Header />
+          <main className="flex-1 p-4 md:p-6">
+            <Outlet />
+          </main>
+        </div>
+      </div>
+    </SidebarProvider>
+  );
+}
+
+const classes = [
+  { id: "8", label: "Class 8" },
+  { id: "9", label: "Class 9" },
+  { id: "10", label: "Class 10" },
+];
+
+function AppSidebar() {
+  const { user, isDemoMode, signOut } = useAuth();
+  const pathname = useRouterState({ select: (r) => r.location.pathname });
+  const [tourOpen, setTourOpen] = useState(false);
+  const [signInOpen, setSignInOpen] = useState(false);
+  const [promoteOpen, setPromoteOpen] = useState(false);
+
+  return (
+    <>
+      <Sidebar collapsible="icon">
+        <SidebarHeader>
+          <div className="flex items-center gap-2 px-2 py-2">
+            <GraduationCap className="h-6 w-6 text-primary" />
+            <span className="font-semibold">Student Portal</span>
+          </div>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Overview</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild isActive={pathname === "/"}>
+                    <Link to="/">
+                      <LayoutDashboard />
+                      <span>Dashboard</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+
+          <SidebarGroup>
+            <SidebarGroupLabel>Classes</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {classes.map((c) => (
+                  <SidebarMenuItem key={c.id}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={pathname === `/class/${c.id}`}
+                    >
+                      <Link to="/class/$classId" params={{ classId: c.id }}>
+                        <GraduationCap />
+                        <span>{c.label}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+
+          <SidebarGroup>
+            <SidebarGroupLabel>AI Tools</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild isActive={pathname === "/attendance"}>
+                    <Link to="/attendance">
+                      <ScanFace />
+                      <span>Mark Attendance</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild isActive={pathname === "/mood"}>
+                    <Link to="/mood">
+                      <Smile />
+                      <span>Class Mood</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+
+          <SidebarGroup>
+            <SidebarGroupLabel>Admin</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    onClick={() => setPromoteOpen(true)}
+                    disabled={isDemoMode}
+                  >
+                    <ArrowUpCircle />
+                    <span>Promote Students</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton onClick={() => setTourOpen(true)}>
+                    <HelpCircle />
+                    <span>User Guide</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+        <SidebarFooter>
+          {user ? (
+            <SidebarMenuButton onClick={() => signOut()}>
+              <LogOut />
+              <span className="truncate">Sign out</span>
+            </SidebarMenuButton>
+          ) : (
+            <SidebarMenuButton onClick={() => setSignInOpen(true)}>
+              <LogIn />
+              <span>Staff Access</span>
+            </SidebarMenuButton>
+          )}
+        </SidebarFooter>
+      </Sidebar>
+
+      <SignInDialog open={signInOpen} onOpenChange={setSignInOpen} />
+      <AppTourDialog open={tourOpen} onOpenChange={setTourOpen} />
+      <PromoteDialog open={promoteOpen} onOpenChange={setPromoteOpen} />
+    </>
+  );
+}
+
+function Header() {
+  const { isDemoMode, user } = useAuth();
+  const { theme, toggle } = useTheme();
+  const router = useRouter();
+  const { isListening, toggle: toggleVoice } = useVoiceCommand((intent) => {
+    if (intent.kind === "navigate") {
+      if (intent.to === "dashboard") router.navigate({ to: "/" });
+      if (intent.to === "attendance") router.navigate({ to: "/attendance" });
+      if (intent.to === "mood") router.navigate({ to: "/mood" });
+    }
+    if (intent.kind === "start" && intent.what === "attendance") {
+      router.navigate({ to: "/attendance" });
+    }
+    if (intent.kind === "start" && intent.what === "mood") {
+      router.navigate({ to: "/mood" });
+    }
+    if (intent.kind === "download-report") {
+      router.navigate({
+        to: "/attendance/$classId",
+        params: { classId: intent.classId },
+      });
+    }
+  });
+
+  return (
+    <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-border bg-background/80 px-4 backdrop-blur">
+      <SidebarTrigger />
+      <div className="ml-2 flex items-center gap-2">
+        <h1 className="text-base font-semibold md:text-lg">GHS Kotabagi</h1>
+        {isDemoMode ? (
+          <Badge variant="secondary">Demo Mode</Badge>
+        ) : (
+          <Badge>Admin: {user?.displayName?.split(" ")[0]}</Badge>
+        )}
+      </div>
+      <div className="ml-auto flex items-center gap-1">
+        <Button
+          variant={isListening ? "default" : "ghost"}
+          size="icon"
+          onClick={toggleVoice}
+          title="Voice command"
+        >
+          <Mic className="h-4 w-4" />
+        </Button>
+        <Button variant="ghost" size="icon" onClick={toggle} title="Toggle theme">
+          {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+        </Button>
+      </div>
+    </header>
+  );
+}
