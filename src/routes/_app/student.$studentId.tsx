@@ -180,14 +180,14 @@ function StudentProfile() {
           </div>
           <div className="flex flex-wrap gap-2">
             <FaceScanButton
-              disabled={isDemoMode || !s.profilePicUrl}
+              disabled={!s.profilePicUrl}
               imageUrl={s.profilePicUrl}
               onDescriptor={(d) => update({ faceDescriptor: d })}
             />
-            <Button onClick={handleSave} disabled={isDemoMode || save.isPending}>
+            <Button onClick={handleSave} disabled={save.isPending}>
               <Save className="mr-1 h-4 w-4" /> Save
             </Button>
-            <DeleteButton onConfirm={handleDelete} disabled={isDemoMode} />
+            {!isNew && <DeleteButton onConfirm={handleDelete} disabled={false} />}
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -197,7 +197,6 @@ function StudentProfile() {
               type="file"
               accept="image/*"
               onChange={handleProfilePic}
-              disabled={isDemoMode}
             />
           </div>
 
