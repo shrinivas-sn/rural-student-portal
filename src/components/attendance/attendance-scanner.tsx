@@ -34,6 +34,11 @@ export function AttendanceScanner() {
 
   const start = async () => {
     try {
+      // Request camera FIRST, synchronously within the user gesture, so the
+      // browser preserves the gesture context and shows the permission prompt.
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      streamRef.current = stream;
+
       const faceapi = await getFaceApi();
       const labeled = students
         .filter((s) => s.faceDescriptor && s.faceDescriptor.length)
@@ -45,12 +50,10 @@ export function AttendanceScanner() {
         );
       if (labeled.length === 0) {
         toast.error("No student face descriptors found. Scan faces in profiles first.");
+        stop();
         return;
       }
       matcherRef.current = new faceapi.FaceMatcher(labeled, FACE_MATCH_THRESHOLD);
-
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-      streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         await videoRef.current.play();

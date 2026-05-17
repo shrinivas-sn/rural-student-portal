@@ -33,9 +33,11 @@ export function MoodMonitor() {
 
   const start = async () => {
     try {
-      const faceapi = await getFaceApi();
+      // Acquire camera first inside the user gesture before any other awaits
+      // so the browser keeps the permission prompt tied to the click.
       const stream = await navigator.mediaDevices.getUserMedia({ video: true });
       streamRef.current = stream;
+      const faceapi = await getFaceApi();
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         await videoRef.current.play();
