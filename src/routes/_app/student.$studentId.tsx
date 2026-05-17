@@ -43,22 +43,41 @@ import {
 import type { CustomField, Student, StudentDocument } from "@/lib/types";
 import { getFaceApi } from "@/lib/face-api";
 
+type NewSearch = { class?: string; gender?: string };
+
 export const Route = createFileRoute("/_app/student/$studentId")({
+  validateSearch: (s: Record<string, unknown>): NewSearch => ({
+    class: typeof s.class === "string" ? s.class : undefined,
+    gender: typeof s.gender === "string" ? s.gender : undefined,
+  }),
   component: StudentProfile,
 });
 
 function StudentProfile() {
   const { studentId } = Route.useParams();
+  const search = Route.useSearch();
+  const isNew = studentId === "new";
   const navigate = useNavigate();
-  const original = useStudentById(studentId);
+  const original = useStudentById(isNew ? null : studentId);
   const { isDemoMode } = useAuth();
   const save = useSaveStudent();
   const remove = useDeleteStudent();
-  const [s, setS] = useState<Partial<Student> | null>(null);
+  const [s, setS] = useState<Partial<Student> | null>(
+    isNew
+      ? {
+          name: "",
+          rollNumber: "",
+          standard: (search.class as Student["standard"]) ?? "8",
+          gender: (search.gender as Student["gender"]) ?? "male",
+          customFields: [],
+          documents: [],
+        }
+      : null,
+  );
 
   useEffect(() => {
-    if (original) setS(original);
-  }, [original]);
+    if (!isNew && original) setS(original);
+  }, [original, isNew]);
 
   if (!s) {
     return <div className="text-sm text-muted-foreground">Loading student...</div>;
@@ -67,9 +86,23 @@ function StudentProfile() {
   const update = (patch: Partial<Student>) => setS((cur) => ({ ...cur!, ...patch }));
 
   const handleSave = async () => {
+    if (!s.name?.trim()) {
+      toast.error("Name is required.");
+      return;
+    }
     try {
-      await save.mutateAsync({ id: studentId, data: s });
+      const newId = await save.mutateAsync({
+        id: isNew ? null : studentId,
+        data: s,
+      });
       toast.success("Saved.");
+      if (isNew) {
+        navigate({
+          to: "/student/$studentId",
+          params: { studentId: newId },
+          replace: true,
+        });
+      }
     } catch (e) {
       toast.error((e as Error).message);
     }
