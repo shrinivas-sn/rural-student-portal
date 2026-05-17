@@ -28,6 +28,7 @@ function StudentsList() {
   const fileRef = useRef<HTMLInputElement>(null);
   const bulkAdd = useBulkAddStudents();
   const save = useSaveStudent();
+  void save;
 
   const list = useMemo(
     () =>
