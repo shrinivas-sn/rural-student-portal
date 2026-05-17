@@ -26,8 +26,6 @@ function StudentsList() {
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
   const bulkAdd = useBulkAddStudents();
-  const save = useSaveStudent();
-  void save;
 
   const list = useMemo(
     () =>
@@ -41,19 +39,12 @@ function StudentsList() {
     [students, classId, gender, q],
   );
 
-  const handleAdd = async () => {
-    try {
-      const id = await save.mutateAsync({
-        data: {
-          name: "New Student",
-          standard: classId as StudentStandard,
-          gender: gender as StudentGender,
-        },
-      });
-      navigate({ to: "/student/$studentId", params: { studentId: id } });
-    } catch (e) {
-      toast.error((e as Error).message);
-    }
+  const handleAdd = () => {
+    navigate({
+      to: "/student/$studentId",
+      params: { studentId: "new" },
+      search: { class: classId, gender },
+    });
   };
 
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
