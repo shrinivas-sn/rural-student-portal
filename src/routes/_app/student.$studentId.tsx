@@ -272,13 +272,13 @@ function StudentProfile() {
 
           <CustomFieldsSection
             fields={s.customFields ?? []}
-            disabled={isDemoMode}
+            disabled={false}
             onChange={(customFields) => update({ customFields })}
           />
 
           <DocumentsSection
             docs={s.documents ?? []}
-            disabled={isDemoMode}
+            disabled={false}
             onAdd={handleDocUpload}
             onRemove={(id) =>
               update({ documents: (s.documents ?? []).filter((d) => d.id !== id) })
