@@ -69,7 +69,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "GHS Kotabagi — Student Portal" },
       { name: "description", content: "Modern AI-powered student portal." },
     ],
-    links: [{ rel: "stylesheet", href: appCss }],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", type: "image/png", href: "/images/app-logo.png" },
+      { rel: "apple-touch-icon", href: "/images/app-logo.png" },
+    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,
