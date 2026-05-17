@@ -59,7 +59,7 @@ function StudentProfile() {
   const isNew = studentId === "new";
   const navigate = useNavigate();
   const original = useStudentById(isNew ? null : studentId);
-  const { isDemoMode } = useAuth();
+  void useAuth;
   const save = useSaveStudent();
   const remove = useDeleteStudent();
   const [s, setS] = useState<Partial<Student> | null>(
