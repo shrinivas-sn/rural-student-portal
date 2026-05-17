@@ -12,7 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { exportStudentsCsv, parseStudentsCsv } from "@/lib/csv";
 import { Plus, Upload, Download, Search } from "lucide-react";
 import { toast } from "sonner";
-import type { StudentGender, StudentStandard } from "@/lib/types";
+
 
 export const Route = createFileRoute("/_app/students/$classId/$gender")({
   component: StudentsList,
