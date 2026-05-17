@@ -3,7 +3,6 @@ import { useMemo, useRef, useState } from "react";
 import {
   useStudents,
   useBulkAddStudents,
-  useSaveStudent,
 } from "@/hooks/use-students";
 import { useAuth } from "@/contexts/auth-context";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,7 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { exportStudentsCsv, parseStudentsCsv } from "@/lib/csv";
 import { Plus, Upload, Download, Search } from "lucide-react";
 import { toast } from "sonner";
-import type { StudentGender, StudentStandard } from "@/lib/types";
+
 
 export const Route = createFileRoute("/_app/students/$classId/$gender")({
   component: StudentsList,
@@ -27,7 +26,6 @@ function StudentsList() {
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
   const bulkAdd = useBulkAddStudents();
-  const save = useSaveStudent();
 
   const list = useMemo(
     () =>
@@ -41,19 +39,12 @@ function StudentsList() {
     [students, classId, gender, q],
   );
 
-  const handleAdd = async () => {
-    try {
-      const id = await save.mutateAsync({
-        data: {
-          name: "New Student",
-          standard: classId as StudentStandard,
-          gender: gender as StudentGender,
-        },
-      });
-      navigate({ to: "/student/$studentId", params: { studentId: id } });
-    } catch (e) {
-      toast.error((e as Error).message);
-    }
+  const handleAdd = () => {
+    navigate({
+      to: "/student/$studentId",
+      params: { studentId: "new" },
+      search: { class: classId, gender },
+    });
   };
 
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -109,7 +100,7 @@ function StudentsList() {
             className="hidden"
             onChange={handleImport}
           />
-          <Button size="sm" onClick={handleAdd} disabled={isDemoMode}>
+          <Button size="sm" onClick={handleAdd}>
             <Plus className="mr-1 h-4 w-4" /> Add Student
           </Button>
         </div>
