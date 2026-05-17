@@ -100,7 +100,7 @@ function StudentsList() {
             className="hidden"
             onChange={handleImport}
           />
-          <Button size="sm" onClick={handleAdd} disabled={isDemoMode}>
+          <Button size="sm" onClick={handleAdd}>
             <Plus className="mr-1 h-4 w-4" /> Add Student
           </Button>
         </div>
