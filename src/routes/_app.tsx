@@ -74,9 +74,18 @@ function AppSidebar() {
     <>
       <Sidebar collapsible="icon">
         <SidebarHeader>
-          <div className="flex items-center gap-2 px-2 py-2">
-            <GraduationCap className="h-6 w-6 text-primary" />
-            <span className="font-semibold">Student Portal</span>
+          <div className="flex items-center gap-2.5 px-2 py-2">
+            <img
+              src="/images/app-logo.png"
+              alt="Student Portal"
+              className="h-8 w-8 rounded-md object-contain ring-1 ring-border"
+            />
+            <div className="flex flex-col leading-tight">
+              <span className="text-sm font-semibold">Student Portal</span>
+              <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                GHS Kotabagi
+              </span>
+            </div>
           </div>
         </SidebarHeader>
         <SidebarContent>
