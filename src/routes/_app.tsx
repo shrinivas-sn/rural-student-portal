@@ -220,14 +220,30 @@ function Header() {
   });
 
   return (
-    <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-border bg-background/80 px-4 backdrop-blur">
-      <SidebarTrigger />
-      <div className="ml-2 flex items-center gap-2">
-        <h1 className="text-base font-semibold md:text-lg">GHS Kotabagi</h1>
+    <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-border bg-gradient-to-r from-background via-background to-muted/30 px-3 backdrop-blur-md md:px-5">
+      <SidebarTrigger className="shrink-0" />
+      <div className="flex items-center gap-3">
+        <img
+          src="/images/school-logo.jpg"
+          alt="GHS Kotabagi"
+          className="h-10 w-10 rounded-full object-cover shadow-sm ring-2 ring-primary/20"
+        />
+        <div className="flex flex-col leading-tight">
+          <h1 className="text-sm font-semibold tracking-tight md:text-base">
+            GHS Kotabagi
+          </h1>
+          <span className="hidden text-[11px] text-muted-foreground sm:inline">
+            Government High School
+          </span>
+        </div>
         {isDemoMode ? (
-          <Badge variant="secondary">Demo Mode</Badge>
+          <Badge variant="secondary" className="ml-1 hidden sm:inline-flex">
+            Demo Mode
+          </Badge>
         ) : (
-          <Badge>Admin: {user?.displayName?.split(" ")[0]}</Badge>
+          <Badge className="ml-1 hidden sm:inline-flex">
+            {user?.displayName?.split(" ")[0] ?? "Admin"}
+          </Badge>
         )}
       </div>
       <div className="ml-auto flex items-center gap-1">
@@ -236,10 +252,17 @@ function Header() {
           size="icon"
           onClick={toggleVoice}
           title="Voice command"
+          className="rounded-full"
         >
           <Mic className="h-4 w-4" />
         </Button>
-        <Button variant="ghost" size="icon" onClick={toggle} title="Toggle theme">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={toggle}
+          title="Toggle theme"
+          className="rounded-full"
+        >
           {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </Button>
       </div>
