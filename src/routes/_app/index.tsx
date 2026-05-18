@@ -53,10 +53,10 @@ function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-sm text-muted-foreground">
-          Real-time overview of students and today's attendance.
+      <div className="rounded-2xl bg-gradient-primary p-6 text-primary-foreground shadow-elegant">
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Welcome back</h1>
+        <p className="mt-1 text-sm opacity-90">
+          Real-time overview of students and today's attendance at GHS Kotabagi.
         </p>
       </div>
 
