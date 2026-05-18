@@ -85,13 +85,13 @@ function Dashboard() {
                 key={cls}
                 to="/attendance/$classId"
                 params={{ classId: cls }}
-                className="rounded-lg border p-4 transition hover:bg-accent"
+                className="group rounded-xl border border-border/60 bg-card p-4 shadow-soft transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-elegant"
               >
-                <div className="text-sm text-muted-foreground">Class {cls}</div>
-                <div className="text-2xl font-bold">
-                  {present}/{total}
+                <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Class {cls}</div>
+                <div className="mt-1 text-2xl font-bold tracking-tight">
+                  {present}<span className="text-base font-normal text-muted-foreground">/{total}</span>
                 </div>
-                <div className="text-xs text-primary">View report →</div>
+                <div className="mt-1 text-xs font-medium text-primary transition-transform group-hover:translate-x-0.5">View report →</div>
               </Link>
             );
           })}
