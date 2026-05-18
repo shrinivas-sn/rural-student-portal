@@ -86,40 +86,40 @@ src/
 
 | # | Task | Priority | Plan File |
 |---|---|---|---|
-| 1 | Mobile bottom navigation bar | 🔴 Critical | `MOBILE-AND-RESPONSIVE-PLAN.md` |
-| 2 | Hide sidebar on mobile | 🔴 Critical | `MOBILE-AND-RESPONSIVE-PLAN.md` |
-| 3 | Student profile buttons — mobile overflow fix | 🔴 Critical | `MOBILE-AND-RESPONSIVE-PLAN.md` |
-| 4 | Attendance table — horizontal scroll wrapper | 🔴 Critical | `MOBILE-AND-RESPONSIVE-PLAN.md` |
-| 5 | Back buttons → proper touch targets | 🟠 High | `MOBILE-AND-RESPONSIVE-PLAN.md` |
-| 6 | Dashboard attendance cards — tap feedback | 🟠 High | `MOBILE-AND-RESPONSIVE-PLAN.md` |
-| 7 | Swipe gestures on student list | 🟡 Medium | `MOBILE-AND-RESPONSIVE-PLAN.md` |
-| 8 | Pull-to-refresh on student list | 🟡 Medium | `MOBILE-AND-RESPONSIVE-PLAN.md` |
-| 9 | Skeleton loading states (profile, list, dashboard) | 🟠 High | `UX-FEATURES-AND-DATA-PLAN.md` |
-| 10 | Auto-detect system dark mode + localStorage persist | 🟠 High | `UX-FEATURES-AND-DATA-PLAN.md` |
-| 11 | Confirmation toast with Undo on delete | 🟠 High | `UX-FEATURES-AND-DATA-PLAN.md` |
-| 12 | Onboarding flow for fresh/empty setup | 🟡 Medium | `UX-FEATURES-AND-DATA-PLAN.md` |
-| 13 | Better empty state for student list | 🟡 Medium | `UX-FEATURES-AND-DATA-PLAN.md` |
-| 14 | Print-friendly stylesheet | 🟡 Medium | `UX-FEATURES-AND-DATA-PLAN.md` |
-| 15 | Page transition animations (fade-in) | 🟡 Medium | `UX-FEATURES-AND-DATA-PLAN.md` |
-| 16 | Global student search — Command dialog | 🟢 Feature | `UX-FEATURES-AND-DATA-PLAN.md` |
-| 17 | Student PDF profile download | 🟢 Feature | `UX-FEATURES-AND-DATA-PLAN.md` |
-| 18 | Attendance history calendar (per student) | 🟢 Feature | `UX-FEATURES-AND-DATA-PLAN.md` |
-| 19 | Notice board / announcements page | 🟢 Feature | `UX-FEATURES-AND-DATA-PLAN.md` |
-| 20 | Floating "Quick Scan" FAB button | 🟢 Feature | `UX-FEATURES-AND-DATA-PLAN.md` |
-| 21 | Monthly attendance summary view | 🟢 Feature | `UX-FEATURES-AND-DATA-PLAN.md` |
-| 22 | Low attendance alerts (< 75% flagging) | 🟢 Feature | `UX-FEATURES-AND-DATA-PLAN.md` |
-| 23 | Bulk student edit mode | 🟢 Feature | `UX-FEATURES-AND-DATA-PLAN.md` |
-| 24 | Full class monthly PDF report | 🟢 Feature | `UX-FEATURES-AND-DATA-PLAN.md` |
-| 25 | Auto sign-out after inactivity | 🟠 High | `SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md` |
-| 26 | Role-based access (principal vs teacher) | 🟠 High | `SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md` |
-| 27 | Auth guard on layout (defensive check) | 🟡 Medium | `SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md` |
-| 28 | Lazy load face-api.js models | 🟠 High | `SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md` |
-| 29 | Student photo thumbnail optimization | 🟡 Medium | `SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md` |
-| 30 | PWA / Offline support | 🟢 Feature | `SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md` |
-| 31 | Fix attendance staleTime for past dates | 🟡 Medium | `SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md` |
-| 32 | Keyboard navigation audit | 🟡 Medium | `SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md` |
-| 33 | Screen reader / ARIA improvements | 🟡 Medium | `SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md` |
-| 34 | Kannada language support (i18n) | 🟢 Feature | `SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md` |
+| 1 | Mobile bottom navigation bar | 🔴 Critical | `18-5-26-MOBILE-AND-RESPONSIVE-PLAN.md` |
+| 2 | Hide sidebar on mobile | 🔴 Critical | `18-5-26-MOBILE-AND-RESPONSIVE-PLAN.md` |
+| 3 | Student profile buttons — mobile overflow fix | 🔴 Critical | `18-5-26-MOBILE-AND-RESPONSIVE-PLAN.md` |
+| 4 | Attendance table — horizontal scroll wrapper | 🔴 Critical | `18-5-26-MOBILE-AND-RESPONSIVE-PLAN.md` |
+| 5 | Back buttons → proper touch targets | 🟠 High | `18-5-26-MOBILE-AND-RESPONSIVE-PLAN.md` |
+| 6 | Dashboard attendance cards — tap feedback | 🟠 High | `18-5-26-MOBILE-AND-RESPONSIVE-PLAN.md` |
+| 7 | Swipe gestures on student list | 🟡 Medium | `18-5-26-MOBILE-AND-RESPONSIVE-PLAN.md` |
+| 8 | Pull-to-refresh on student list | 🟡 Medium | `18-5-26-MOBILE-AND-RESPONSIVE-PLAN.md` |
+| 9 | Skeleton loading states (profile, list, dashboard) | 🟠 High | `18-5-26-UX-FEATURES-AND-DATA-PLAN.md` |
+| 10 | Auto-detect system dark mode + localStorage persist | 🟠 High | `18-5-26-UX-FEATURES-AND-DATA-PLAN.md` |
+| 11 | Confirmation toast with Undo on delete | 🟠 High | `18-5-26-UX-FEATURES-AND-DATA-PLAN.md` |
+| 12 | Onboarding flow for fresh/empty setup | 🟡 Medium | `18-5-26-UX-FEATURES-AND-DATA-PLAN.md` |
+| 13 | Better empty state for student list | 🟡 Medium | `18-5-26-UX-FEATURES-AND-DATA-PLAN.md` |
+| 14 | Print-friendly stylesheet | 🟡 Medium | `18-5-26-UX-FEATURES-AND-DATA-PLAN.md` |
+| 15 | Page transition animations (fade-in) | 🟡 Medium | `18-5-26-UX-FEATURES-AND-DATA-PLAN.md` |
+| 16 | Global student search — Command dialog | 🟢 Feature | `18-5-26-UX-FEATURES-AND-DATA-PLAN.md` |
+| 17 | Student PDF profile download | 🟢 Feature | `18-5-26-UX-FEATURES-AND-DATA-PLAN.md` |
+| 18 | Attendance history calendar (per student) | 🟢 Feature | `18-5-26-UX-FEATURES-AND-DATA-PLAN.md` |
+| 19 | Notice board / announcements page | 🟢 Feature | `18-5-26-UX-FEATURES-AND-DATA-PLAN.md` |
+| 20 | Floating "Quick Scan" FAB button | 🟢 Feature | `18-5-26-UX-FEATURES-AND-DATA-PLAN.md` |
+| 21 | Monthly attendance summary view | 🟢 Feature | `18-5-26-UX-FEATURES-AND-DATA-PLAN.md` |
+| 22 | Low attendance alerts (< 75% flagging) | 🟢 Feature | `18-5-26-UX-FEATURES-AND-DATA-PLAN.md` |
+| 23 | Bulk student edit mode | 🟢 Feature | `18-5-26-UX-FEATURES-AND-DATA-PLAN.md` |
+| 24 | Full class monthly PDF report | 🟢 Feature | `18-5-26-UX-FEATURES-AND-DATA-PLAN.md` |
+| 25 | Auto sign-out after inactivity | 🟠 High | `18-5-26-SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md` |
+| 26 | Role-based access (principal vs teacher) | 🟠 High | `18-5-26-SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md` |
+| 27 | Auth guard on layout (defensive check) | 🟡 Medium | `18-5-26-SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md` |
+| 28 | Lazy load face-api.js models | 🟠 High | `18-5-26-SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md` |
+| 29 | Student photo thumbnail optimization | 🟡 Medium | `18-5-26-SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md` |
+| 30 | PWA / Offline support | 🟢 Feature | `18-5-26-SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md` |
+| 31 | Fix attendance staleTime for past dates | 🟡 Medium | `18-5-26-SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md` |
+| 32 | Keyboard navigation audit | 🟡 Medium | `18-5-26-SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md` |
+| 33 | Screen reader / ARIA improvements | 🟡 Medium | `18-5-26-SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md` |
+| 34 | Kannada language support (i18n) | 🟢 Feature | `18-5-26-SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md` |
 
 ---
 
@@ -127,9 +127,9 @@ src/
 
 | File | What it Covers |
 |---|---|
-| [`MOBILE-AND-RESPONSIVE-PLAN.md`](./MOBILE-AND-RESPONSIVE-PLAN.md) | Mobile bottom nav, sidebar hiding, button fixes, table scrolling, back buttons, swipe gestures, pull-to-refresh |
-| [`UX-FEATURES-AND-DATA-PLAN.md`](./UX-FEATURES-AND-DATA-PLAN.md) | Skeleton loaders, dark mode, delete undo, onboarding, empty states, page transitions, global search, PDF, notice board, FAB, monthly reports, attendance alerts, bulk edit |
-| [`SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md`](./SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md) | Auto sign-out, role-based access, lazy loading AI models, image optimization, PWA/offline, query tuning, keyboard nav, screen readers, Kannada i18n |
+| [`18-5-26-MOBILE-AND-RESPONSIVE-PLAN.md`](./18-5-26-MOBILE-AND-RESPONSIVE-PLAN.md) | Mobile bottom nav, sidebar hiding, button fixes, table scrolling, back buttons, swipe gestures, pull-to-refresh |
+| [`18-5-26-UX-FEATURES-AND-DATA-PLAN.md`](./18-5-26-UX-FEATURES-AND-DATA-PLAN.md) | Skeleton loaders, dark mode, delete undo, onboarding, empty states, page transitions, global search, PDF, notice board, FAB, monthly reports, attendance alerts, bulk edit |
+| [`18-5-26-SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md`](./18-5-26-SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md) | Auto sign-out, role-based access, lazy loading AI models, image optimization, PWA/offline, query tuning, keyboard nav, screen readers, Kannada i18n |
 
 ---
 
