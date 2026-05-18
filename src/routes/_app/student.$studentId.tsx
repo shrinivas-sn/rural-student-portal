@@ -41,7 +41,7 @@ import {
   FileText,
 } from "lucide-react";
 import type { CustomField, Student, StudentDocument } from "@/lib/types";
-import { getFaceApi } from "@/lib/face-api";
+import { FaceScanDialog } from "@/components/students/face-scan-dialog";
 
 type NewSearch = { class?: string; gender?: string };
 
