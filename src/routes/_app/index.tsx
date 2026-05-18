@@ -156,14 +156,14 @@ function StatCard({
   Icon: any;
 }) {
   return (
-    <Card>
+    <Card className="group overflow-hidden border-border/60 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-elegant">
       <CardContent className="flex items-center gap-3 p-4">
-        <div className="rounded-lg bg-primary/10 p-2">
-          <Icon className="h-5 w-5 text-primary" />
+        <div className="rounded-xl bg-gradient-primary p-2.5 text-primary-foreground shadow-soft transition-transform group-hover:scale-110">
+          <Icon className="h-5 w-5" />
         </div>
         <div>
-          <div className="text-xs text-muted-foreground">{label}</div>
-          <div className="text-2xl font-bold">{value}</div>
+          <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</div>
+          <div className="text-2xl font-bold tracking-tight">{value}</div>
         </div>
       </CardContent>
     </Card>
