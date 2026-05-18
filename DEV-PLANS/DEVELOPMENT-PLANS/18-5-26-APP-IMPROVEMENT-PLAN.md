@@ -82,6 +82,11 @@ src/
 
 ---
 
+> [!CAUTION]
+> **Fix bugs first before implementing new features.** See `18-5-26-BUG-FIXES-PLAN.md` for 10 confirmed logic bugs including critical duplicate attendance issues that corrupt real student data.
+
+---
+
 ## 📋 All Planned Improvements — Master Table
 
 | # | Task | Priority | Plan File |
@@ -127,6 +132,7 @@ src/
 
 | File | What it Covers |
 |---|---|
+| [`18-5-26-BUG-FIXES-PLAN.md`](./18-5-26-BUG-FIXES-PLAN.md) | ⭐ **Fix first** — 10 logic bugs: duplicate attendance, inflated dashboard counts, stale date, extra AI model loading, roll number duplicates, theme flash, PDF date filter |  
 | [`18-5-26-MOBILE-AND-RESPONSIVE-PLAN.md`](./18-5-26-MOBILE-AND-RESPONSIVE-PLAN.md) | Mobile bottom nav, sidebar hiding, button fixes, table scrolling, back buttons, swipe gestures, pull-to-refresh |
 | [`18-5-26-UX-FEATURES-AND-DATA-PLAN.md`](./18-5-26-UX-FEATURES-AND-DATA-PLAN.md) | Skeleton loaders, dark mode, delete undo, onboarding, empty states, page transitions, global search, PDF, notice board, FAB, monthly reports, attendance alerts, bulk edit |
 | [`18-5-26-SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md`](./18-5-26-SECURITY-PERFORMANCE-ACCESSIBILITY-PLAN.md) | Auto sign-out, role-based access, lazy loading AI models, image optimization, PWA/offline, query tuning, keyboard nav, screen readers, Kannada i18n |
@@ -150,4 +156,4 @@ src/
 ---
 
 *Master index created: 18 May 2026 | GHS Kotabagi Student Portal*  
-*Total planned improvements: 34 items across 3 categories*
+*Total planned improvements: 34 items across 3 categories + 10 bug fixes*
