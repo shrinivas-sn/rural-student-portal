@@ -53,10 +53,10 @@ function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-sm text-muted-foreground">
-          Real-time overview of students and today's attendance.
+      <div className="rounded-2xl bg-gradient-primary p-6 text-primary-foreground shadow-elegant">
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Welcome back</h1>
+        <p className="mt-1 text-sm opacity-90">
+          Real-time overview of students and today's attendance at GHS Kotabagi.
         </p>
       </div>
 
@@ -85,13 +85,13 @@ function Dashboard() {
                 key={cls}
                 to="/attendance/$classId"
                 params={{ classId: cls }}
-                className="rounded-lg border p-4 transition hover:bg-accent"
+                className="group rounded-xl border border-border/60 bg-card p-4 shadow-soft transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-elegant"
               >
-                <div className="text-sm text-muted-foreground">Class {cls}</div>
-                <div className="text-2xl font-bold">
-                  {present}/{total}
+                <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Class {cls}</div>
+                <div className="mt-1 text-2xl font-bold tracking-tight">
+                  {present}<span className="text-base font-normal text-muted-foreground">/{total}</span>
                 </div>
-                <div className="text-xs text-primary">View report →</div>
+                <div className="mt-1 text-xs font-medium text-primary transition-transform group-hover:translate-x-0.5">View report →</div>
               </Link>
             );
           })}
@@ -156,14 +156,14 @@ function StatCard({
   Icon: any;
 }) {
   return (
-    <Card>
+    <Card className="group overflow-hidden border-border/60 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-elegant">
       <CardContent className="flex items-center gap-3 p-4">
-        <div className="rounded-lg bg-primary/10 p-2">
-          <Icon className="h-5 w-5 text-primary" />
+        <div className="rounded-xl bg-gradient-primary p-2.5 text-primary-foreground shadow-soft transition-transform group-hover:scale-110">
+          <Icon className="h-5 w-5" />
         </div>
         <div>
-          <div className="text-xs text-muted-foreground">{label}</div>
-          <div className="text-2xl font-bold">{value}</div>
+          <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</div>
+          <div className="text-2xl font-bold tracking-tight">{value}</div>
         </div>
       </CardContent>
     </Card>
