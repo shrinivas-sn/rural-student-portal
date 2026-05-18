@@ -122,14 +122,14 @@ export function AttendanceScanner() {
               <StopCircle className="mr-1 h-4 w-4" /> Stop
             </Button>
           ) : (
-            <Button onClick={start} disabled={isDemoMode}>
+            <Button onClick={start}>
               <Camera className="mr-1 h-4 w-4" /> Start Scanner
             </Button>
           )}
         </div>
         {isDemoMode && (
           <p className="text-xs text-muted-foreground">
-            Sign in as staff to write attendance records.
+            Demo Mode: attendance writes go to the <code>demo_attendance</code> collection.
           </p>
         )}
       </CardContent>

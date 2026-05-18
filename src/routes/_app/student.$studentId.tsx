@@ -41,7 +41,7 @@ import {
   FileText,
 } from "lucide-react";
 import type { CustomField, Student, StudentDocument } from "@/lib/types";
-import { getFaceApi } from "@/lib/face-api";
+import { FaceScanDialog } from "@/components/students/face-scan-dialog";
 
 type NewSearch = { class?: string; gender?: string };
 
@@ -434,41 +434,20 @@ function DocumentsSection({
 }
 
 function FaceScanButton({
-  disabled,
-  imageUrl,
   onDescriptor,
 }: {
-  disabled: boolean;
+  disabled?: boolean;
   imageUrl?: string;
   onDescriptor: (d: number[]) => void;
 }) {
-  const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
   return (
-    <Button
-      variant="outline"
-      disabled={disabled || busy}
-      onClick={async () => {
-        if (!imageUrl) return toast.error("Upload a profile picture first.");
-        setBusy(true);
-        try {
-          const faceapi = await getFaceApi();
-          const img = await faceapi.fetchImage(imageUrl);
-          const detection = await faceapi
-            .detectSingleFace(img)
-            .withFaceLandmarks()
-            .withFaceDescriptor();
-          if (!detection) throw new Error("No face detected.");
-          onDescriptor(Array.from(detection.descriptor));
-          toast.success("Face descriptor saved. Click Save.");
-        } catch (e) {
-          toast.error((e as Error).message);
-        } finally {
-          setBusy(false);
-        }
-      }}
-    >
-      <ScanFace className="mr-1 h-4 w-4" /> {busy ? "Scanning..." : "Scan Face"}
-    </Button>
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        <ScanFace className="mr-1 h-4 w-4" /> Scan Face
+      </Button>
+      <FaceScanDialog open={open} onOpenChange={setOpen} onCaptured={onDescriptor} />
+    </>
   );
 }
 
