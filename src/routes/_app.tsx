@@ -12,7 +12,7 @@ import {
   Mic,
   GraduationCap,
 } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import {
   Sidebar,
   SidebarContent,
@@ -199,25 +199,31 @@ function Header() {
   const { isDemoMode, user } = useAuth();
   const { theme, toggle } = useTheme();
   const router = useRouter();
-  const { isListening, toggle: toggleVoice } = useVoiceCommand((intent) => {
-    if (intent.kind === "navigate") {
-      if (intent.to === "dashboard") router.navigate({ to: "/" });
-      if (intent.to === "attendance") router.navigate({ to: "/attendance" });
-      if (intent.to === "mood") router.navigate({ to: "/mood" });
-    }
-    if (intent.kind === "start" && intent.what === "attendance") {
-      router.navigate({ to: "/attendance" });
-    }
-    if (intent.kind === "start" && intent.what === "mood") {
-      router.navigate({ to: "/mood" });
-    }
-    if (intent.kind === "download-report") {
-      router.navigate({
-        to: "/attendance/$classId",
-        params: { classId: intent.classId },
-      });
-    }
-  });
+  // Stable reference so useVoiceCommand doesn't tear down/recreate recognition
+  // on every Header re-render.
+  const handleIntent = useCallback(
+    (intent: any) => {
+      if (intent.kind === "navigate") {
+        if (intent.to === "dashboard") router.navigate({ to: "/" });
+        if (intent.to === "attendance") router.navigate({ to: "/attendance" });
+        if (intent.to === "mood") router.navigate({ to: "/mood" });
+      }
+      if (intent.kind === "start" && intent.what === "attendance") {
+        router.navigate({ to: "/attendance" });
+      }
+      if (intent.kind === "start" && intent.what === "mood") {
+        router.navigate({ to: "/mood" });
+      }
+      if (intent.kind === "download-report") {
+        router.navigate({
+          to: "/attendance/$classId",
+          params: { classId: intent.classId },
+        });
+      }
+    },
+    [router],
+  );
+  const { isListening, toggle: toggleVoice } = useVoiceCommand(handleIntent);
 
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-border bg-gradient-to-r from-background via-background to-muted/30 px-3 backdrop-blur-md md:px-5">

@@ -30,12 +30,16 @@ function Dashboard() {
     const total = students.length;
     const byClass = (cls: string) =>
       students.filter((s) => s.standard === cls).length;
+    // Dedupe attendance by studentId so duplicate records never inflate counts.
+    const uniquePresent = new Set(
+      (attendance as unknown as Array<{ studentId: string }>).map((a) => a.studentId),
+    );
     return {
       total,
       c8: byClass("8"),
       c9: byClass("9"),
       c10: byClass("10"),
-      presentToday: attendance.length,
+      presentToday: uniquePresent.size,
     };
   }, [students, attendance]);
 
@@ -78,7 +82,11 @@ function Dashboard() {
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {(["8", "9", "10"] as const).map((cls) => {
-            const present = attendance.filter((a: any) => a.class === cls).length;
+            const present = new Set(
+              (attendance as unknown as Array<{ studentId: string; class: string }>)
+                .filter((a) => a.class === cls)
+                .map((a) => a.studentId),
+            ).size;
             const total = students.filter((s) => s.standard === cls).length;
             return (
               <Link

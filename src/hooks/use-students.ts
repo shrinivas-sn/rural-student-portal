@@ -152,11 +152,37 @@ export async function fetchAttendanceForDate(date: string, isDemoMode: boolean) 
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
+/**
+ * Returns a Set of studentIds that already have an attendance record for the
+ * given date. Used by the scanner to prevent duplicate writes even across
+ * Stop/Start cycles and page refreshes.
+ */
+export async function fetchTodayAttendanceIds(
+  date: string,
+  isDemoMode: boolean,
+): Promise<Set<string>> {
+  const records = await fetchAttendanceForDate(date, isDemoMode);
+  return new Set(
+    (records as Array<{ studentId?: string }>)
+      .map((r) => r.studentId)
+      .filter((id): id is string => typeof id === "string"),
+  );
+}
+
+function todayString() {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 export function useAttendanceForDate(date: string) {
   const { isDemoMode } = useAuth();
+  const isPast = !!date && date < todayString();
   return useQuery({
     queryKey: ["attendance", isDemoMode ? "demo" : "live", date],
     queryFn: () => fetchAttendanceForDate(date, isDemoMode),
     enabled: !!date,
+    // Past dates never change — avoid refetching on every focus/remount.
+    staleTime: isPast ? Infinity : 0,
   });
 }

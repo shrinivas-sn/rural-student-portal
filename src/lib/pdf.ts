@@ -5,6 +5,7 @@ import type { Student } from "@/lib/types";
 
 interface AttendanceRecord {
   studentId: string;
+  date?: string;
 }
 
 export function generateAttendancePdf({
@@ -21,8 +22,13 @@ export function generateAttendancePdf({
   const doc = new jsPDF();
   const activeStudents = students.filter((s) => s.standard === classId);
 
+  // Defensive: only consider records that match the requested date. Protects
+  // against callers passing unfiltered data and against any duplicate records
+  // for other dates leaking in.
+  const dayRecords = attendance.filter((r) => !r.date || r.date === date);
+
   const tableData = activeStudents.map((student) => {
-    const record = attendance.find((r) => r.studentId === student.id);
+    const record = dayRecords.find((r) => r.studentId === student.id);
     const status = record ? "Present" : "Absent";
     const rollNo = student.rollNumber || "N/A";
     return [student.name, rollNo, `${student.standard}th`, status];
