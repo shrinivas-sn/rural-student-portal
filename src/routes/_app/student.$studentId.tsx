@@ -2,9 +2,11 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
   useStudentById,
+  useStudents,
   useSaveStudent,
   useDeleteStudent,
 } from "@/hooks/use-students";
+
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,7 +61,8 @@ function StudentProfile() {
   const isNew = studentId === "new";
   const navigate = useNavigate();
   const original = useStudentById(isNew ? null : studentId);
-  
+  const { data: allStudents = [] } = useStudents();
+
   const save = useSaveStudent();
   const remove = useDeleteStudent();
   const [s, setS] = useState<Partial<Student> | null>(
@@ -89,6 +92,22 @@ function StudentProfile() {
     if (!s.name?.trim()) {
       toast.error("Name is required.");
       return;
+    }
+    // Duplicate roll-number guard (same class, different student).
+    const roll = s.rollNumber?.trim();
+    if (roll) {
+      const clash = allStudents.find(
+        (other) =>
+          other.id !== studentId &&
+          other.standard === s.standard &&
+          (other.rollNumber ?? "").trim() === roll,
+      );
+      if (clash) {
+        toast.error(
+          `Roll number ${roll} already used by ${clash.name} in Class ${s.standard}.`,
+        );
+        return;
+      }
     }
     try {
       const newId = await save.mutateAsync({

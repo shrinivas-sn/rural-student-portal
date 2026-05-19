@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getFaceApi } from "@/lib/face-api";
+import { getMoodFaceApi } from "@/lib/face-api";
 import { toast } from "sonner";
 import { Camera, StopCircle } from "lucide-react";
 
@@ -37,7 +37,7 @@ export function MoodMonitor() {
       // so the browser keeps the permission prompt tied to the click.
       const stream = await navigator.mediaDevices.getUserMedia({ video: true });
       streamRef.current = stream;
-      const faceapi = await getFaceApi();
+      const faceapi = await getMoodFaceApi();
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         await videoRef.current.play();

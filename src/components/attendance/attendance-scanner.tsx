@@ -2,12 +2,19 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { useStudents } from "@/hooks/use-students";
+import { useStudents, fetchTodayAttendanceIds } from "@/hooks/use-students";
 import { useAuth } from "@/contexts/auth-context";
 import { getDb } from "@/lib/firebase";
 import { getCollectionName } from "@/lib/collections";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
-import { getFaceApi, FACE_MATCH_THRESHOLD } from "@/lib/face-api";
+import {
+  addDoc,
+  collection,
+  getDocs,
+  query,
+  serverTimestamp,
+  where,
+} from "firebase/firestore";
+import { getAttendanceFaceApi, FACE_MATCH_THRESHOLD } from "@/lib/face-api";
 import { toast } from "sonner";
 import { Camera, StopCircle } from "lucide-react";
 import { format } from "date-fns";
@@ -17,11 +24,13 @@ export function AttendanceScanner() {
   const streamRef = useRef<MediaStream | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const matcherRef = useRef<any>(null);
+  // useRef instead of useState — the interval closure always reads the latest
+  // Set, so already-marked students never get duplicate writes.
+  const markedRef = useRef<Set<string>>(new Set());
   const [running, setRunning] = useState(false);
-  const [marked, setMarked] = useState<Set<string>>(new Set());
+  const [markedCount, setMarkedCount] = useState(0);
   const { data: students = [] } = useStudents();
   const { isDemoMode } = useAuth();
-  const today = format(new Date(), "yyyy-MM-dd");
 
   const stop = () => {
     if (intervalRef.current) clearInterval(intervalRef.current);
@@ -34,12 +43,11 @@ export function AttendanceScanner() {
 
   const start = async () => {
     try {
-      // Request camera FIRST, synchronously within the user gesture, so the
-      // browser preserves the gesture context and shows the permission prompt.
+      // Request camera FIRST, synchronously within the user gesture.
       const stream = await navigator.mediaDevices.getUserMedia({ video: true });
       streamRef.current = stream;
 
-      const faceapi = await getFaceApi();
+      const faceapi = await getAttendanceFaceApi();
       const labeled = students
         .filter((s) => s.faceDescriptor && s.faceDescriptor.length)
         .map(
@@ -54,6 +62,18 @@ export function AttendanceScanner() {
         return;
       }
       matcherRef.current = new faceapi.FaceMatcher(labeled, FACE_MATCH_THRESHOLD);
+
+      // Pre-populate markedRef with anyone already marked today so we never
+      // re-write on refresh or Stop/Start cycles.
+      try {
+        const todayStr = format(new Date(), "yyyy-MM-dd");
+        const existing = await fetchTodayAttendanceIds(todayStr, isDemoMode);
+        markedRef.current = new Set(existing);
+        setMarkedCount(existing.size);
+      } catch (e) {
+        console.warn("Could not preload today's attendance", e);
+      }
+
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         await videoRef.current.play();
@@ -62,6 +82,8 @@ export function AttendanceScanner() {
 
       intervalRef.current = setInterval(async () => {
         if (!videoRef.current) return;
+        // Compute date fresh on every tick — handles past-midnight scanning.
+        const currentDate = format(new Date(), "yyyy-MM-dd");
         const detections = await faceapi
           .detectAllFaces(
             videoRef.current,
@@ -72,26 +94,47 @@ export function AttendanceScanner() {
 
         for (const det of detections) {
           const match = matcherRef.current.findBestMatch(det.descriptor);
-          if (match.label !== "unknown" && !marked.has(match.label)) {
-            const student = students.find((s) => s.id === match.label);
-            if (!student) continue;
-            try {
-              const db = getDb();
-              const colName = getCollectionName("attendance", isDemoMode);
-              await addDoc(collection(db, colName), {
-                studentId: student.id,
-                name: student.name,
-                class: student.standard,
-                date: today,
-                status: "Present",
-                method: "face",
-                timestamp: serverTimestamp(),
-              });
-              setMarked((m) => new Set(m).add(student.id));
-              toast.success(`Marked: ${student.name}`);
-            } catch (e) {
-              console.error(e);
+          if (match.label === "unknown") continue;
+          if (markedRef.current.has(match.label)) continue;
+
+          const student = students.find((s) => s.id === match.label);
+          if (!student) continue;
+
+          // Reserve immediately to prevent races between concurrent detections.
+          markedRef.current.add(student.id);
+
+          try {
+            const db = getDb();
+            const colName = getCollectionName("attendance", isDemoMode);
+
+            // Cross-session guard: skip if a record already exists.
+            const existing = await getDocs(
+              query(
+                collection(db, colName),
+                where("studentId", "==", student.id),
+                where("date", "==", currentDate),
+              ),
+            );
+            if (!existing.empty) {
+              setMarkedCount((c) => c + 1);
+              continue;
             }
+
+            await addDoc(collection(db, colName), {
+              studentId: student.id,
+              name: student.name,
+              class: student.standard,
+              date: currentDate,
+              status: "Present",
+              method: "face",
+              timestamp: serverTimestamp(),
+            });
+            setMarkedCount((c) => c + 1);
+            toast.success(`Marked: ${student.name}`);
+          } catch (e) {
+            // Roll back the reservation so a transient error can be retried.
+            markedRef.current.delete(student.id);
+            console.error(e);
           }
         }
       }, 1500);
@@ -105,7 +148,7 @@ export function AttendanceScanner() {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="text-base">Live Scanner</CardTitle>
-        <Badge variant="secondary">{marked.size} marked today</Badge>
+        <Badge variant="secondary">{markedCount} marked today</Badge>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
