@@ -35,7 +35,7 @@ function AttendanceReport() {
   const presentIds = useMemo(
     () =>
       new Set(
-        (attendance as Array<{ studentId: string; class?: string }>)
+        (attendance as unknown as Array<{ studentId: string; class?: string }>)
           .filter((a) => !a.class || a.class === classId)
           .map((a) => a.studentId),
       ),
