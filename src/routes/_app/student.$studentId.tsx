@@ -128,9 +128,24 @@ function StudentProfile() {
   };
 
   const handleDelete = async () => {
+    const snapshot = { ...(s as Student) };
     try {
       await remove.mutateAsync(studentId);
-      toast.success("Student deleted.");
+      toast.success("Student deleted.", {
+        action: {
+          label: "Undo",
+          onClick: async () => {
+            try {
+              // Re-create with the same data; new id will be assigned.
+              const { id: _omit, ...rest } = snapshot as any;
+              await save.mutateAsync({ id: null, data: rest });
+              toast.success("Restored.");
+            } catch (err) {
+              toast.error((err as Error).message);
+            }
+          },
+        },
+      });
       navigate({ to: "/class/$classId", params: { classId: s.standard ?? "8" } });
     } catch (e) {
       toast.error((e as Error).message);
@@ -180,24 +195,24 @@ function StudentProfile() {
           classId: s.standard ?? "8",
           gender: s.gender ?? "male",
         }}
-        className="text-xs text-muted-foreground hover:underline"
+        className="inline-flex min-h-[44px] items-center text-xs text-muted-foreground hover:underline"
       >
         ← Back to list
       </Link>
 
       <Card>
-        <CardHeader className="flex flex-row items-center gap-4">
+        <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <Avatar className="h-20 w-20">
             <AvatarImage src={s.profilePicUrl} />
             <AvatarFallback className="text-2xl">{s.name?.[0] ?? "?"}</AvatarFallback>
           </Avatar>
-          <div className="flex-1">
-            <CardTitle>{s.name}</CardTitle>
+          <div className="flex-1 min-w-0">
+            <CardTitle className="truncate">{s.name || "New student"}</CardTitle>
             <p className="text-sm text-muted-foreground">
               Class {s.standard} · {s.gender}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 sm:justify-end">
             <FaceScanButton
               disabled={!s.profilePicUrl}
               imageUrl={s.profilePicUrl}

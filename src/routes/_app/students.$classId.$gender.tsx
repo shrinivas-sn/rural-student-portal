@@ -68,7 +68,7 @@ function StudentsList() {
           <Link
             to="/class/$classId"
             params={{ classId }}
-            className="text-xs text-muted-foreground hover:underline"
+            className="inline-flex min-h-[44px] items-center text-xs text-muted-foreground hover:underline"
           >
             ← Back to Class {classId}
           </Link>
@@ -119,7 +119,7 @@ function StudentsList() {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((s) => (
           <Link key={s.id} to="/student/$studentId" params={{ studentId: s.id }}>
-            <Card className="transition hover:border-primary hover:shadow">
+            <Card className="transition active:scale-[0.98] hover:border-primary hover:shadow">
               <CardContent className="flex items-center gap-3 p-3">
                 <Avatar>
                   <AvatarImage src={s.profilePicUrl} />
@@ -136,8 +136,17 @@ function StudentsList() {
           </Link>
         ))}
         {list.length === 0 && (
-          <div className="col-span-full rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-            No students yet.
+          <div className="col-span-full rounded-xl border border-dashed bg-muted/30 p-10 text-center">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <Plus className="h-6 w-6" />
+            </div>
+            <p className="text-sm font-medium">No students yet</p>
+            <p className="mb-4 text-xs text-muted-foreground">
+              Add your first student to get started.
+            </p>
+            <Button size="sm" onClick={handleAdd}>
+              <Plus className="mr-1 h-4 w-4" /> Add Student
+            </Button>
           </div>
         )}
       </div>
