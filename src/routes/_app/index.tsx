@@ -108,7 +108,9 @@ function Dashboard() {
                 <div className="mt-1 text-2xl font-bold tracking-tight">
                   {present}<span className="text-base font-normal text-muted-foreground">/{total}</span>
                 </div>
-                <div className="mt-1 text-xs font-medium text-primary transition-transform group-hover:translate-x-0.5">View report →</div>
+                <div className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary transition-transform group-hover:translate-x-0.5">
+                  Open report →
+                </div>
               </Link>
             );
           })}

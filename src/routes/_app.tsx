@@ -11,8 +11,9 @@ import {
   Moon,
   Mic,
   GraduationCap,
+  FileBarChart,
 } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Sidebar,
   SidebarContent,
