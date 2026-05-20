@@ -35,7 +35,6 @@ export function MobileNav() {
             <li key={it.label}>
               <Link
                 to={it.to}
-                params={"params" in it ? (it.params as any) : undefined}
                 aria-label={it.label}
                 aria-current={active ? "page" : undefined}
                 className={cn(
