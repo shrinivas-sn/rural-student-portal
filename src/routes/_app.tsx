@@ -11,8 +11,9 @@ import {
   Moon,
   Mic,
   GraduationCap,
+  FileBarChart,
 } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Sidebar,
   SidebarContent,
@@ -152,6 +153,14 @@ function AppSidebar() {
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild isActive={pathname.startsWith("/reports") || pathname.startsWith("/attendance/")}>
+                    <Link to="/reports">
+                      <FileBarChart />
+                      <span>Reports</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
@@ -205,6 +214,8 @@ function Header() {
   const { isDemoMode, user } = useAuth();
   const { theme, toggle } = useTheme();
   const router = useRouter();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   // Stable reference so useVoiceCommand doesn't tear down/recreate recognition
   // on every Header re-render.
   const handleIntent = useCallback(
@@ -274,8 +285,13 @@ function Header() {
           onClick={toggle}
           title="Toggle theme"
           className="rounded-full"
+          suppressHydrationWarning
         >
-          {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          {mounted ? (
+            theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />
+          ) : (
+            <Moon className="h-4 w-4 opacity-0" aria-hidden />
+          )}
         </Button>
       </div>
     </header>
