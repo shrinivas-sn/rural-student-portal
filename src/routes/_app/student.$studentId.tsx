@@ -128,9 +128,24 @@ function StudentProfile() {
   };
 
   const handleDelete = async () => {
+    const snapshot = { ...(s as Student) };
     try {
       await remove.mutateAsync(studentId);
-      toast.success("Student deleted.");
+      toast.success("Student deleted.", {
+        action: {
+          label: "Undo",
+          onClick: async () => {
+            try {
+              // Re-create with the same data; new id will be assigned.
+              const { id: _omit, ...rest } = snapshot as any;
+              await save.mutateAsync({ id: null, data: rest });
+              toast.success("Restored.");
+            } catch (err) {
+              toast.error((err as Error).message);
+            }
+          },
+        },
+      });
       navigate({ to: "/class/$classId", params: { classId: s.standard ?? "8" } });
     } catch (e) {
       toast.error((e as Error).message);
