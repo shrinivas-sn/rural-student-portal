@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useStudents, useAttendanceForDate } from "@/hooks/use-students";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Users, GraduationCap, UserCheck, Sparkles } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/_app/")({
 });
 
 function Dashboard() {
-  const { data: students = [] } = useStudents();
+  const { data: students = [], isLoading } = useStudents();
   const today = format(new Date(), "yyyy-MM-dd");
   const { data: attendance = [] } = useAttendanceForDate(today);
 
@@ -65,10 +66,18 @@ function Dashboard() {
       </div>
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <StatCard label="Total Students" value={stats.total} Icon={Users} />
-        <StatCard label="Class 8" value={stats.c8} Icon={GraduationCap} />
-        <StatCard label="Class 9" value={stats.c9} Icon={GraduationCap} />
-        <StatCard label="Class 10" value={stats.c10} Icon={GraduationCap} />
+        {isLoading && students.length === 0 ? (
+          Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-[88px] rounded-xl" />
+          ))
+        ) : (
+          <>
+            <StatCard label="Total Students" value={stats.total} Icon={Users} />
+            <StatCard label="Class 8" value={stats.c8} Icon={GraduationCap} />
+            <StatCard label="Class 9" value={stats.c9} Icon={GraduationCap} />
+            <StatCard label="Class 10" value={stats.c10} Icon={GraduationCap} />
+          </>
+        )}
       </div>
 
       <Card>
