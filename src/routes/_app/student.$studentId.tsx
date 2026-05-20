@@ -180,7 +180,7 @@ function StudentProfile() {
           classId: s.standard ?? "8",
           gender: s.gender ?? "male",
         }}
-        className="text-xs text-muted-foreground hover:underline"
+        className="inline-flex min-h-[44px] items-center text-xs text-muted-foreground hover:underline"
       >
         ← Back to list
       </Link>
