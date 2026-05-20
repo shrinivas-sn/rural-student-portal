@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppReportsRouteImport } from './routes/_app/reports'
 import { Route as AppMoodRouteImport } from './routes/_app/mood'
 import { Route as AppAttendanceRouteImport } from './routes/_app/attendance'
 import { Route as AppStudentStudentIdRouteImport } from './routes/_app/student.$studentId'
@@ -25,6 +26,11 @@ const AppRoute = AppRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppReportsRoute = AppReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoodRoute = AppMoodRouteImport.update({
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/attendance': typeof AppAttendanceRouteWithChildren
   '/mood': typeof AppMoodRoute
+  '/reports': typeof AppReportsRoute
   '/attendance/$classId': typeof AppAttendanceClassIdRoute
   '/class/$classId': typeof AppClassClassIdRoute
   '/student/$studentId': typeof AppStudentStudentIdRoute
@@ -71,6 +78,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/attendance': typeof AppAttendanceRouteWithChildren
   '/mood': typeof AppMoodRoute
+  '/reports': typeof AppReportsRoute
   '/': typeof AppIndexRoute
   '/attendance/$classId': typeof AppAttendanceClassIdRoute
   '/class/$classId': typeof AppClassClassIdRoute
@@ -82,6 +90,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/_app/attendance': typeof AppAttendanceRouteWithChildren
   '/_app/mood': typeof AppMoodRoute
+  '/_app/reports': typeof AppReportsRoute
   '/_app/': typeof AppIndexRoute
   '/_app/attendance/$classId': typeof AppAttendanceClassIdRoute
   '/_app/class/$classId': typeof AppClassClassIdRoute
@@ -94,6 +103,7 @@ export interface FileRouteTypes {
     | '/'
     | '/attendance'
     | '/mood'
+    | '/reports'
     | '/attendance/$classId'
     | '/class/$classId'
     | '/student/$studentId'
@@ -102,6 +112,7 @@ export interface FileRouteTypes {
   to:
     | '/attendance'
     | '/mood'
+    | '/reports'
     | '/'
     | '/attendance/$classId'
     | '/class/$classId'
@@ -112,6 +123,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/_app/attendance'
     | '/_app/mood'
+    | '/_app/reports'
     | '/_app/'
     | '/_app/attendance/$classId'
     | '/_app/class/$classId'
@@ -137,6 +149,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/reports': {
+      id: '/_app/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof AppReportsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/mood': {
@@ -199,6 +218,7 @@ const AppAttendanceRouteWithChildren = AppAttendanceRoute._addFileChildren(
 interface AppRouteChildren {
   AppAttendanceRoute: typeof AppAttendanceRouteWithChildren
   AppMoodRoute: typeof AppMoodRoute
+  AppReportsRoute: typeof AppReportsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppClassClassIdRoute: typeof AppClassClassIdRoute
   AppStudentStudentIdRoute: typeof AppStudentStudentIdRoute
@@ -208,6 +228,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAttendanceRoute: AppAttendanceRouteWithChildren,
   AppMoodRoute: AppMoodRoute,
+  AppReportsRoute: AppReportsRoute,
   AppIndexRoute: AppIndexRoute,
   AppClassClassIdRoute: AppClassClassIdRoute,
   AppStudentStudentIdRoute: AppStudentStudentIdRoute,
@@ -222,3 +243,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
