@@ -153,6 +153,14 @@ function AppSidebar() {
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild isActive={pathname.startsWith("/reports") || pathname.startsWith("/attendance/")}>
+                    <Link to="/reports">
+                      <FileBarChart />
+                      <span>Reports</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
@@ -275,8 +283,13 @@ function Header() {
           onClick={toggle}
           title="Toggle theme"
           className="rounded-full"
+          suppressHydrationWarning
         >
-          {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          {mounted ? (
+            theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />
+          ) : (
+            <Moon className="h-4 w-4 opacity-0" aria-hidden />
+          )}
         </Button>
       </div>
     </header>
