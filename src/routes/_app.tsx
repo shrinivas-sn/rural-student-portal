@@ -36,22 +36,30 @@ import { useRouter } from "@tanstack/react-router";
 import { SignInDialog } from "@/components/auth/sign-in-dialog";
 import { AppTourDialog } from "@/components/tour/app-tour-dialog";
 import { PromoteDialog } from "@/components/students/promote-dialog";
+import { MobileNav } from "@/components/layout/mobile-nav";
 
 export const Route = createFileRoute("/_app")({
   component: AppLayout,
 });
 
 function AppLayout() {
+  const pathname = useRouterState({ select: (r) => r.location.pathname });
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full bg-background">
-        <AppSidebar />
+        <div className="hidden md:block">
+          <AppSidebar />
+        </div>
         <div className="flex flex-1 flex-col">
           <Header />
-          <main className="flex-1 p-4 md:p-6">
+          <main
+            key={pathname}
+            className="flex-1 animate-in fade-in duration-200 p-4 pb-24 md:p-6 md:pb-6"
+          >
             <Outlet />
           </main>
         </div>
+        <MobileNav />
       </div>
     </SidebarProvider>
   );
