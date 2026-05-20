@@ -1,21 +1,20 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { LayoutDashboard, ScanFace, Smile, GraduationCap } from "lucide-react";
+import { LayoutDashboard, ScanFace, Smile, FileBarChart } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const items = [
   { to: "/", label: "Home", Icon: LayoutDashboard, match: (p: string) => p === "/" },
   {
-    to: "/class/$classId",
-    params: { classId: "8" },
-    label: "Classes",
-    Icon: GraduationCap,
-    match: (p: string) => p.startsWith("/class") || p.startsWith("/students") || p.startsWith("/student"),
-  },
-  {
     to: "/attendance",
     label: "Attendance",
     Icon: ScanFace,
-    match: (p: string) => p.startsWith("/attendance"),
+    match: (p: string) => p === "/attendance",
+  },
+  {
+    to: "/reports",
+    label: "Reports",
+    Icon: FileBarChart,
+    match: (p: string) => p.startsWith("/reports") || p.startsWith("/attendance/"),
   },
   { to: "/mood", label: "Mood", Icon: Smile, match: (p: string) => p.startsWith("/mood") },
 ] as const;

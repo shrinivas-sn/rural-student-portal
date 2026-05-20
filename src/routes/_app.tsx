@@ -214,6 +214,8 @@ function Header() {
   const { isDemoMode, user } = useAuth();
   const { theme, toggle } = useTheme();
   const router = useRouter();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   // Stable reference so useVoiceCommand doesn't tear down/recreate recognition
   // on every Header re-render.
   const handleIntent = useCallback(
