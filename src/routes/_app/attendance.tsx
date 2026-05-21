@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AttendanceScanner } from "@/components/attendance/attendance-scanner";
+import { PageHeader } from "@/components/common/page-header";
 
 export const Route = createFileRoute("/_app/attendance")({
   component: AttendancePage,
@@ -7,13 +8,11 @@ export const Route = createFileRoute("/_app/attendance")({
 
 function AttendancePage() {
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Mark Attendance</h1>
-        <p className="text-sm text-muted-foreground">
-          AI face recognition will identify students from the camera and mark them present.
-        </p>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Mark Attendance"
+        subtitle="AI face recognition will identify students from the camera and mark them present automatically."
+      />
       <AttendanceScanner />
     </div>
   );
