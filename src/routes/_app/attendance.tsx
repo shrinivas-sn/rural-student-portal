@@ -7,11 +7,13 @@ export const Route = createFileRoute("/_app/attendance")({
 
 function AttendancePage() {
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Mark Attendance</h1>
-        <p className="text-sm text-muted-foreground">
-          AI face recognition will identify students from the camera and mark them present.
+        <h1 className="text-xl font-bold tracking-tight text-foreground md:text-2xl">
+          Mark Attendance
+        </h1>
+        <p className="mt-0.5 text-sm text-muted-foreground">
+          AI face recognition will identify students from the camera and mark them present automatically.
         </p>
       </div>
       <AttendanceScanner />

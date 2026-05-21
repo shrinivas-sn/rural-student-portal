@@ -12,6 +12,9 @@ import {
   Mic,
   GraduationCap,
   FileBarChart,
+  Search,
+  Bell,
+  ChevronRight,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -38,6 +41,8 @@ import { SignInDialog } from "@/components/auth/sign-in-dialog";
 import { AppTourDialog } from "@/components/tour/app-tour-dialog";
 import { PromoteDialog } from "@/components/students/promote-dialog";
 import { MobileNav } from "@/components/layout/mobile-nav";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app")({
   component: AppLayout,
@@ -49,7 +54,7 @@ function AppLayout() {
     <SidebarProvider>
       <div className="flex min-h-screen w-full bg-background">
         <AppSidebar />
-        <div className="flex flex-1 flex-col">
+        <div className="flex flex-1 flex-col min-w-0">
           <Header />
           <main
             key={pathname}
@@ -80,30 +85,48 @@ function AppSidebar() {
   return (
     <>
       <Sidebar collapsible="icon">
-        <SidebarHeader>
-          <div className="flex items-center gap-2.5 px-2 py-2">
-            <img
-              src="/images/app-logo.png"
-              alt="Student Portal"
-              className="h-8 w-8 rounded-md object-contain ring-1 ring-border"
-            />
+        {/* ── Logo area ── */}
+        <SidebarHeader className="border-b border-sidebar-border">
+          <div className="flex items-center gap-3 px-2 py-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary shadow-soft">
+              <img
+                src="/images/app-logo.png"
+                alt="Student Portal"
+                className="h-6 w-6 object-contain brightness-0 invert"
+              />
+            </div>
             <div className="flex flex-col leading-tight">
-              <span className="text-sm font-semibold">Student Portal</span>
-              <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              <span className="text-[13px] font-semibold tracking-tight">
                 GHS Kotabagi
+              </span>
+              <span className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+                Student Portal
               </span>
             </div>
           </div>
         </SidebarHeader>
-        <SidebarContent>
+
+        <SidebarContent className="px-2 py-3">
+          {/* ── Overview ── */}
           <SidebarGroup>
-            <SidebarGroupLabel>Overview</SidebarGroupLabel>
+            <SidebarGroupLabel className="px-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">
+              Overview
+            </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild isActive={pathname === "/"}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname === "/"}
+                    className={cn(
+                      "rounded-xl font-medium transition-all",
+                      pathname === "/"
+                        ? "bg-primary/10 text-primary"
+                        : "text-foreground/70 hover:bg-accent hover:text-foreground",
+                    )}
+                  >
                     <Link to="/">
-                      <LayoutDashboard />
+                      <LayoutDashboard className="h-4 w-4" />
                       <span>Dashboard</span>
                     </Link>
                   </SidebarMenuButton>
@@ -112,19 +135,82 @@ function AppSidebar() {
             </SidebarGroupContent>
           </SidebarGroup>
 
+          {/* ── Classes ── */}
           <SidebarGroup>
-            <SidebarGroupLabel>Classes</SidebarGroupLabel>
+            <SidebarGroupLabel className="px-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">
+              Classes
+            </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                {classes.map((c) => (
-                  <SidebarMenuItem key={c.id}>
+                {classes.map((c) => {
+                  const active = pathname === `/class/${c.id}`;
+                  return (
+                    <SidebarMenuItem key={c.id}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={active}
+                        className={cn(
+                          "rounded-xl font-medium transition-all",
+                          active
+                            ? "bg-primary/10 text-primary"
+                            : "text-foreground/70 hover:bg-accent hover:text-foreground",
+                        )}
+                      >
+                        <Link to="/class/$classId" params={{ classId: c.id }}>
+                          <GraduationCap className="h-4 w-4" />
+                          <span>{c.label}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+
+          {/* ── AI Tools ── */}
+          <SidebarGroup>
+            <SidebarGroupLabel className="px-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">
+              AI Tools
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {[
+                  {
+                    to: "/attendance",
+                    label: "Mark Attendance",
+                    icon: ScanFace,
+                    active: pathname === "/attendance",
+                  },
+                  {
+                    to: "/mood",
+                    label: "Class Mood",
+                    icon: Smile,
+                    active: pathname === "/mood",
+                  },
+                  {
+                    to: "/reports",
+                    label: "Reports",
+                    icon: FileBarChart,
+                    active:
+                      pathname.startsWith("/reports") ||
+                      pathname.startsWith("/attendance/"),
+                  },
+                ].map((item) => (
+                  <SidebarMenuItem key={item.label}>
                     <SidebarMenuButton
                       asChild
-                      isActive={pathname === `/class/${c.id}`}
+                      isActive={item.active}
+                      className={cn(
+                        "rounded-xl font-medium transition-all",
+                        item.active
+                          ? "bg-primary/10 text-primary"
+                          : "text-foreground/70 hover:bg-accent hover:text-foreground",
+                      )}
                     >
-                      <Link to="/class/$classId" params={{ classId: c.id }}>
-                        <GraduationCap />
-                        <span>{c.label}</span>
+                      <Link to={item.to as any}>
+                        <item.icon className="h-4 w-4" />
+                        <span>{item.label}</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -133,54 +219,29 @@ function AppSidebar() {
             </SidebarGroupContent>
           </SidebarGroup>
 
+          {/* ── Admin ── */}
           <SidebarGroup>
-            <SidebarGroupLabel>AI Tools</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild isActive={pathname === "/attendance"}>
-                    <Link to="/attendance">
-                      <ScanFace />
-                      <span>Mark Attendance</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild isActive={pathname === "/mood"}>
-                    <Link to="/mood">
-                      <Smile />
-                      <span>Class Mood</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild isActive={pathname.startsWith("/reports") || pathname.startsWith("/attendance/")}>
-                    <Link to="/reports">
-                      <FileBarChart />
-                      <span>Reports</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-
-          <SidebarGroup>
-            <SidebarGroupLabel>Admin</SidebarGroupLabel>
+            <SidebarGroupLabel className="px-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">
+              Admin
+            </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     onClick={() => setPromoteOpen(true)}
                     disabled={isDemoMode}
+                    className="rounded-xl font-medium text-foreground/70 hover:bg-accent hover:text-foreground transition-all"
                   >
-                    <ArrowUpCircle />
+                    <ArrowUpCircle className="h-4 w-4" />
                     <span>Promote Students</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton onClick={() => setTourOpen(true)}>
-                    <HelpCircle />
+                  <SidebarMenuButton
+                    onClick={() => setTourOpen(true)}
+                    className="rounded-xl font-medium text-foreground/70 hover:bg-accent hover:text-foreground transition-all"
+                  >
+                    <HelpCircle className="h-4 w-4" />
                     <span>User Guide</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -188,17 +249,48 @@ function AppSidebar() {
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
-        <SidebarFooter>
+
+        {/* ── Footer: user + sign in/out ── */}
+        <SidebarFooter className="border-t border-sidebar-border px-2 py-3">
           {user ? (
-            <SidebarMenuButton onClick={() => signOut()}>
-              <LogOut />
-              <span className="truncate">Sign out</span>
-            </SidebarMenuButton>
+            <div className="flex items-center gap-2 rounded-xl px-2 py-2 group">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary text-xs font-semibold">
+                {user.displayName?.[0] ?? "A"}
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col leading-tight">
+                <span className="truncate text-[12px] font-semibold">
+                  {user.displayName ?? "Admin"}
+                </span>
+                <span className="truncate text-[10px] text-muted-foreground">
+                  {user.email ?? "Staff"}
+                </span>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => signOut()}
+                title="Sign out"
+                className="h-7 w-7 shrink-0 rounded-lg text-muted-foreground hover:text-destructive"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </Button>
+            </div>
           ) : (
-            <SidebarMenuButton onClick={() => setSignInOpen(true)}>
-              <LogIn />
+            <SidebarMenuButton
+              onClick={() => setSignInOpen(true)}
+              className="rounded-xl font-medium text-foreground/70 hover:bg-accent hover:text-foreground transition-all"
+            >
+              <LogIn className="h-4 w-4" />
               <span>Staff Access</span>
+              <ChevronRight className="ml-auto h-3.5 w-3.5 opacity-50" />
             </SidebarMenuButton>
+          )}
+          {isDemoMode && (
+            <div className="mt-1 rounded-lg bg-warning/10 px-3 py-2 text-center">
+              <span className="text-[10px] font-semibold text-warning">
+                Demo Mode — Read Only
+              </span>
+            </div>
           )}
         </SidebarFooter>
       </Sidebar>
@@ -216,8 +308,7 @@ function Header() {
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  // Stable reference so useVoiceCommand doesn't tear down/recreate recognition
-  // on every Header re-render.
+
   const handleIntent = useCallback(
     (intent: any) => {
       if (intent.kind === "navigate") {
@@ -242,49 +333,63 @@ function Header() {
   );
   const { isListening, toggle: toggleVoice } = useVoiceCommand(handleIntent);
 
+  const today = format(new Date(), "EEEE, dd MMMM yyyy");
+
   return (
-    <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-border bg-gradient-to-r from-background via-background to-muted/30 px-3 backdrop-blur-md md:px-5">
-      <SidebarTrigger className="shrink-0" />
-      <div className="flex items-center gap-3">
-        <img
-          src="/images/school-logo.jpg"
-          alt="GHS Kotabagi"
-          className="h-10 w-10 rounded-full object-cover shadow-sm ring-2 ring-primary/20"
+    <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-border bg-card px-3 md:px-5 shadow-card">
+      {/* Left: hamburger (mobile/collapsed) + search */}
+      <SidebarTrigger className="shrink-0 text-muted-foreground hover:text-foreground" />
+
+      {/* Search bar — visible on md+ */}
+      <div className="relative hidden flex-1 max-w-sm md:flex">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <input
+          type="text"
+          placeholder="Search students, classes..."
+          className="h-9 w-full rounded-xl border border-border bg-background pl-9 pr-4 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-shadow"
+          readOnly
+          onClick={() => {/* global search to be wired up */}}
         />
-        <div className="flex flex-col leading-tight">
-          <h1 className="text-sm font-semibold tracking-tight md:text-base">
-            GHS Kotabagi
-          </h1>
-          <span className="hidden text-[11px] text-muted-foreground sm:inline">
-            Government High School
-          </span>
-        </div>
-        {isDemoMode ? (
-          <Badge variant="secondary" className="ml-1 hidden sm:inline-flex">
-            Demo Mode
-          </Badge>
-        ) : (
-          <Badge className="ml-1 hidden sm:inline-flex">
-            {user?.displayName?.split(" ")[0] ?? "Admin"}
-          </Badge>
-        )}
       </div>
-      <div className="ml-auto flex items-center gap-1">
+
+      {/* Right: date + controls + user */}
+      <div className="ml-auto flex items-center gap-2">
+        {/* Today's date — desktop only */}
+        <div className="hidden flex-col items-end leading-tight lg:flex">
+          <span className="text-[11px] font-medium text-muted-foreground">Today</span>
+          <span className="text-[12px] font-semibold">{today}</span>
+        </div>
+
+        <div className="h-5 w-px bg-border hidden lg:block" />
+
+        {/* Voice command */}
         <Button
           variant={isListening ? "default" : "ghost"}
           size="icon"
           onClick={toggleVoice}
           title="Voice command"
-          className="rounded-full"
+          className="h-9 w-9 rounded-xl"
         >
           <Mic className="h-4 w-4" />
         </Button>
+
+        {/* Notification bell */}
+        <Button
+          variant="ghost"
+          size="icon"
+          title="Notifications"
+          className="relative h-9 w-9 rounded-xl text-muted-foreground hover:text-foreground"
+        >
+          <Bell className="h-4 w-4" />
+        </Button>
+
+        {/* Theme toggle */}
         <Button
           variant="ghost"
           size="icon"
           onClick={toggle}
           title="Toggle theme"
-          className="rounded-full"
+          className="h-9 w-9 rounded-xl text-muted-foreground hover:text-foreground"
           suppressHydrationWarning
         >
           {mounted ? (
@@ -293,6 +398,23 @@ function Header() {
             <Moon className="h-4 w-4 opacity-0" aria-hidden />
           )}
         </Button>
+
+        <div className="h-5 w-px bg-border" />
+
+        {/* User avatar */}
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-semibold shadow-soft">
+            {isDemoMode ? "D" : (user?.displayName?.[0] ?? "A")}
+          </div>
+          <div className="hidden flex-col leading-tight sm:flex">
+            <span className="text-[12px] font-semibold">
+              {isDemoMode ? "Demo User" : (user?.displayName?.split(" ")[0] ?? "Admin")}
+            </span>
+            <span className="text-[10px] text-muted-foreground">
+              {isDemoMode ? "Read-only access" : "Staff"}
+            </span>
+          </div>
+        </div>
       </div>
     </header>
   );

@@ -5,7 +5,6 @@ import { useStudents, useAttendanceForDate } from "@/hooks/use-students";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -14,8 +13,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { generateAttendancePdf } from "@/lib/pdf";
-import { Download, FileBarChart, UserCheck, UserX } from "lucide-react";
+import {
+  Download,
+  UserCheck,
+  UserX,
+  Users,
+  ChevronLeft,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/attendance/$classId")({
   component: AttendanceReport,
@@ -35,7 +42,12 @@ function AttendanceReport() {
   const presentIds = useMemo(
     () =>
       new Set(
-        (attendance as unknown as Array<{ studentId: string; class?: string }>)
+        (
+          attendance as unknown as Array<{
+            studentId: string;
+            class?: string;
+          }>
+        )
           .filter((a) => !a.class || a.class === classId)
           .map((a) => a.studentId),
       ),
@@ -44,6 +56,10 @@ function AttendanceReport() {
 
   const presentCount = classStudents.filter((s) => presentIds.has(s.id)).length;
   const absentCount = classStudents.length - presentCount;
+  const attendanceRate =
+    classStudents.length > 0
+      ? Math.round((presentCount / classStudents.length) * 100)
+      : 0;
 
   const downloadPdf = () =>
     generateAttendancePdf({
@@ -55,81 +71,101 @@ function AttendanceReport() {
 
   return (
     <div className="space-y-5">
-      <Link
-        to="/reports"
-        className="inline-flex min-h-[44px] items-center text-xs text-muted-foreground hover:underline"
+      {/* Back button */}
+      <Button
+        variant="ghost"
+        size="sm"
+        asChild
+        className="-ml-2 text-muted-foreground hover:text-foreground"
       >
-        ← All reports
-      </Link>
+        <Link to="/reports">
+          <ChevronLeft className="mr-1 h-4 w-4" />
+          All Reports
+        </Link>
+      </Button>
 
-      {/* Hero / download CTA */}
-      <div className="overflow-hidden rounded-2xl bg-gradient-primary p-6 text-primary-foreground shadow-elegant">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-white/15 p-2.5 backdrop-blur-sm">
-              <FileBarChart className="h-6 w-6" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight">
-                Class {classId} Attendance Report
-              </h1>
-              <p className="text-sm opacity-90">
-                {format(new Date(date + "T00:00:00"), "EEEE, d MMMM yyyy")}
-              </p>
-            </div>
-          </div>
-          <Button
-            size="lg"
-            variant="secondary"
-            onClick={downloadPdf}
-            className="w-full shadow-soft sm:w-auto"
-          >
-            <Download className="mr-2 h-5 w-5" /> Download PDF
-          </Button>
+      {/* ── Page Header ── */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+            Class {classId} — Attendance Report
+          </h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            {format(new Date(date + "T00:00:00"), "EEEE, d MMMM yyyy")}
+          </p>
         </div>
+        <Button onClick={downloadPdf} className="rounded-xl gap-2">
+          <Download className="h-4 w-4" />
+          Download PDF
+        </Button>
       </div>
 
-      {/* Summary stats */}
-      <div className="grid grid-cols-3 gap-3">
-        <StatTile label="Total" value={classStudents.length} tone="muted" />
+      {/* ── Stat Cards ── */}
+      <div className="grid grid-cols-3 gap-4">
+        <StatTile
+          label="Total"
+          value={classStudents.length}
+          Icon={Users}
+          color="blue"
+        />
         <StatTile
           label="Present"
           value={presentCount}
-          tone="success"
           Icon={UserCheck}
+          color="green"
+          rate={attendanceRate}
         />
         <StatTile
           label="Absent"
           value={absentCount}
-          tone="destructive"
           Icon={UserX}
+          color="red"
+          rate={100 - attendanceRate}
         />
       </div>
 
-      <Card>
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <CardTitle className="text-base">Roster</CardTitle>
+      {/* ── Attendance Table Card ── */}
+      <Card className="border-border/60 shadow-card">
+        <CardHeader className="flex flex-col gap-3 border-b border-border/60 pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <CardTitle className="text-base font-semibold">Roster</CardTitle>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {classStudents.length} students in Class {classId}
+            </p>
+          </div>
           <div className="flex items-center gap-2">
             <Input
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full sm:w-44"
+              className="w-full rounded-xl sm:w-44"
               aria-label="Report date"
             />
-            <Button size="sm" variant="outline" onClick={downloadPdf}>
-              <Download className="mr-1 h-4 w-4" /> PDF
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={downloadPdf}
+              className="rounded-xl shrink-0"
+            >
+              <Download className="mr-1 h-4 w-4" />
+              PDF
             </Button>
           </div>
         </CardHeader>
-        <CardContent>
-          <div className="-mx-2 overflow-x-auto">
+        <CardContent className="px-0 pb-0">
+          <div className="-mx-0 overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead className="w-16">Roll</TableHead>
-                  <TableHead>Name</TableHead>
-                  <TableHead className="w-28">Status</TableHead>
+                <TableRow className="border-border/60 bg-muted/30 hover:bg-muted/30">
+                  <TableHead className="pl-6 w-16 text-[11px] font-semibold uppercase tracking-wider">
+                    Roll
+                  </TableHead>
+                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider">
+                    Student
+                  </TableHead>
+                  <TableHead className="w-28 text-[11px] font-semibold uppercase tracking-wider">
+                    Status
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -143,28 +179,58 @@ function AttendanceReport() {
                   .map((s) => {
                     const present = presentIds.has(s.id);
                     return (
-                      <TableRow key={s.id}>
-                        <TableCell className="font-mono text-xs text-muted-foreground">
+                      <TableRow
+                        key={s.id}
+                        className="border-border/40 hover:bg-accent/40 transition-colors"
+                      >
+                        <TableCell className="pl-6 font-mono text-xs text-muted-foreground w-16">
                           {s.rollNumber || "—"}
                         </TableCell>
-                        <TableCell className="font-medium">{s.name}</TableCell>
                         <TableCell>
-                          {present ? (
-                            <Badge className="bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300">
-                              Present
-                            </Badge>
-                          ) : (
-                            <Badge variant="destructive" className="bg-destructive/15 text-destructive hover:bg-destructive/20">
-                              Absent
-                            </Badge>
-                          )}
+                          <div className="flex items-center gap-3">
+                            <Avatar className="h-8 w-8 shrink-0">
+                              <AvatarImage src={s.profilePicUrl} />
+                              <AvatarFallback className="text-xs bg-muted font-semibold">
+                                {s.name?.[0] ?? "?"}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <div className="text-sm font-medium">{s.name}</div>
+                              <div className="text-[11px] text-muted-foreground capitalize">
+                                {s.gender}
+                              </div>
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <span
+                            className={cn(
+                              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold",
+                              present
+                                ? "bg-success/10 text-success"
+                                : "bg-destructive/10 text-destructive",
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "status-dot",
+                                present
+                                  ? "status-dot-success"
+                                  : "status-dot-destructive",
+                              )}
+                            />
+                            {present ? "Present" : "Absent"}
+                          </span>
                         </TableCell>
                       </TableRow>
                     );
                   })}
                 {classStudents.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={3} className="py-10 text-center text-sm text-muted-foreground">
+                    <TableCell
+                      colSpan={3}
+                      className="py-12 text-center text-sm text-muted-foreground"
+                    >
                       No students in this class yet.
                     </TableCell>
                   </TableRow>
@@ -181,34 +247,57 @@ function AttendanceReport() {
 function StatTile({
   label,
   value,
-  tone,
   Icon,
+  color,
+  rate,
 }: {
   label: string;
   value: number;
-  tone: "muted" | "success" | "destructive";
-  Icon?: any;
+  Icon: any;
+  color: "blue" | "green" | "red";
+  rate?: number;
 }) {
-  const toneClass =
-    tone === "success"
-      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-      : tone === "destructive"
-        ? "bg-destructive/10 text-destructive"
-        : "bg-muted text-muted-foreground";
+  const colorMap = {
+    blue: {
+      bg: "bg-blue-50 dark:bg-blue-950/40",
+      icon: "text-blue-600 dark:text-blue-400",
+      bar: "bg-blue-500",
+    },
+    green: {
+      bg: "bg-emerald-50 dark:bg-emerald-950/40",
+      icon: "text-emerald-600 dark:text-emerald-400",
+      bar: "bg-emerald-500",
+    },
+    red: {
+      bg: "bg-red-50 dark:bg-red-950/40",
+      icon: "text-red-600 dark:text-red-400",
+      bar: "bg-red-500",
+    },
+  }[color];
+
   return (
-    <Card className="border-border/60 shadow-soft">
-      <CardContent className="flex items-center gap-3 p-4">
-        {Icon && (
-          <div className={`rounded-lg p-2 ${toneClass}`}>
-            <Icon className="h-4 w-4" />
+    <Card className="border-border/60 shadow-card">
+      <CardContent className="p-4">
+        <div
+          className={cn(
+            "flex h-9 w-9 items-center justify-center rounded-xl mb-3",
+            colorMap.bg,
+          )}
+        >
+          <Icon className={cn("h-4.5 w-4.5", colorMap.icon)} />
+        </div>
+        <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          {label}
+        </div>
+        <div className="mt-0.5 text-2xl font-bold tracking-tight">{value}</div>
+        {rate !== undefined && (
+          <div className="mt-2 progress-bar">
+            <div
+              className={cn("progress-bar-fill", colorMap.bar)}
+              style={{ width: `${rate}%` }}
+            />
           </div>
         )}
-        <div>
-          <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-            {label}
-          </div>
-          <div className="text-xl font-bold tracking-tight">{value}</div>
-        </div>
       </CardContent>
     </Card>
   );
