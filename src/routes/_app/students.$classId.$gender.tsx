@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/common/page-header";
 
 export const Route = createFileRoute("/_app/students/$classId/$gender")({
   component: StudentsList,
@@ -77,15 +78,10 @@ function StudentsList() {
             Back to Class {classId}
           </Link>
         </Button>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight capitalize md:text-2xl">
-              {gender === "male" ? "Boys" : "Girls"} — Class {classId}
-            </h1>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              {list.length} {gender === "male" ? "boys" : "girls"} enrolled
-            </p>
-          </div>
+        <PageHeader
+          title={`${gender === "male" ? "Boys" : "Girls"} — Class ${classId}`}
+          subtitle={`${list.length} ${gender === "male" ? "boys" : "girls"} enrolled`}
+        >
           <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
@@ -120,7 +116,7 @@ function StudentsList() {
               Add Student
             </Button>
           </div>
-        </div>
+        </PageHeader>
       </div>
 
       {/* ── Search bar ── */}

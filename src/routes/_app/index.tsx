@@ -3,14 +3,11 @@ import { useStudents, useAttendanceForDate } from "@/hooks/use-students";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import {
   Users,
   GraduationCap,
   UserCheck,
   UserX,
-  TrendingUp,
-  TrendingDown,
   Filter,
   Download,
   ArrowRight,
@@ -28,6 +25,9 @@ import { useMemo } from "react";
 import { format, subDays } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/common/page-header";
+import { StatCard, MiniStat } from "@/components/common/stat-card";
+import { StatusBadge } from "@/components/common/status-badge";
 
 export const Route = createFileRoute("/_app/")({
   component: Dashboard,
@@ -121,15 +121,10 @@ function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* ── Page Header ── */}
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-foreground md:text-2xl">
-          Dashboard Overview
-        </h1>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          Monitor student attendance in real-time
-        </p>
-      </div>
+      <PageHeader
+        title="Dashboard Overview"
+        subtitle="Monitor student attendance in real-time"
+      />
 
       {/* ── Stat Cards Row ── */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -261,22 +256,10 @@ function Dashboard() {
                         </span>
                       </div>
                       <div className="flex items-center justify-end gap-1">
-                        <span
-                          className={cn(
-                            "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
-                            isGood
-                              ? "bg-success/10 text-success"
-                              : "bg-destructive/10 text-destructive",
-                          )}
-                        >
-                          <span
-                            className={cn(
-                              "status-dot",
-                              isGood ? "status-dot-success" : "status-dot-destructive",
-                            )}
-                          />
-                          {pct}%
-                        </span>
+                        <StatusBadge
+                          status={isGood ? "present" : "absent"}
+                          label={`${pct}%`}
+                        />
                       </div>
                     </Link>
                   );
@@ -477,10 +460,7 @@ function Dashboard() {
                             Class {a.student.standard}
                           </div>
                         </div>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">
-                          <span className="status-dot status-dot-success" />
-                          Present
-                        </span>
+                        <StatusBadge status="present" />
                       </Link>
                     ) : null,
                   )}
@@ -498,147 +478,6 @@ function Dashboard() {
           </Card>
         </div>
       </div>
-    </div>
-  );
-}
-
-/* ────────────────────────────────────────────────────────
-   Stat Card — Pegawe style with icon circle, number /total,
-   percentage badge, and progress bar.
-──────────────────────────────────────────────────────── */
-function StatCard({
-  label,
-  value,
-  total,
-  Icon,
-  color,
-  trend,
-}: {
-  label: string;
-  value: number;
-  total: number;
-  Icon: any;
-  color: "blue" | "green" | "red" | "orange";
-  trend: { value: number; up: boolean } | null;
-}) {
-  const pct = total > 0 ? Math.round((value / total) * 100) : 0;
-
-  const colorMap = {
-    blue: {
-      bg: "bg-blue-50 dark:bg-blue-950/40",
-      icon: "text-blue-600 dark:text-blue-400",
-      bar: "bg-blue-500",
-    },
-    green: {
-      bg: "bg-emerald-50 dark:bg-emerald-950/40",
-      icon: "text-emerald-600 dark:text-emerald-400",
-      bar: "bg-emerald-500",
-    },
-    red: {
-      bg: "bg-red-50 dark:bg-red-950/40",
-      icon: "text-red-600 dark:text-red-400",
-      bar: "bg-red-500",
-    },
-    orange: {
-      bg: "bg-orange-50 dark:bg-orange-950/40",
-      icon: "text-orange-600 dark:text-orange-400",
-      bar: "bg-orange-500",
-    },
-  }[color];
-
-  return (
-    <Card className="shadow-card border-border/60 overflow-hidden">
-      <CardContent className="p-4">
-        <div className="flex items-start justify-between gap-2">
-          <div
-            className={cn(
-              "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
-              colorMap.bg,
-            )}
-          >
-            <Icon className={cn("h-5 w-5", colorMap.icon)} />
-          </div>
-          {trend !== null && (
-            <Badge
-              variant="outline"
-              className={cn(
-                "h-5 shrink-0 gap-0.5 border-0 px-1.5 text-[10px] font-semibold",
-                trend.up
-                  ? "bg-success/10 text-success"
-                  : "bg-destructive/10 text-destructive",
-              )}
-            >
-              {trend.up ? (
-                <TrendingUp className="h-2.5 w-2.5" />
-              ) : (
-                <TrendingDown className="h-2.5 w-2.5" />
-              )}
-              {trend.value}%
-            </Badge>
-          )}
-        </div>
-        <div className="mt-3">
-          <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-            {label}
-          </div>
-          <div className="mt-0.5 flex items-baseline gap-1">
-            <span className="text-2xl font-bold tracking-tight">{value}</span>
-            <span className="text-sm font-normal text-muted-foreground">
-              /{total}
-            </span>
-          </div>
-        </div>
-        <div className="mt-3 progress-bar">
-          <div
-            className={cn("progress-bar-fill", colorMap.bar)}
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-/* ────────────────────────────────────────────────────────
-   Mini stat for analytics section
-──────────────────────────────────────────────────────── */
-function MiniStat({
-  label,
-  value,
-  dotClass,
-  trend,
-  trendUp,
-}: {
-  label: string;
-  value: number;
-  dotClass: string;
-  trend: number | null;
-  trendUp: boolean | null;
-}) {
-  return (
-    <div className="rounded-xl border border-border/60 bg-muted/30 px-3 py-2.5">
-      <div className="flex items-center gap-1.5 mb-1">
-        <span className={cn("status-dot", dotClass)} />
-        <span className="text-[11px] font-medium text-muted-foreground">
-          {label}
-        </span>
-      </div>
-      <div className="text-lg font-bold tracking-tight">{value}</div>
-      {trend !== null && trendUp !== null && (
-        <div
-          className={cn(
-            "flex items-center gap-0.5 text-[10px] font-semibold mt-0.5",
-            trendUp ? "text-success" : "text-destructive",
-          )}
-        >
-          {trendUp ? (
-            <TrendingUp className="h-3 w-3" />
-          ) : (
-            <TrendingDown className="h-3 w-3" />
-          )}
-          {trend}% of total
-        </div>
-      )}
     </div>
   );
 }

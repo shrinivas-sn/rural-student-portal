@@ -15,14 +15,10 @@ import {
 } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { generateAttendancePdf } from "@/lib/pdf";
-import {
-  Download,
-  UserCheck,
-  UserX,
-  Users,
-  ChevronLeft,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Download, UserCheck, UserX, Users, ChevronLeft } from "lucide-react";
+import { PageHeader } from "@/components/common/page-header";
+import { StatTile } from "@/components/common/stat-card";
+import { StatusBadge } from "@/components/common/status-badge";
 
 export const Route = createFileRoute("/_app/attendance/$classId")({
   component: AttendanceReport,
@@ -84,21 +80,15 @@ function AttendanceReport() {
         </Link>
       </Button>
 
-      {/* ── Page Header ── */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight md:text-2xl">
-            Class {classId} — Attendance Report
-          </h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            {format(new Date(date + "T00:00:00"), "EEEE, d MMMM yyyy")}
-          </p>
-        </div>
+      <PageHeader
+        title={`Class ${classId} — Attendance Report`}
+        subtitle={format(new Date(date + "T00:00:00"), "EEEE, d MMMM yyyy")}
+      >
         <Button onClick={downloadPdf} className="rounded-xl gap-2">
           <Download className="h-4 w-4" />
           Download PDF
         </Button>
-      </div>
+      </PageHeader>
 
       {/* ── Stat Cards ── */}
       <div className="grid grid-cols-3 gap-4">
@@ -203,24 +193,7 @@ function AttendanceReport() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <span
-                            className={cn(
-                              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold",
-                              present
-                                ? "bg-success/10 text-success"
-                                : "bg-destructive/10 text-destructive",
-                            )}
-                          >
-                            <span
-                              className={cn(
-                                "status-dot",
-                                present
-                                  ? "status-dot-success"
-                                  : "status-dot-destructive",
-                              )}
-                            />
-                            {present ? "Present" : "Absent"}
-                          </span>
+                          <StatusBadge status={present ? "present" : "absent"} />
                         </TableCell>
                       </TableRow>
                     );
@@ -241,64 +214,5 @@ function AttendanceReport() {
         </CardContent>
       </Card>
     </div>
-  );
-}
-
-function StatTile({
-  label,
-  value,
-  Icon,
-  color,
-  rate,
-}: {
-  label: string;
-  value: number;
-  Icon: any;
-  color: "blue" | "green" | "red";
-  rate?: number;
-}) {
-  const colorMap = {
-    blue: {
-      bg: "bg-blue-50 dark:bg-blue-950/40",
-      icon: "text-blue-600 dark:text-blue-400",
-      bar: "bg-blue-500",
-    },
-    green: {
-      bg: "bg-emerald-50 dark:bg-emerald-950/40",
-      icon: "text-emerald-600 dark:text-emerald-400",
-      bar: "bg-emerald-500",
-    },
-    red: {
-      bg: "bg-red-50 dark:bg-red-950/40",
-      icon: "text-red-600 dark:text-red-400",
-      bar: "bg-red-500",
-    },
-  }[color];
-
-  return (
-    <Card className="border-border/60 shadow-card">
-      <CardContent className="p-4">
-        <div
-          className={cn(
-            "flex h-9 w-9 items-center justify-center rounded-xl mb-3",
-            colorMap.bg,
-          )}
-        >
-          <Icon className={cn("h-4.5 w-4.5", colorMap.icon)} />
-        </div>
-        <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-          {label}
-        </div>
-        <div className="mt-0.5 text-2xl font-bold tracking-tight">{value}</div>
-        {rate !== undefined && (
-          <div className="mt-2 progress-bar">
-            <div
-              className={cn("progress-bar-fill", colorMap.bar)}
-              style={{ width: `${rate}%` }}
-            />
-          </div>
-        )}
-      </CardContent>
-    </Card>
   );
 }

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   useStudentById,
   useStudents,
@@ -9,7 +9,6 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -21,33 +20,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { uploadFileToCloudinary, compressImage, toDownloadUrl } from "@/lib/cloudinary";
+import { uploadFileToCloudinary, compressImage } from "@/lib/cloudinary";
 import { toast } from "sonner";
-import {
-  Plus,
-  Trash2,
-  Save,
-  ScanFace,
-  Download as DownloadIcon,
-  FileText,
-  ChevronLeft,
-  Camera,
-} from "lucide-react";
-import type { CustomField, Student, StudentDocument } from "@/lib/types";
-import { FaceScanDialog } from "@/components/students/face-scan-dialog";
+import { Save, ChevronLeft, Camera } from "lucide-react";
+import type { Student, StudentDocument } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+/* ── Extracted shared components ── */
+import { FormField } from "@/components/common/form-field";
+import { StatusBadge } from "@/components/common/status-badge";
+import { CustomFieldsSection } from "@/components/students/custom-fields-section";
+import { DocumentsSection } from "@/components/students/documents-section";
+import { FaceScanButton } from "@/components/students/face-scan-button";
+import { DeleteButton } from "@/components/students/delete-button";
 
 type NewSearch = { class?: string; gender?: string };
 
@@ -241,7 +227,6 @@ function StudentProfile() {
 
         {/* ── Left: Main form (2/3 width) ── */}
         <div className="space-y-5 lg:col-span-2">
-          {/* Form card */}
           <Card className="border-border/60 shadow-card">
             <CardHeader className="pb-4 border-b border-border/60">
               <div className="flex flex-wrap items-center gap-4 sm:flex-nowrap">
@@ -302,31 +287,31 @@ function StudentProfile() {
             <CardContent className="space-y-6 p-6">
               {/* Core fields */}
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <Field label="Full Name">
+                <FormField label="Full Name">
                   <Input
                     value={s.name ?? ""}
                     onChange={(e) => update({ name: e.target.value })}
                     className="rounded-xl"
                     placeholder="Student's full name"
                   />
-                </Field>
-                <Field label="Roll Number">
+                </FormField>
+                <FormField label="Roll Number">
                   <Input
                     value={s.rollNumber ?? ""}
                     onChange={(e) => update({ rollNumber: e.target.value })}
                     className="rounded-xl"
                     placeholder="e.g. 15"
                   />
-                </Field>
-                <Field label="Date of Birth">
+                </FormField>
+                <FormField label="Date of Birth">
                   <Input
                     type="date"
                     value={s.dob ?? ""}
                     onChange={(e) => update({ dob: e.target.value })}
                     className="rounded-xl"
                   />
-                </Field>
-                <Field label="Class">
+                </FormField>
+                <FormField label="Class">
                   <Select
                     value={s.standard}
                     onValueChange={(v) =>
@@ -343,8 +328,8 @@ function StudentProfile() {
                       <SelectItem value="graduated">Graduated</SelectItem>
                     </SelectContent>
                   </Select>
-                </Field>
-                <Field label="Gender">
+                </FormField>
+                <FormField label="Gender">
                   <Select
                     value={s.gender}
                     onValueChange={(v) =>
@@ -359,24 +344,24 @@ function StudentProfile() {
                       <SelectItem value="female">Female</SelectItem>
                     </SelectContent>
                   </Select>
-                </Field>
-                <Field label="Father's Name">
+                </FormField>
+                <FormField label="Father's Name">
                   <Input
                     value={s.fatherName ?? ""}
                     onChange={(e) => update({ fatherName: e.target.value })}
                     className="rounded-xl"
                     placeholder="Father's full name"
                   />
-                </Field>
-                <Field label="Mother's Name">
+                </FormField>
+                <FormField label="Mother's Name">
                   <Input
                     value={s.motherName ?? ""}
                     onChange={(e) => update({ motherName: e.target.value })}
                     className="rounded-xl"
                     placeholder="Mother's full name"
                   />
-                </Field>
-                <Field label="Address" className="md:col-span-2">
+                </FormField>
+                <FormField label="Address" className="md:col-span-2">
                   <Textarea
                     value={s.address ?? ""}
                     onChange={(e) => update({ address: e.target.value })}
@@ -384,7 +369,7 @@ function StudentProfile() {
                     rows={2}
                     placeholder="Home address"
                   />
-                </Field>
+                </FormField>
               </div>
 
               <CustomFieldsSection
@@ -471,24 +456,10 @@ function StudentProfile() {
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Face ID</span>
-                  <span
-                    className={cn(
-                      "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold",
-                      s.faceDescriptor
-                        ? "bg-success/10 text-success"
-                        : "bg-muted text-muted-foreground",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "status-dot",
-                        s.faceDescriptor
-                          ? "status-dot-success"
-                          : "status-dot-muted",
-                      )}
-                    />
-                    {s.faceDescriptor ? "Registered" : "Not set"}
-                  </span>
+                  <StatusBadge
+                    status={s.faceDescriptor ? "present" : "muted"}
+                    label={s.faceDescriptor ? "Registered" : "Not set"}
+                  />
                 </div>
               </CardContent>
             </Card>
@@ -496,233 +467,5 @@ function StudentProfile() {
         </div>
       </div>
     </div>
-  );
-}
-
-function Field({
-  label,
-  children,
-  className,
-}: {
-  label: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={className}>
-      <Label className="mb-1.5 block text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-        {label}
-      </Label>
-      {children}
-    </div>
-  );
-}
-
-function CustomFieldsSection({
-  fields,
-  onChange,
-  disabled,
-}: {
-  fields: CustomField[];
-  onChange: (f: CustomField[]) => void;
-  disabled: boolean;
-}) {
-  return (
-    <div>
-      <div className="mb-3 flex items-center justify-between">
-        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-          Custom Fields
-        </Label>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={disabled}
-          onClick={() => onChange([...fields, { name: "", value: "" }])}
-          className="h-7 rounded-lg text-xs"
-        >
-          <Plus className="mr-1 h-3 w-3" />
-          Add Field
-        </Button>
-      </div>
-      <div className="space-y-2">
-        {fields.map((f, i) => (
-          <div key={i} className="flex gap-2">
-            <Input
-              placeholder="Field name"
-              value={f.name}
-              className="rounded-xl"
-              onChange={(e) => {
-                const next = [...fields];
-                next[i] = { ...f, name: e.target.value };
-                onChange(next);
-              }}
-            />
-            <Input
-              placeholder="Value"
-              value={f.value}
-              className="rounded-xl"
-              onChange={(e) => {
-                const next = [...fields];
-                next[i] = { ...f, value: e.target.value };
-                onChange(next);
-              }}
-            />
-            <Button
-              variant="ghost"
-              size="icon"
-              disabled={disabled}
-              onClick={() => onChange(fields.filter((_, j) => j !== i))}
-              className="shrink-0 rounded-xl"
-            >
-              <Trash2 className="h-4 w-4 text-destructive" />
-            </Button>
-          </div>
-        ))}
-        {fields.length === 0 && (
-          <p className="text-xs text-muted-foreground">
-            No custom fields yet. Click "Add Field" to add extra info.
-          </p>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function DocumentsSection({
-  docs,
-  disabled,
-  onAdd,
-  onRemove,
-}: {
-  docs: StudentDocument[];
-  disabled: boolean;
-  onAdd: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onRemove: (id: string) => void;
-}) {
-  const ref = useRef<HTMLInputElement>(null);
-  return (
-    <div>
-      <div className="mb-3 flex items-center justify-between">
-        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-          Documents
-        </Label>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={disabled}
-          onClick={() => ref.current?.click()}
-          className="h-7 rounded-lg text-xs"
-        >
-          <Plus className="mr-1 h-3 w-3" />
-          Upload
-        </Button>
-        <input
-          ref={ref}
-          type="file"
-          className="hidden"
-          onChange={(e) => {
-            onAdd(e);
-            if (ref.current) ref.current.value = "";
-          }}
-        />
-      </div>
-      <div className="space-y-2">
-        {docs.map((d) => (
-          <div
-            key={d.id}
-            className="flex items-center gap-2 rounded-xl border border-border/60 bg-muted/30 p-2.5 text-sm"
-          >
-            <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
-            <span className="flex-1 truncate text-sm">{d.name}</span>
-            <a
-              href={toDownloadUrl(d.url)}
-              target="_blank"
-              rel="noreferrer"
-              className="text-primary hover:text-primary/80 transition-colors"
-            >
-              <DownloadIcon className="h-4 w-4" />
-            </a>
-            <Button
-              variant="ghost"
-              size="icon"
-              disabled={disabled}
-              onClick={() => onRemove(d.id)}
-              className="h-6 w-6 rounded-lg"
-            >
-              <Trash2 className="h-3.5 w-3.5 text-destructive" />
-            </Button>
-          </div>
-        ))}
-        {docs.length === 0 && (
-          <p className="text-xs text-muted-foreground">
-            No documents uploaded yet.
-          </p>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function FaceScanButton({
-  onDescriptor,
-}: {
-  disabled?: boolean;
-  imageUrl?: string;
-  onDescriptor: (d: number[]) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <Button
-        variant="outline"
-        className="w-full rounded-xl"
-        onClick={() => setOpen(true)}
-      >
-        <ScanFace className="mr-2 h-4 w-4" />
-        Scan Face
-      </Button>
-      <FaceScanDialog open={open} onOpenChange={setOpen} onCaptured={onDescriptor} />
-    </>
-  );
-}
-
-function DeleteButton({
-  onConfirm,
-  disabled,
-}: {
-  onConfirm: () => void;
-  disabled: boolean;
-}) {
-  return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button
-          variant="outline"
-          disabled={disabled}
-          className="w-full rounded-xl border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive hover:border-destructive/50"
-        >
-          <Trash2 className="mr-2 h-4 w-4" />
-          Delete Student
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Delete this student?</AlertDialogTitle>
-          <AlertDialogDescription>
-            This will permanently remove the student's record. You can undo
-            within 5 seconds using the toast notification.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            onClick={onConfirm}
-            className="rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
-          >
-            Delete
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   );
 }

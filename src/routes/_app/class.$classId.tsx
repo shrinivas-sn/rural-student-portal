@@ -3,6 +3,7 @@ import { useStudents } from "@/hooks/use-students";
 import { Card, CardContent } from "@/components/ui/card";
 import { Users, User, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/common/page-header";
 
 export const Route = createFileRoute("/_app/class/$classId")({
   component: ClassView,
@@ -17,15 +18,10 @@ function ClassView() {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-foreground md:text-2xl">
-          Class {classId}
-        </h1>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          {inClass.length} students enrolled
-        </p>
-      </div>
+      <PageHeader
+        title={`Class ${classId}`}
+        subtitle={`${inClass.length} students enrolled`}
+      />
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 gap-4">

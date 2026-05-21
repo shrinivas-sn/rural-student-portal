@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Card, CardContent } from "@/components/ui/card";
-import { FileBarChart, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { PageHeader } from "@/components/common/page-header";
 
 export const Route = createFileRoute("/_app/reports")({
   component: ReportsLanding,
@@ -15,15 +16,10 @@ const classes = [
 function ReportsLanding() {
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-foreground md:text-2xl">
-          Attendance Reports
-        </h1>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          Pick a class to view daily attendance and download a PDF report.
-        </p>
-      </div>
+      <PageHeader
+        title="Attendance Reports"
+        subtitle="Pick a class to view daily attendance and download a PDF report."
+      />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {classes.map((c, idx) => (
