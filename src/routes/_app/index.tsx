@@ -11,6 +11,7 @@ import {
   Filter,
   Download,
   ArrowRight,
+  AlertTriangle,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -119,12 +120,32 @@ function Dashboard() {
       ? Math.round((stats.presentToday / stats.total) * 100)
       : 0;
 
+  // Which classes are below the 75% threshold today?
+  const lowAttendanceClasses = classPresent.filter(
+    ({ present, total }) => total > 0 && Math.round((present / total) * 100) < 75,
+  );
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Dashboard Overview"
         subtitle="Monitor student attendance in real-time"
       />
+
+      {/* ── Low attendance alert banner ── */}
+      {lowAttendanceClasses.length > 0 && (
+        <div className="flex items-start gap-3 rounded-2xl border border-warning/30 bg-warning/8 px-4 py-3">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-warning mt-0.5" />
+          <div className="text-sm">
+            <span className="font-semibold text-warning">Low attendance alert — </span>
+            <span className="text-muted-foreground">
+              {lowAttendanceClasses.map((c) => `Class ${c.cls}`).join(", ")} {
+                lowAttendanceClasses.length === 1 ? "is" : "are"
+              } below 75% today.
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* ── Stat Cards Row ── */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -239,7 +260,14 @@ function Dashboard() {
                           {cls}
                         </div>
                         <div>
-                          <div className="text-sm font-semibold">Class {cls}</div>
+                          <div className="flex items-center gap-1.5 text-sm font-semibold">
+                            Class {cls}
+                            {!isGood && (
+                              <span title="Below 75% attendance" className="shrink-0 flex">
+                                <AlertTriangle className="h-3.5 w-3.5 text-warning" />
+                              </span>
+                            )}
+                          </div>
                           <div className="text-[11px] text-muted-foreground">
                             {total} students
                           </div>

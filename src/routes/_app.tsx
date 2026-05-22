@@ -36,13 +36,16 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/auth-context";
 import { useTheme } from "@/contexts/theme-context";
 import { useVoiceCommand } from "@/hooks/use-voice-command";
+import { useIdleTimeout } from "@/hooks/use-idle-timeout";
 import { useRouter } from "@tanstack/react-router";
 import { SignInDialog } from "@/components/auth/sign-in-dialog";
 import { AppTourDialog } from "@/components/tour/app-tour-dialog";
 import { PromoteDialog } from "@/components/students/promote-dialog";
 import { MobileNav } from "@/components/layout/mobile-nav";
+import { GlobalSearch } from "@/components/layout/global-search";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app")({
   component: AppLayout,
@@ -50,12 +53,13 @@ export const Route = createFileRoute("/_app")({
 
 function AppLayout() {
   const pathname = useRouterState({ select: (r) => r.location.pathname });
+  const [searchOpen, setSearchOpen] = useState(false);
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full bg-background">
         <AppSidebar />
         <div className="flex flex-1 flex-col min-w-0">
-          <Header />
+          <Header onOpenSearch={() => setSearchOpen(true)} />
           <main
             key={pathname}
             className="flex-1 animate-in fade-in duration-200 p-4 pb-24 md:p-6 md:pb-6"
@@ -64,6 +68,8 @@ function AppLayout() {
           </main>
         </div>
         <MobileNav />
+        {/* Global search — self-contained, remove to disable */}
+        <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
       </div>
     </SidebarProvider>
   );
@@ -302,12 +308,27 @@ function AppSidebar() {
   );
 }
 
-function Header() {
-  const { isDemoMode, user } = useAuth();
+function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
+  const { isDemoMode, user, signOut } = useAuth();
   const { theme, toggle } = useTheme();
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+
+  // Auto sign-out after 30 min of inactivity — only for real signed-in users.
+  useIdleTimeout({
+    enabled: !!user && !isDemoMode,
+    onWarn: () =>
+      toast.warning("You'll be signed out in 60 seconds due to inactivity.", {
+        duration: 60000,
+        id: "idle-warning",
+      }),
+    onSignOut: () => {
+      toast.dismiss("idle-warning");
+      signOut();
+      toast.info("Signed out due to inactivity.");
+    },
+  });
 
   const handleIntent = useCallback(
     (intent: any) => {
@@ -340,15 +361,15 @@ function Header() {
       {/* Left: hamburger (mobile/collapsed) + search */}
       <SidebarTrigger className="shrink-0 text-muted-foreground hover:text-foreground" />
 
-      {/* Search bar — visible on md+ */}
+      {/* Search bar — visible on md+. Click opens GlobalSearch dialog. */}
       <div className="relative hidden flex-1 max-w-sm md:flex">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
           type="text"
-          placeholder="Search students, classes..."
-          className="h-9 w-full rounded-xl border border-border bg-background pl-9 pr-4 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-shadow"
+          placeholder="Search students... (Ctrl+K)"
+          className="h-9 w-full cursor-pointer rounded-xl border border-border bg-background pl-9 pr-4 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-shadow"
           readOnly
-          onClick={() => {/* global search to be wired up */}}
+          onClick={onOpenSearch}
         />
       </div>
 
