@@ -145,6 +145,23 @@ export function useBulkAddStudents() {
   });
 }
 
+/** Bulk update existing students — used by the Bulk Edit page. */
+export function useBulkUpdateStudents() {
+  const { isDemoMode } = useAuth();
+  return useMutation({
+    mutationFn: async (updates: Array<{ id: string; data: Partial<Student> }>) => {
+      if (updates.length === 0) return;
+      const db = getDb();
+      const colName = getCollectionName("students", isDemoMode);
+      const batch = writeBatch(db);
+      updates.forEach(({ id, data }) => {
+        batch.update(doc(db, colName, id), data as Record<string, unknown>);
+      });
+      await batch.commit();
+    },
+  });
+}
+
 export async function fetchAttendanceForDate(date: string, isDemoMode: boolean) {
   const db = getDb();
   const colName = getCollectionName("attendance", isDemoMode);

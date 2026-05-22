@@ -19,6 +19,7 @@ import { Route as AppAttendanceRouteImport } from './routes/_app/attendance'
 import { Route as AppAttendanceIndexRouteImport } from './routes/_app/attendance.index'
 import { Route as AppStudentStudentIdRouteImport } from './routes/_app/student.$studentId'
 import { Route as AppClassClassIdRouteImport } from './routes/_app/class.$classId'
+import { Route as AppBulkEditClassIdRouteImport } from './routes/_app/bulk-edit.$classId'
 import { Route as AppAttendanceClassIdRouteImport } from './routes/_app/attendance.$classId'
 import { Route as AppStudentsClassIdGenderRouteImport } from './routes/_app/students.$classId.$gender'
 
@@ -71,6 +72,11 @@ const AppClassClassIdRoute = AppClassClassIdRouteImport.update({
   path: '/class/$classId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppBulkEditClassIdRoute = AppBulkEditClassIdRouteImport.update({
+  id: '/bulk-edit/$classId',
+  path: '/bulk-edit/$classId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAttendanceClassIdRoute = AppAttendanceClassIdRouteImport.update({
   id: '/$classId',
   path: '/$classId',
@@ -91,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/reports': typeof AppReportsRoute
   '/staff': typeof AppStaffRoute
   '/attendance/$classId': typeof AppAttendanceClassIdRoute
+  '/bulk-edit/$classId': typeof AppBulkEditClassIdRoute
   '/class/$classId': typeof AppClassClassIdRoute
   '/student/$studentId': typeof AppStudentStudentIdRoute
   '/attendance/': typeof AppAttendanceIndexRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByTo {
   '/staff': typeof AppStaffRoute
   '/': typeof AppIndexRoute
   '/attendance/$classId': typeof AppAttendanceClassIdRoute
+  '/bulk-edit/$classId': typeof AppBulkEditClassIdRoute
   '/class/$classId': typeof AppClassClassIdRoute
   '/student/$studentId': typeof AppStudentStudentIdRoute
   '/attendance': typeof AppAttendanceIndexRoute
@@ -118,6 +126,7 @@ export interface FileRoutesById {
   '/_app/staff': typeof AppStaffRoute
   '/_app/': typeof AppIndexRoute
   '/_app/attendance/$classId': typeof AppAttendanceClassIdRoute
+  '/_app/bulk-edit/$classId': typeof AppBulkEditClassIdRoute
   '/_app/class/$classId': typeof AppClassClassIdRoute
   '/_app/student/$studentId': typeof AppStudentStudentIdRoute
   '/_app/attendance/': typeof AppAttendanceIndexRoute
@@ -133,6 +142,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/staff'
     | '/attendance/$classId'
+    | '/bulk-edit/$classId'
     | '/class/$classId'
     | '/student/$studentId'
     | '/attendance/'
@@ -145,6 +155,7 @@ export interface FileRouteTypes {
     | '/staff'
     | '/'
     | '/attendance/$classId'
+    | '/bulk-edit/$classId'
     | '/class/$classId'
     | '/student/$studentId'
     | '/attendance'
@@ -159,6 +170,7 @@ export interface FileRouteTypes {
     | '/_app/staff'
     | '/_app/'
     | '/_app/attendance/$classId'
+    | '/_app/bulk-edit/$classId'
     | '/_app/class/$classId'
     | '/_app/student/$studentId'
     | '/_app/attendance/'
@@ -241,6 +253,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppClassClassIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/bulk-edit/$classId': {
+      id: '/_app/bulk-edit/$classId'
+      path: '/bulk-edit/$classId'
+      fullPath: '/bulk-edit/$classId'
+      preLoaderRoute: typeof AppBulkEditClassIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/attendance/$classId': {
       id: '/_app/attendance/$classId'
       path: '/$classId'
@@ -279,6 +298,7 @@ interface AppRouteChildren {
   AppReportsRoute: typeof AppReportsRoute
   AppStaffRoute: typeof AppStaffRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppBulkEditClassIdRoute: typeof AppBulkEditClassIdRoute
   AppClassClassIdRoute: typeof AppClassClassIdRoute
   AppStudentStudentIdRoute: typeof AppStudentStudentIdRoute
   AppStudentsClassIdGenderRoute: typeof AppStudentsClassIdGenderRoute
@@ -291,6 +311,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppReportsRoute: AppReportsRoute,
   AppStaffRoute: AppStaffRoute,
   AppIndexRoute: AppIndexRoute,
+  AppBulkEditClassIdRoute: AppBulkEditClassIdRoute,
   AppClassClassIdRoute: AppClassClassIdRoute,
   AppStudentStudentIdRoute: AppStudentStudentIdRoute,
   AppStudentsClassIdGenderRoute: AppStudentsClassIdGenderRoute,

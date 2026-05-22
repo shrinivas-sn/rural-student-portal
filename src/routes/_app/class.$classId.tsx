@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useStudents } from "@/hooks/use-students";
 import { Card, CardContent } from "@/components/ui/card";
-import { Users, User, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Users, User, ChevronRight, TableProperties } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/common/page-header";
 
@@ -21,7 +22,15 @@ function ClassView() {
       <PageHeader
         title={`Class ${classId}`}
         subtitle={`${inClass.length} students enrolled`}
-      />
+      >
+        {/* Bulk Edit — removes this button to disable the feature */}
+        <Button variant="outline" size="sm" className="rounded-xl gap-1.5" asChild>
+          <Link to="/bulk-edit/$classId" params={{ classId }}>
+            <TableProperties className="h-4 w-4" />
+            Bulk Edit
+          </Link>
+        </Button>
+      </PageHeader>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 gap-4">
