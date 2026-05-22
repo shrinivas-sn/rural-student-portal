@@ -1,0 +1,25 @@
+# 🚀 Implemented Features
+**Date:** 22 May 2026
+**App:** Rural Student Portal (GHS Kotabagi)
+
+Here is a summary of all the features and bug fixes successfully built and integrated into the app today:
+
+## 🐛 Bug Fixes
+1. **Attendance Routing Fix**: Fixed an issue where clicking a class in Reports redirected to the scanner instead of the attendance report. Refactored `attendance.tsx` into a proper layout shell and moved the scanner to `attendance.index.tsx`.
+2. **Alert Icon Prop Fix**: Fixed a React error where the Lucide `AlertTriangle` was incorrectly passed a `title` prop.
+
+## ✨ New UX & Core Features
+3. **Global Student Search**: Built a global search dialog (`Ctrl+K` or header click) that allows searching all students by name, roll number, or class, and jumping directly to their profile.
+4. **Low Attendance Alerts**: The dashboard now displays a warning banner and a `⚠` icon next to any class with less than 75% attendance for the day.
+5. **Notice Board**: Created a fully functional `/notices` page where staff can post, pin, and delete announcements. Uses real-time Firestore sync and displays the staff member's name instead of their email. (Demo users are restricted to read-only access).
+
+## 📄 PDF Generation
+6. **Student Profile PDF**: Added a "Download Profile PDF" button on the student profile page that generates a branded A4 printable card with the student's photo and details.
+7. **Monthly Attendance PDF**: Added a "Monthly PDF" button to the attendance report page. It generates a landscape A4 register showing all students in a class and their attendance (P/A/–) for every day of the selected month.
+
+## 📅 Data Views
+8. **Per-Student Attendance History**: Added an interactive calendar to the bottom of the student profile. It highlights present/absent days in green/red, calculates the monthly attendance percentage, and allows navigating back to previous months.
+9. **Auto Sign-Out**: Implemented a security feature that signs out authenticated staff members after 30 minutes of inactivity, with a 60-second warning toast.
+
+---
+*All features maintain strict separation between demo mode and live authenticated staff data.*
