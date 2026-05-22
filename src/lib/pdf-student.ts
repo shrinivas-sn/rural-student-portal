@@ -2,6 +2,7 @@
 // Uses jsPDF (already installed). No Firestore reads — all data passed in directly.
 import jsPDF from "jspdf";
 import type { Student } from "@/lib/types";
+import { formatIndianDate } from "@/lib/date-format";
 
 /**
  * Generates and downloads a PDF profile card for a student.
@@ -69,7 +70,7 @@ export async function generateStudentProfilePdf(student: Student) {
 
   // ── Info rows ──
   const rows: [string, string][] = [
-    ["Date of Birth", student.dob ?? "Not provided"],
+    ["Date of Birth", formatIndianDate(student.dob)],
     ["Father's Name", student.fatherName ?? "Not provided"],
     ["Mother's Name", student.motherName ?? "Not provided"],
     ["Address", student.address ?? "Not provided"],

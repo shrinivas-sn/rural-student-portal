@@ -9,6 +9,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/auth-context";
+import { formatIndianDate } from "@/lib/date-format";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -470,7 +471,7 @@ function StudentProfile() {
                 {s.dob && (
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">Date of Birth</span>
-                    <span className="font-semibold">{s.dob}</span>
+                    <span className="font-semibold">{formatIndianDate(s.dob)}</span>
                   </div>
                 )}
                 <div className="flex items-center justify-between text-sm">
