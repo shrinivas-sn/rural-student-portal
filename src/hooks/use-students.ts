@@ -186,3 +186,34 @@ export function useAttendanceForDate(date: string) {
     staleTime: isPast ? Infinity : 0,
   });
 }
+
+/**
+ * Fetches all attendance records for a class in a given month.
+ * month format: "yyyy-MM" e.g. "2026-05"
+ * Used by the monthly PDF report.
+ */
+export function useAttendanceForMonth(classId: string, month: string) {
+  const { isDemoMode } = useAuth();
+  const currentMonth = todayString().slice(0, 7);
+  const isPast = !!month && month < currentMonth;
+  return useQuery({
+    queryKey: ["attendance-month", isDemoMode ? "demo" : "live", classId, month],
+    queryFn: async () => {
+      const db = getDb();
+      const colName = getCollectionName("attendance", isDemoMode);
+      // "_all" means no class filter — used by AttendanceHistory to get per-student records
+      const q =
+        classId === "_all"
+          ? query(collection(db, colName))
+          : query(collection(db, colName), where("class", "==", classId));
+      const snap = await getDocs(q);
+      // Filter to the requested month client-side (avoids composite index requirement)
+      return snap.docs
+        .map((d) => ({ id: d.id, ...d.data() } as any))
+        .filter((r: any) => typeof r.date === "string" && r.date.startsWith(month));
+    },
+    enabled: !!classId && !!month,
+    staleTime: isPast ? Infinity : 30_000,
+  });
+}
+

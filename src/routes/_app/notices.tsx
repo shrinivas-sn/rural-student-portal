@@ -1,0 +1,253 @@
+import { useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import {
+  useNotices,
+  useAddNotice,
+  useDeleteNotice,
+  useTogglePinNotice,
+} from "@/hooks/use-notices";
+import { useAuth } from "@/contexts/auth-context";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { PageHeader } from "@/components/common/page-header";
+import { toast } from "sonner";
+import {
+  Pin,
+  PinOff,
+  Trash2,
+  Plus,
+  Bell,
+  BellOff,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { formatDistanceToNow } from "date-fns";
+
+export const Route = createFileRoute("/_app/notices")({
+  component: NoticesPage,
+});
+
+function NoticesPage() {
+  const { isDemoMode } = useAuth();
+  const { data: notices = [], isLoading } = useNotices();
+  const addNotice = useAddNotice();
+  const deleteNotice = useDeleteNotice();
+  const togglePin = useTogglePinNotice();
+
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [showForm, setShowForm] = useState(false);
+
+  const handleAdd = async () => {
+    if (!title.trim()) {
+      toast.error("Title is required.");
+      return;
+    }
+    try {
+      await addNotice.mutateAsync({ title, body });
+      toast.success("Notice posted.");
+      setTitle("");
+      setBody("");
+      setShowForm(false);
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    try {
+      await deleteNotice.mutateAsync(id);
+      toast.success("Notice deleted.");
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
+  const handlePin = async (id: string, pinned: boolean) => {
+    try {
+      await togglePin.mutateAsync({ id, pinned });
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Notice Board"
+        subtitle="School announcements and important updates."
+      >
+        {!isDemoMode && (
+          <Button
+            onClick={() => setShowForm((v) => !v)}
+            className="rounded-xl gap-2"
+          >
+            <Plus className="h-4 w-4" />
+            {showForm ? "Cancel" : "New Notice"}
+          </Button>
+        )}
+      </PageHeader>
+
+      {/* ── Add notice form ── */}
+      {showForm && !isDemoMode && (
+        <Card className="border-primary/30 shadow-card">
+          <CardContent className="space-y-3 p-5">
+            <h3 className="text-sm font-semibold">Post a New Notice</h3>
+            <Input
+              placeholder="Title (e.g. School closed on Monday)"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="rounded-xl"
+              maxLength={100}
+            />
+            <Textarea
+              placeholder="Details (optional)"
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              className="rounded-xl resize-none"
+              rows={3}
+              maxLength={500}
+            />
+            <div className="flex gap-2">
+              <Button
+                onClick={handleAdd}
+                disabled={addNotice.isPending}
+                className="rounded-xl"
+              >
+                {addNotice.isPending ? "Posting..." : "Post Notice"}
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => setShowForm(false)}
+                className="rounded-xl"
+              >
+                Cancel
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* ── Notice list ── */}
+      {isLoading ? (
+        <div className="space-y-3">
+          {[1, 2, 3].map((i) => (
+            <Card key={i} className="border-border/60 shadow-card animate-pulse">
+              <CardContent className="p-5">
+                <div className="h-4 w-1/2 rounded bg-muted mb-2" />
+                <div className="h-3 w-3/4 rounded bg-muted" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : notices.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted/20 px-6 py-16 text-center">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
+            <BellOff className="h-7 w-7 text-primary" />
+          </div>
+          <h3 className="text-base font-semibold">No notices yet</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {isDemoMode
+              ? "Sign in as staff to post notices."
+              : "Click “New Notice” to post the first announcement."}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {notices.map((notice) => {
+            const createdDate = notice.createdAt
+              ? (() => {
+                  try {
+                    return formatDistanceToNow(
+                      typeof notice.createdAt === "object" && "toDate" in notice.createdAt
+                        ? notice.createdAt.toDate()
+                        : new Date(notice.createdAt as any),
+                      { addSuffix: true },
+                    );
+                  } catch {
+                    return "";
+                  }
+                })()
+              : "";
+
+            return (
+              <Card
+                key={notice.id}
+                className={cn(
+                  "border-border/60 shadow-card transition-all",
+                  notice.pinned && "border-primary/30 bg-primary/3",
+                )}
+              >
+                <CardContent className="p-5">
+                  <div className="flex items-start gap-3">
+                    {/* Pin indicator */}
+                    {notice.pinned && (
+                      <span className="mt-0.5 shrink-0">
+                        <Pin className="h-3.5 w-3.5 text-primary" />
+                      </span>
+                    )}
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <h3 className="text-sm font-semibold leading-tight">
+                            {notice.title}
+                          </h3>
+                          {notice.body && (
+                            <p className="mt-1 text-sm text-muted-foreground whitespace-pre-line">
+                              {notice.body}
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Actions — hidden in demo mode */}
+                        {!isDemoMode && (
+                          <div className="flex shrink-0 gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7 text-muted-foreground hover:text-primary"
+                              title={notice.pinned ? "Unpin" : "Pin to top"}
+                              onClick={() => handlePin(notice.id, notice.pinned)}
+                            >
+                              {notice.pinned ? (
+                                <PinOff className="h-3.5 w-3.5" />
+                              ) : (
+                                <Pin className="h-3.5 w-3.5" />
+                              )}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                              title="Delete notice"
+                              onClick={() => handleDelete(notice.id)}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground">
+                        <Bell className="h-3 w-3" />
+                        <span>{notice.createdBy}</span>
+                        {createdDate && (
+                          <>
+                            <span>·</span>
+                            <span>{createdDate}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

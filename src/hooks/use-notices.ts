@@ -1,0 +1,104 @@
+// Firestore hooks for the notice board.
+// Uses getCollectionName() — demo and real data are always separate.
+import { useEffect } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  updateDoc,
+} from "firebase/firestore";
+import { getDb } from "@/lib/firebase";
+import { getCollectionName } from "@/lib/collections";
+import { useAuth } from "@/contexts/auth-context";
+
+export interface Notice {
+  id: string;
+  title: string;
+  body: string;
+  pinned: boolean;
+  createdAt: { toDate: () => Date } | null;
+  createdBy: string;
+}
+
+function noticesKey(isDemoMode: boolean) {
+  return ["notices", isDemoMode ? "demo" : "live"] as const;
+}
+
+/** Realtime list of all notices, newest first (pinned always on top). */
+export function useNotices() {
+  const { isDemoMode } = useAuth();
+  const queryClient = useQueryClient();
+  const key = noticesKey(isDemoMode);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const db = getDb();
+    const colName = getCollectionName("notices", isDemoMode);
+    const q = query(collection(db, colName), orderBy("createdAt", "desc"));
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() } as Notice));
+        // Pinned notices always first
+        list.sort((a, b) => Number(b.pinned) - Number(a.pinned));
+        queryClient.setQueryData(key, list);
+      },
+      (err) => console.error("notices snapshot error", err),
+    );
+    return () => unsub();
+  }, [isDemoMode, queryClient, key]);
+
+  return useQuery<Notice[]>({
+    queryKey: key,
+    queryFn: async () => {
+      // Initial data fetch before snapshot arrives
+      return [];
+    },
+    staleTime: Infinity,
+  });
+}
+
+export function useAddNotice() {
+  const { isDemoMode, user } = useAuth();
+  return useMutation({
+    mutationFn: async ({ title, body }: { title: string; body: string }) => {
+      const db = getDb();
+      const colName = getCollectionName("notices", isDemoMode);
+      await addDoc(collection(db, colName), {
+        title: title.trim(),
+        body: body.trim(),
+        pinned: false,
+        createdAt: serverTimestamp(),
+        createdBy: user?.email ?? "Staff",
+      });
+    },
+  });
+}
+
+export function useDeleteNotice() {
+  const { isDemoMode } = useAuth();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const db = getDb();
+      const colName = getCollectionName("notices", isDemoMode);
+      await deleteDoc(doc(db, colName, id));
+    },
+  });
+}
+
+export function useTogglePinNotice() {
+  const { isDemoMode } = useAuth();
+  return useMutation({
+    mutationFn: async ({ id, pinned }: { id: string; pinned: boolean }) => {
+      const db = getDb();
+      const colName = getCollectionName("notices", isDemoMode);
+      await updateDoc(doc(db, colName, id), { pinned: !pinned });
+    },
+  });
+}

@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { LayoutDashboard, ScanFace, Smile, FileBarChart, GraduationCap } from "lucide-react";
+import { LayoutDashboard, ScanFace, Smile, FileBarChart, GraduationCap, Megaphone } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type NavItem = {
@@ -11,6 +11,7 @@ type NavItem = {
   | { to: "/attendance"; params?: undefined }
   | { to: "/reports"; params?: undefined }
   | { to: "/mood"; params?: undefined }
+  | { to: "/notices"; params?: undefined }
   | { to: "/class/$classId"; params: { classId: string } }
 );
 
@@ -45,10 +46,10 @@ const items: NavItem[] = [
       p.startsWith("/reports") || p.startsWith("/attendance/"),
   },
   {
-    to: "/mood",
-    label: "Mood",
-    Icon: Smile,
-    match: (p: string) => p.startsWith("/mood"),
+    to: "/notices",
+    label: "Notices",
+    Icon: Megaphone,
+    match: (p: string) => p.startsWith("/notices"),
   },
 ];
 

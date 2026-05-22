@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { format } from "date-fns";
-import { useStudents, useAttendanceForDate } from "@/hooks/use-students";
+import { useStudents, useAttendanceForDate, useAttendanceForMonth } from "@/hooks/use-students";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,8 @@ import {
 } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { generateAttendancePdf } from "@/lib/pdf";
-import { Download, UserCheck, UserX, Users, ChevronLeft } from "lucide-react";
+import { generateMonthlyAttendancePdf } from "@/lib/pdf-monthly";
+import { Download, UserCheck, UserX, Users, ChevronLeft, CalendarRange } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
 import { StatTile } from "@/components/common/stat-card";
 import { StatusBadge } from "@/components/common/status-badge";
@@ -65,6 +66,18 @@ function AttendanceReport() {
       attendance: attendance as any,
     });
 
+  // Monthly PDF state
+  const [month, setMonth] = useState(format(new Date(), "yyyy-MM"));
+  const { data: monthlyAttendance = [] } = useAttendanceForMonth(classId, month);
+
+  const downloadMonthlyPdf = () =>
+    generateMonthlyAttendancePdf({
+      classId,
+      month,
+      students,
+      attendance: monthlyAttendance as any,
+    });
+
   return (
     <div className="space-y-5">
       {/* Back button */}
@@ -84,10 +97,25 @@ function AttendanceReport() {
         title={`Class ${classId} — Attendance Report`}
         subtitle={format(new Date(date + "T00:00:00"), "EEEE, d MMMM yyyy")}
       >
-        <Button onClick={downloadPdf} className="rounded-xl gap-2">
-          <Download className="h-4 w-4" />
-          Download PDF
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={downloadPdf} className="rounded-xl gap-2">
+            <Download className="h-4 w-4" />
+            Daily PDF
+          </Button>
+          <div className="flex items-center gap-1.5">
+            <Input
+              type="month"
+              value={month}
+              onChange={(e) => setMonth(e.target.value)}
+              className="h-9 rounded-xl w-36 text-sm"
+              aria-label="Select month for monthly report"
+            />
+            <Button variant="outline" onClick={downloadMonthlyPdf} className="rounded-xl gap-2">
+              <CalendarRange className="h-4 w-4" />
+              Monthly PDF
+            </Button>
+          </div>
+        </div>
       </PageHeader>
 
       {/* ── Stat Cards ── */}

@@ -15,6 +15,7 @@ import {
   Search,
   Bell,
   ChevronRight,
+  Megaphone,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -134,6 +135,23 @@ function AppSidebar() {
                     <Link to="/">
                       <LayoutDashboard className="h-4 w-4" />
                       <span>Dashboard</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname === "/notices"}
+                    className={cn(
+                      "rounded-xl font-medium transition-all",
+                      pathname === "/notices"
+                        ? "bg-primary/10 text-primary"
+                        : "text-foreground/70 hover:bg-accent hover:text-foreground",
+                    )}
+                  >
+                    <Link to="/notices">
+                      <Megaphone className="h-4 w-4" />
+                      <span>Notice Board</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

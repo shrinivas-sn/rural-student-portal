@@ -23,9 +23,10 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { uploadFileToCloudinary, compressImage } from "@/lib/cloudinary";
 import { toast } from "sonner";
-import { Save, ChevronLeft, Camera } from "lucide-react";
+import { Save, ChevronLeft, Camera, FileDown } from "lucide-react";
 import type { Student, StudentDocument } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { generateStudentProfilePdf } from "@/lib/pdf-student";
 
 /* ── Extracted shared components ── */
 import { FormField } from "@/components/common/form-field";
@@ -34,6 +35,7 @@ import { CustomFieldsSection } from "@/components/students/custom-fields-section
 import { DocumentsSection } from "@/components/students/documents-section";
 import { FaceScanButton } from "@/components/students/face-scan-button";
 import { DeleteButton } from "@/components/students/delete-button";
+import { AttendanceHistory } from "@/components/students/attendance-history";
 
 type NewSearch = { class?: string; gender?: string };
 
@@ -388,6 +390,16 @@ function StudentProfile() {
                   })
                 }
               />
+
+              {/* ── Attendance History ── only for existing students */}
+              {!isNew && (
+                <div className="border-t border-border/60 pt-5">
+                  <h3 className="mb-3 text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+                    Attendance History
+                  </h3>
+                  <AttendanceHistory studentId={studentId} />
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -415,6 +427,16 @@ function StudentProfile() {
                 imageUrl={s.profilePicUrl}
                 onDescriptor={(d) => update({ faceDescriptor: d })}
               />
+              {!isNew && (
+                <Button
+                  variant="outline"
+                  className="w-full rounded-xl"
+                  onClick={() => generateStudentProfilePdf(s as Student)}
+                >
+                  <FileDown className="mr-2 h-4 w-4" />
+                  Download Profile PDF
+                </Button>
+              )}
               {!isNew && <DeleteButton onConfirm={handleDelete} disabled={false} />}
             </CardContent>
           </Card>
