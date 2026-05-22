@@ -16,6 +16,7 @@ import {
   Bell,
   ChevronRight,
   Megaphone,
+  WifiOff,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -38,6 +39,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { useTheme } from "@/contexts/theme-context";
 import { useVoiceCommand } from "@/hooks/use-voice-command";
 import { useIdleTimeout } from "@/hooks/use-idle-timeout";
+import { useIsOnline } from "@/hooks/use-is-online";
 import { useRouter } from "@tanstack/react-router";
 import { SignInDialog } from "@/components/auth/sign-in-dialog";
 import { AppTourDialog } from "@/components/tour/app-tour-dialog";
@@ -372,6 +374,9 @@ function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
   );
   const { isListening, toggle: toggleVoice } = useVoiceCommand(handleIntent);
 
+  // PWA — network status. Remove this line + badge JSX below to disable offline indicator.
+  const isOnline = useIsOnline();
+
   const today = format(new Date(), "EEEE, dd MMMM yyyy");
 
   return (
@@ -391,8 +396,15 @@ function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
         />
       </div>
 
-      {/* Right: date + controls + user */}
+      {/* Right: offline badge + date + controls + user */}
       <div className="ml-auto flex items-center gap-2">
+        {/* PWA offline badge — remove this block to disable */}
+        {!isOnline && (
+          <span className="hidden items-center gap-1.5 rounded-full border border-warning/30 bg-warning/10 px-2.5 py-1 text-[11px] font-semibold text-warning sm:flex">
+            <WifiOff className="h-3 w-3" />
+            Offline
+          </span>
+        )}
         {/* Today's date — desktop only */}
         <div className="hidden flex-col items-end leading-tight lg:flex">
           <span className="text-[11px] font-medium text-muted-foreground">Today</span>

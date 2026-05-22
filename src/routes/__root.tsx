@@ -76,6 +76,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/8548e9d0-dc46-411e-8b9e-9373cd7be14b" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:type", content: "website" },
+      // PWA — remove this line to disable mobile theme colour
+      { name: "theme-color", content: "#3b82f6" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -87,6 +89,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       { rel: "icon", type: "image/png", href: "/images/app-logo.png" },
       { rel: "apple-touch-icon", href: "/images/app-logo.png" },
+      // PWA manifest — remove this line (and public/manifest.json) to disable PWA install prompt
+      { rel: "manifest", href: "/manifest.json" },
     ],
   }),
   shellComponent: RootShell,

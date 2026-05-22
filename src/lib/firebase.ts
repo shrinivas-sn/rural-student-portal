@@ -2,7 +2,11 @@
 // Logic and project IDs preserved from app-code/js/config/firebase.js.
 import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
-import { getFirestore, type Firestore } from "firebase/firestore";
+import {
+  getFirestore,
+  enableIndexedDbPersistence,
+  type Firestore,
+} from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDZex_AUGuhUsk7Zxl9FoHZ8f_YTJoBFRA",
@@ -34,6 +38,22 @@ export function getFirebaseAuth(): Auth {
 export function getDb(): Firestore {
   if (_db) return _db;
   _db = getFirestore(getFirebaseApp());
+
+  // ── PWA OFFLINE PERSISTENCE — remove this block to disable offline support ──
+  // Only enabled on the client (IndexedDB does not exist in SSR/server context).
+  if (typeof window !== "undefined") {
+    enableIndexedDbPersistence(_db).catch((err: { code: string }) => {
+      if (err.code === "failed-precondition") {
+        // Multiple tabs open — persistence active only in the first tab (safe to ignore)
+      } else if (err.code === "unimplemented") {
+        // Browser doesn't support offline persistence (e.g. old Safari) — safe to ignore
+      } else {
+        console.warn("[PWA] Firestore offline persistence error:", err.code);
+      }
+    });
+  }
+  // ── END PWA OFFLINE PERSISTENCE ──
+
   return _db;
 }
 

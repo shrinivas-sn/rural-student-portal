@@ -21,5 +21,10 @@ Here is a summary of all the features and bug fixes successfully built and integ
 8. **Per-Student Attendance History**: Added an interactive calendar to the bottom of the student profile. It highlights present/absent days in green/red, calculates the monthly attendance percentage, and allows navigating back to previous months.
 9. **Auto Sign-Out**: Implemented a security feature that signs out authenticated staff members after 30 minutes of inactivity, with a 60-second warning toast.
 
+## 📱 PWA & Offline Support
+10. **Web App Manifest**: Added `public/manifest.json` with app name, icons, and theme color. Chrome on Android will prompt teachers once to "Add to Homescreen", making the app launch like a native app.
+11. **Firestore Offline Cache**: Enabled IndexedDB persistence in `firebase.ts`. Student data and attendance records are now cached on the teacher's device — if the internet drops mid-session, data still loads silently from cache and any writes are queued and auto-synced when the connection returns.
+12. **Offline Badge**: Added a `useIsOnline()` hook and a compact "Offline" indicator in the app header that appears automatically when the internet is lost. No action needed from the teacher.
+
 ---
 *All features maintain strict separation between demo mode and live authenticated staff data.*
