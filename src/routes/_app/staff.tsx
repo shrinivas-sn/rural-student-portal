@@ -23,6 +23,17 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/_app/staff")({
   component: StaffPage,
@@ -242,29 +253,74 @@ function StaffPage() {
                     {/* Actions — hidden for yourself to prevent lockout */}
                     {!isCurrentUser && (
                       <div className="flex shrink-0 gap-1">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-7 rounded-lg text-[11px] px-2"
-                          title={
-                            member.role === "admin" ? "Demote to Teacher" : "Promote to Admin"
-                          }
-                          onClick={() =>
-                            handleRoleToggle(member.id, member.role, member.name)
-                          }
-                        >
-                          <Shield className="h-3 w-3 mr-1" />
-                          {member.role === "admin" ? "Demote" : "Promote"}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                          title="Remove staff access"
-                          onClick={() => handleRemove(member.id, member.name)}
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
+                        {/* Promote / Demote — needs confirmation */}
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-7 rounded-lg text-[11px] px-2"
+                              title={member.role === "admin" ? "Demote to Teacher" : "Promote to Admin"}
+                            >
+                              <Shield className="h-3 w-3 mr-1" />
+                              {member.role === "admin" ? "Demote" : "Promote"}
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>
+                                {member.role === "admin"
+                                  ? `Demote ${member.name} to Teacher?`
+                                  : `Promote ${member.name} to Admin?`}
+                              </AlertDialogTitle>
+                              <AlertDialogDescription>
+                                {member.role === "admin"
+                                  ? `${member.name} will lose Admin privileges and become a regular Teacher.`
+                                  : `${member.name} will get full Admin access including deleting students and managing staff.`}
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => handleRoleToggle(member.id, member.role, member.name)}
+                                className="rounded-xl"
+                              >
+                                {member.role === "admin" ? "Demote" : "Promote"}
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+
+                        {/* Remove Staff — needs confirmation */}
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                              title="Remove staff access"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Remove {member.name}?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                {member.name} will immediately lose access to the portal. You can re-add them later.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => handleRemove(member.id, member.name)}
+                                className="rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                              >
+                                Remove
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
                       </div>
                     )}
                   </div>
