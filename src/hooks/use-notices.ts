@@ -75,7 +75,7 @@ export function useAddNotice() {
         body: body.trim(),
         pinned: false,
         createdAt: serverTimestamp(),
-        createdBy: user?.email ?? "Staff",
+        createdBy: user?.displayName || user?.email?.split("@")[0] || "Staff",
       });
     },
   });
