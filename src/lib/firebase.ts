@@ -57,11 +57,15 @@ export function getDb(): Firestore {
   return _db;
 }
 
+// ── BOOTSTRAP ADMIN LIST ─────────────────────────────────────────────────────
+// These emails are used ONLY as a one-time bootstrap mechanism.
+// When staff_roles is completely empty, the first login from any of these emails
+// automatically creates an admin record in staff_roles.
+// After that, all access is managed via the Staff Management page inside the app.
+// This list is also used as a fail-safe if Firestore is temporarily unreachable.
 export const AUTHORIZED_EMAILS = [
   "shrinivassn772001@gmail.com",
   "vsnemagoudar1978@gmail.com",
-  "reubenwenisch@gmail.com",
-  "akashguruvan@gmail.com",
 ];
 
 export function isAuthorizedEmail(email: string | null | undefined): boolean {

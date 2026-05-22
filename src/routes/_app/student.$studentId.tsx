@@ -8,6 +8,7 @@ import {
 } from "@/hooks/use-students";
 
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/auth-context";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -54,6 +55,7 @@ function StudentProfile() {
   const navigate = useNavigate();
   const original = useStudentById(isNew ? null : studentId);
   const { data: allStudents = [] } = useStudents();
+  const { role } = useAuth();
 
   const save = useSaveStudent();
   const remove = useDeleteStudent();
@@ -437,7 +439,8 @@ function StudentProfile() {
                   Download Profile PDF
                 </Button>
               )}
-              {!isNew && <DeleteButton onConfirm={handleDelete} disabled={false} />}
+              {/* Delete Student — Admin only */}
+              {!isNew && role === "admin" && <DeleteButton onConfirm={handleDelete} disabled={false} />}
             </CardContent>
           </Card>
 

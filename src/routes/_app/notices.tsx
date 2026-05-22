@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_app/notices")({
 });
 
 function NoticesPage() {
-  const { isDemoMode } = useAuth();
+  const { isDemoMode, role } = useAuth();
   const { data: notices = [], isLoading } = useNotices();
   const addNotice = useAddNotice();
   const deleteNotice = useDeleteNotice();
@@ -201,8 +201,8 @@ function NoticesPage() {
                           )}
                         </div>
 
-                        {/* Actions — hidden in demo mode */}
-                        {!isDemoMode && (
+                        {/* Pin & Delete — Admin only */}
+                        {!isDemoMode && role === "admin" && (
                           <div className="flex shrink-0 gap-1">
                             <Button
                               variant="ghost"

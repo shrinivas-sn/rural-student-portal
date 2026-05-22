@@ -17,6 +17,7 @@ import {
   ChevronRight,
   Megaphone,
   WifiOff,
+  Users,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -85,11 +86,12 @@ const classes = [
 ];
 
 function AppSidebar() {
-  const { user, isDemoMode, signOut } = useAuth();
+  const { user, role, isDemoMode, signOut } = useAuth();
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const [tourOpen, setTourOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
   const [promoteOpen, setPromoteOpen] = useState(false);
+  const isAdmin = role === "admin";
 
   return (
     <>
@@ -252,6 +254,8 @@ function AppSidebar() {
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
+                {/* Promote Students — Admin only */}
+              {isAdmin && (
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     onClick={() => setPromoteOpen(true)}
@@ -262,6 +266,27 @@ function AppSidebar() {
                     <span>Promote Students</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
+              )}
+              {/* Staff Management — Admin only */}
+              {isAdmin && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname === "/staff"}
+                    className={cn(
+                      "rounded-xl font-medium transition-all",
+                      pathname === "/staff"
+                        ? "bg-primary/10 text-primary"
+                        : "text-foreground/70 hover:bg-accent hover:text-foreground",
+                    )}
+                  >
+                    <Link to="/staff">
+                      <Users className="h-4 w-4" />
+                      <span>Staff Management</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     onClick={() => setTourOpen(true)}
@@ -290,6 +315,17 @@ function AppSidebar() {
                 <span className="truncate text-[10px] text-muted-foreground">
                   {user.email ?? "Staff"}
                 </span>
+                {/* Role chip */}
+                {role && (
+                  <span className={cn(
+                    "mt-0.5 inline-block rounded-full px-2 py-px text-[9px] font-bold uppercase tracking-wider",
+                    role === "admin"
+                      ? "bg-primary/15 text-primary"
+                      : "bg-muted text-muted-foreground",
+                  )}>
+                    {role === "admin" ? "👑 Admin" : "Teacher"}
+                  </span>
+                )}
               </div>
               <Button
                 variant="ghost"

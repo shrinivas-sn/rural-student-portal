@@ -26,5 +26,16 @@ Here is a summary of all the features and bug fixes successfully built and integ
 11. **Firestore Offline Cache**: Enabled IndexedDB persistence in `firebase.ts`. Student data and attendance records are now cached on the teacher's device — if the internet drops mid-session, data still loads silently from cache and any writes are queued and auto-synced when the connection returns.
 12. **Offline Badge**: Added a `useIsOnline()` hook and a compact "Offline" indicator in the app header that appears automatically when the internet is lost. No action needed from the teacher.
 
+## 🔐 Role-Based Access Control (RBAC) — *Major Feature*
+> This is one of the most important and scalable features added to the portal. It transforms the app from a single-user tool into a proper multi-staff system managed entirely from within the app — no code changes ever needed again.
+
+13. **Dynamic Staff Management Page (`/staff`)**: The Principal (Admin) can now open the Staff Management page and add any teacher's Gmail address with a single click. That teacher can immediately sign in using their Google account — no passwords, no code changes, no configuration files.
+14. **Role-Based Permissions (Admin vs. Teacher)**:
+    - **Admin (Principal):** Full access — can delete students, pin/delete notices, promote entire classes, and manage staff.
+    - **Teacher:** Can mark attendance, add/edit students, post notices, and download PDFs — but cannot delete records, manage other staff, or promote classes.
+15. **Database-Driven Login (`staff_roles`)**: Access is now controlled by a `staff_roles` Firestore collection instead of a hardcoded email list. The login flow checks the database on every sign-in. If the teacher's email is not registered, they are automatically blocked with a clear error message.
+16. **Bootstrap Safety Net**: The original list of authorized emails still acts as a one-time bootstrap mechanism. If the database is empty (brand new deployment), the first authorized login automatically creates the first Admin record and sets up the system.
+17. **Role Chip in Sidebar**: The sidebar footer now displays a 👑 Admin or Teacher badge below the signed-in user's name so the role is always visible at a glance.
+
 ---
 *All features maintain strict separation between demo mode and live authenticated staff data.*
