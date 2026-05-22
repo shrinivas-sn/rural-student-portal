@@ -36,6 +36,21 @@ Here is a summary of all the features and bug fixes successfully built and integ
 15. **Database-Driven Login (`staff_roles`)**: Access is now controlled by a `staff_roles` Firestore collection instead of a hardcoded email list. The login flow checks the database on every sign-in. If the teacher's email is not registered, they are automatically blocked with a clear error message.
 16. **Bootstrap Safety Net**: The original list of authorized emails still acts as a one-time bootstrap mechanism. If the database is empty (brand new deployment), the first authorized login automatically creates the first Admin record and sets up the system.
 17. **Role Chip in Sidebar**: The sidebar footer now displays a 👑 Admin or Teacher badge below the signed-in user's name so the role is always visible at a glance.
+## 🛡️ Safety & Confirmations
+18. **Destructive Action Dialogs**: Replaced instant one-click actions with safe confirmation popups using `AlertDialog`. This prevents accidental misclicks across the app:
+    - **Sign Out**: "Sign out? You will be switched back to Demo Mode."
+    - **Delete Notice**: "Delete this notice? It will be permanently removed."
+    - **Promote/Demote Staff**: "Promote [Name] to Admin? They will get full access."
+    - **Remove Staff**: "Remove [Name]? They will immediately lose access."
+
+## ✏️ Bulk Student Edit Mode
+19. **Spreadsheet-Style Editing**: Added a new `/bulk-edit/:classId` page accessible via a button on the Class overview page. It renders the entire class as an editable table.
+20. **Inline Editing & Highlights**: Teachers can click any cell (Roll No., Name, Phone, etc.) to edit it instantly. Changed fields glow amber so edits are easily visible before saving.
+21. **Batch Saving**: Clicking "Save" writes all modified students to Firestore simultaneously using `writeBatch`, ensuring atomic and efficient database updates.
+22. **Unsaved Changes Guard**: Built-in browser `beforeunload` guard prevents teachers from accidentally closing the tab or hitting back if they have unsaved edits pending.
+
+## 🇮🇳 Localization
+23. **Indian Date Format (dd/MM/yyyy)**: Created a central `date-format.ts` utility and updated the entire app (Student Profiles, generated PDFs) to display dates in the standard Indian format (e.g. 22/05/2026) instead of the confusing US format or raw database strings. Internal database keys correctly remain in `yyyy-MM-dd` for sorting.
 
 ---
 *All features maintain strict separation between demo mode and live authenticated staff data.*
