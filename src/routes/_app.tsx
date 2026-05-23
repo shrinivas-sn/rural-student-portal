@@ -385,6 +385,14 @@ function AppSidebar() {
               </span>
             </div>
           )}
+          {/* Student / Parent Portal entry point — always visible so parents can find it easily */}
+          <Link
+            to="/student-login"
+            className="mt-2 flex items-center justify-center gap-1.5 rounded-xl border border-border/60 py-2 text-[11px] font-semibold text-muted-foreground hover:border-primary/40 hover:bg-primary/5 hover:text-primary transition-all"
+          >
+            <GraduationCap className="h-3.5 w-3.5" />
+            Student / Parent Portal →
+          </Link>
         </SidebarFooter>
       </Sidebar>
 
