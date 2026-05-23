@@ -10,6 +10,7 @@ import {
 
 import appCss from "../styles.css?url";
 import { AuthProvider } from "@/contexts/auth-context";
+import { StudentAuthProvider } from "@/contexts/student-auth-context";
 import { ThemeProvider } from "@/contexts/theme-context";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -119,8 +120,10 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <AuthProvider>
-          <Outlet />
-          <Toaster richColors position="top-right" />
+          <StudentAuthProvider>
+            <Outlet />
+            <Toaster richColors position="top-right" />
+          </StudentAuthProvider>
         </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>

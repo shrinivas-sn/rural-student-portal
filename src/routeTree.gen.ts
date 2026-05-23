@@ -9,8 +9,14 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as StudentLoginRouteImport } from './routes/student-login'
+import { Route as StudentRouteImport } from './routes/student'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as StudentIndexRouteImport } from './routes/student/index'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as StudentProfileRouteImport } from './routes/student/profile'
+import { Route as StudentNoticesRouteImport } from './routes/student/notices'
+import { Route as StudentAttendanceRouteImport } from './routes/student/attendance'
 import { Route as AppStaffRouteImport } from './routes/_app/staff'
 import { Route as AppReportsRouteImport } from './routes/_app/reports'
 import { Route as AppNoticesRouteImport } from './routes/_app/notices'
@@ -23,14 +29,44 @@ import { Route as AppBulkEditClassIdRouteImport } from './routes/_app/bulk-edit.
 import { Route as AppAttendanceClassIdRouteImport } from './routes/_app/attendance.$classId'
 import { Route as AppStudentsClassIdGenderRouteImport } from './routes/_app/students.$classId.$gender'
 
+const StudentLoginRoute = StudentLoginRouteImport.update({
+  id: '/student-login',
+  path: '/student-login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudentRoute = StudentRouteImport.update({
+  id: '/student',
+  path: '/student',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
+} as any)
+const StudentIndexRoute = StudentIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => StudentRoute,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppRoute,
+} as any)
+const StudentProfileRoute = StudentProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => StudentRoute,
+} as any)
+const StudentNoticesRoute = StudentNoticesRouteImport.update({
+  id: '/notices',
+  path: '/notices',
+  getParentRoute: () => StudentRoute,
+} as any)
+const StudentAttendanceRoute = StudentAttendanceRouteImport.update({
+  id: '/attendance',
+  path: '/attendance',
+  getParentRoute: () => StudentRoute,
 } as any)
 const AppStaffRoute = AppStaffRouteImport.update({
   id: '/staff',
@@ -91,11 +127,17 @@ const AppStudentsClassIdGenderRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/student': typeof StudentRouteWithChildren
+  '/student-login': typeof StudentLoginRoute
   '/attendance': typeof AppAttendanceRouteWithChildren
   '/mood': typeof AppMoodRoute
   '/notices': typeof AppNoticesRoute
   '/reports': typeof AppReportsRoute
   '/staff': typeof AppStaffRoute
+  '/student/attendance': typeof StudentAttendanceRoute
+  '/student/notices': typeof StudentNoticesRoute
+  '/student/profile': typeof StudentProfileRoute
+  '/student/': typeof StudentIndexRoute
   '/attendance/$classId': typeof AppAttendanceClassIdRoute
   '/bulk-edit/$classId': typeof AppBulkEditClassIdRoute
   '/class/$classId': typeof AppClassClassIdRoute
@@ -104,11 +146,16 @@ export interface FileRoutesByFullPath {
   '/students/$classId/$gender': typeof AppStudentsClassIdGenderRoute
 }
 export interface FileRoutesByTo {
+  '/student-login': typeof StudentLoginRoute
   '/mood': typeof AppMoodRoute
   '/notices': typeof AppNoticesRoute
   '/reports': typeof AppReportsRoute
   '/staff': typeof AppStaffRoute
+  '/student/attendance': typeof StudentAttendanceRoute
+  '/student/notices': typeof StudentNoticesRoute
+  '/student/profile': typeof StudentProfileRoute
   '/': typeof AppIndexRoute
+  '/student': typeof StudentIndexRoute
   '/attendance/$classId': typeof AppAttendanceClassIdRoute
   '/bulk-edit/$classId': typeof AppBulkEditClassIdRoute
   '/class/$classId': typeof AppClassClassIdRoute
@@ -119,12 +166,18 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/student': typeof StudentRouteWithChildren
+  '/student-login': typeof StudentLoginRoute
   '/_app/attendance': typeof AppAttendanceRouteWithChildren
   '/_app/mood': typeof AppMoodRoute
   '/_app/notices': typeof AppNoticesRoute
   '/_app/reports': typeof AppReportsRoute
   '/_app/staff': typeof AppStaffRoute
+  '/student/attendance': typeof StudentAttendanceRoute
+  '/student/notices': typeof StudentNoticesRoute
+  '/student/profile': typeof StudentProfileRoute
   '/_app/': typeof AppIndexRoute
+  '/student/': typeof StudentIndexRoute
   '/_app/attendance/$classId': typeof AppAttendanceClassIdRoute
   '/_app/bulk-edit/$classId': typeof AppBulkEditClassIdRoute
   '/_app/class/$classId': typeof AppClassClassIdRoute
@@ -136,11 +189,17 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/student'
+    | '/student-login'
     | '/attendance'
     | '/mood'
     | '/notices'
     | '/reports'
     | '/staff'
+    | '/student/attendance'
+    | '/student/notices'
+    | '/student/profile'
+    | '/student/'
     | '/attendance/$classId'
     | '/bulk-edit/$classId'
     | '/class/$classId'
@@ -149,11 +208,16 @@ export interface FileRouteTypes {
     | '/students/$classId/$gender'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/student-login'
     | '/mood'
     | '/notices'
     | '/reports'
     | '/staff'
+    | '/student/attendance'
+    | '/student/notices'
+    | '/student/profile'
     | '/'
+    | '/student'
     | '/attendance/$classId'
     | '/bulk-edit/$classId'
     | '/class/$classId'
@@ -163,12 +227,18 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/student'
+    | '/student-login'
     | '/_app/attendance'
     | '/_app/mood'
     | '/_app/notices'
     | '/_app/reports'
     | '/_app/staff'
+    | '/student/attendance'
+    | '/student/notices'
+    | '/student/profile'
     | '/_app/'
+    | '/student/'
     | '/_app/attendance/$classId'
     | '/_app/bulk-edit/$classId'
     | '/_app/class/$classId'
@@ -179,10 +249,26 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  StudentRoute: typeof StudentRouteWithChildren
+  StudentLoginRoute: typeof StudentLoginRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/student-login': {
+      id: '/student-login'
+      path: '/student-login'
+      fullPath: '/student-login'
+      preLoaderRoute: typeof StudentLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/student': {
+      id: '/student'
+      path: '/student'
+      fullPath: '/student'
+      preLoaderRoute: typeof StudentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app': {
       id: '/_app'
       path: ''
@@ -190,12 +276,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/student/': {
+      id: '/student/'
+      path: '/'
+      fullPath: '/student/'
+      preLoaderRoute: typeof StudentIndexRouteImport
+      parentRoute: typeof StudentRoute
+    }
     '/_app/': {
       id: '/_app/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/student/profile': {
+      id: '/student/profile'
+      path: '/profile'
+      fullPath: '/student/profile'
+      preLoaderRoute: typeof StudentProfileRouteImport
+      parentRoute: typeof StudentRoute
+    }
+    '/student/notices': {
+      id: '/student/notices'
+      path: '/notices'
+      fullPath: '/student/notices'
+      preLoaderRoute: typeof StudentNoticesRouteImport
+      parentRoute: typeof StudentRoute
+    }
+    '/student/attendance': {
+      id: '/student/attendance'
+      path: '/attendance'
+      fullPath: '/student/attendance'
+      preLoaderRoute: typeof StudentAttendanceRouteImport
+      parentRoute: typeof StudentRoute
     }
     '/_app/staff': {
       id: '/_app/staff'
@@ -319,8 +433,27 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface StudentRouteChildren {
+  StudentAttendanceRoute: typeof StudentAttendanceRoute
+  StudentNoticesRoute: typeof StudentNoticesRoute
+  StudentProfileRoute: typeof StudentProfileRoute
+  StudentIndexRoute: typeof StudentIndexRoute
+}
+
+const StudentRouteChildren: StudentRouteChildren = {
+  StudentAttendanceRoute: StudentAttendanceRoute,
+  StudentNoticesRoute: StudentNoticesRoute,
+  StudentProfileRoute: StudentProfileRoute,
+  StudentIndexRoute: StudentIndexRoute,
+}
+
+const StudentRouteWithChildren =
+  StudentRoute._addFileChildren(StudentRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  StudentRoute: StudentRouteWithChildren,
+  StudentLoginRoute: StudentLoginRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
