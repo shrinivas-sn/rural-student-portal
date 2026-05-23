@@ -45,3 +45,220 @@ This document tracks features that have been discussed but deliberately postpone
 - The app currently relies on a single Lovable domain deployment.
 - The sidebar link we added is frictionless enough for the initial MVP launch.
 - Domain mapping requires actual DNS purchase and configuration, which is an IT deployment task rather than a codebase feature.
+
+---
+---
+
+# 🚀 Section II — Feature Roadmap (Build When Ready)
+
+> These features were researched and planned based on real-world school needs, market gaps, and portfolio impact. Each feature fits within the existing tech stack (React 19, TanStack Router, Firebase Firestore, face-api.js, Cloudinary, jspdf, TanStack Query, Tailwind v4). **None require a new backend or break the demo/live architecture.**
+
+---
+
+## GROUP A — Teacher Features
+
+---
+
+### F1. Late Arrival Tracking
+**Effort:** Low | **Impact:** High
+**What:** Add a 3rd attendance status — `"Late"` — for students who arrive after a configurable time threshold (e.g., 10 min from session start).
+
+**How to build:**
+- `lib/types.ts` → Add `"Late"` to `AttendanceRecord.status` union type.
+- `attendance.$classId.tsx` → Record `sessionStartTime` when page opens. On face match, if `now - sessionStartTime > LATE_THRESHOLD`, write `status: "Late"`.
+- `components/students/attendance-history.tsx` → Add yellow colour for Late cells.
+- `lib/pdf-monthly.ts` → Add `L` column alongside `P` and `A`.
+- **No new library needed.**
+
+---
+
+### F2. Attendance Streak
+**Effort:** Low | **Impact:** Medium
+**What:** Show "🔥 14-day streak" badge per student — consecutive school days present without an absence.
+
+**How to build:**
+- Create utility `calculateStreak(records[])` → sort by date desc, count consecutive Present/Late until first Absent.
+- Show on: student profile page (staff), student portal dashboard, class list view.
+- Exclude weekends/holidays (uses school calendar data from F7 if available).
+- **No new library needed.** Pure date/array logic.
+
+---
+
+### F3. Absentee Alert + WhatsApp Notify
+**Effort:** Low | **Impact:** High
+**What:** After attendance session ends, a popup shows "5 students absent today" with one-tap WhatsApp buttons to notify each parent.
+
+**How to build:**
+- `lib/types.ts` → Add `parentPhone?: string` to `Student` type.
+- `student.$studentId.tsx` → Add parent phone input field in edit form.
+- `attendance.$classId.tsx` → After save, query who is absent/no-record. Show `Dialog` with absent list.
+- WhatsApp link: `https://wa.me/91<phone>?text=<encoded_message>` — no API, no library.
+- Bonus: "Chronic Absentees" section for students missing 3+ of last 7 days.
+
+---
+
+### F4. Class Attendance Heatmap
+**Effort:** Medium | **Impact:** High
+**What:** Dashboard visual — rows = classes, columns = days of month, cells coloured by attendance %. Principal spots patterns in 10 seconds.
+
+**How to build:**
+- `routes/_app/index.tsx` → Query attendance for current month, group by (class, date), calculate % per cell.
+- Render as pure CSS/Tailwind grid — each cell is a `div` with bg-color from % thresholds (green >85%, yellow 75-85%, red <75%).
+- Tooltip on hover/tap: "Class 9 — 12 May — 72% (18/25)".
+- Click cell → navigate to that class's attendance detail.
+- **No charting library needed.**
+
+---
+
+## GROUP B — Principal Features
+
+---
+
+### F5. Student At-Risk Flag (75% Threshold)
+**Effort:** Medium | **Impact:** Very High
+**What:** Auto-flag students below 75% attendance in the last 30 days. Show on dashboard with "days needed to recover" calculation.
+
+**How to build:**
+- Create `hooks/use-at-risk-students.ts` → Query last 30 days attendance per student, calculate %, filter below threshold.
+- "Days to Recover" math: if at 60% with 10 days left, how many of those 10 must be Present to reach 75%.
+- Dashboard card: "⚠️ 4 students at risk" → collapsible list with name, class, %, recovery plan.
+- Optional "Notify Parent" WhatsApp button per student (reuses F3 logic).
+- **No new library needed.**
+
+---
+
+### F6. Simple Marks / Test Score Entry
+**Effort:** High | **Impact:** Very High
+**What:** Teachers enter test scores (Unit Test 1 — Maths — marks out of X) per student. Parents see scores in portal. **The #1 feature for going commercial.**
+
+**How to build:**
+- **Firestore:** New collection `marks` (+ `demo_marks`). Doc: `{ testId, className, subject, testName, totalMarks, date, scores: { [studentId]: number } }`.
+- `lib/types.ts` → Add `TestRecord` and `StudentScore` types.
+- New route `routes/_app/marks.$classId.tsx` → Bulk-entry grid (reuse `bulk-edit` spreadsheet pattern).
+- `hooks/use-marks.ts` → CRUD hooks following `use-students.ts` pattern, respecting `isDemoMode`.
+- **Student portal:** New route `routes/student/results.tsx` → add to bottom nav.
+- **PDF:** New `lib/pdf-progress-report.ts` using existing jspdf setup.
+
+---
+
+### F7. School Calendar / Holiday Manager
+**Effort:** Medium | **Impact:** High
+**What:** Admin defines holidays/working days. Attendance % calculations automatically exclude holidays. Fixes the quiet bug where holidays count as absences.
+
+**How to build:**
+- **Firestore:** New collection `school_calendar`. Doc: `{ date: "yyyy-MM-dd", type: "holiday" | "exam" | "normal", label: string }`.
+- New route `routes/_app/calendar.tsx` → Admin-only. Monthly grid, click date to toggle type.
+- `hooks/use-calendar.ts` → Simple CRUD.
+- **Critical change:** In ALL attendance % calculations (`use-student-data.ts`, `use-students.ts`, dashboard), exclude holiday dates from the denominator.
+- Student portal: Grey out holiday cells on attendance calendar, show upcoming holidays widget.
+
+---
+
+## GROUP C — Parent & Student Features
+
+---
+
+### F8. WhatsApp-Shareable Attendance Report Card (PNG)
+**Effort:** Low | **Impact:** High
+**What:** Parent taps "Share Report" → gets a clean PNG image of their child's monthly attendance, designed for WhatsApp sharing.
+
+**How to build:**
+- Add `html2canvas` library (`bun add html2canvas`).
+- `routes/student/attendance.tsx` → Create a hidden `div` with the report card layout (school name, student, class, %, mini calendar).
+- On button click: `html2canvas(div)` → blob → `navigator.share({ files: [file] })` (Web Share API).
+- Fallback: if Web Share API not supported → trigger PNG download.
+- Guard with `typeof window` checks (SSR safety).
+
+---
+
+### F9. Motivational Student Dashboard Redesign
+**Effort:** Low | **Impact:** Medium
+**What:** Replace the plain % number with a circular progress ring, streak badge, class average comparison bar, and contextual motivational message.
+
+**How to build:**
+- `routes/student/index.tsx` → Redesign layout. All data already exists in hooks.
+- Circular ring: pure SVG `<circle>` with `stroke-dashoffset` from %. No charting library.
+- Streak badge: reuse F2's `calculateStreak()` utility.
+- Class average: query all same-class students' attendance, compute mean. Show anonymous bar comparison.
+- Contextual message: simple if/else on % (>85% = "Great!", 75-85% = "Good, keep going", <75% = "You need to attend more").
+
+---
+
+### F10. Offline Attendance — UI Polish
+**Effort:** Low | **Impact:** High
+**What:** Show clear feedback when offline ("Saved locally") and auto-sync toast when back online ("23 records synced").
+
+**How to build:**
+- **Already 80% done** — Firestore's `enableIndexedDbPersistence` already queues writes offline.
+- Use existing `use-is-online.ts` hook → show a banner "You are offline — attendance saved locally" on the attendance page.
+- On reconnect: show toast "Attendance synced ✓".
+- Conflict handling: Firestore's "last write wins" is acceptable for attendance.
+- **Mostly UI banner/toast work, no new architecture.**
+
+---
+
+## GROUP D — Smart / AI Features
+
+---
+
+### F11. AI Monthly Attendance Insights
+**Effort:** Medium | **Impact:** Medium
+**What:** Principal clicks "AI Insight" on Reports page → gets 3-5 plain-English bullet points about attendance patterns from the last 30 days.
+
+**How to build:**
+- Create `lib/ai-insights.ts` → Aggregate last 30 days attendance data into a structured JSON summary.
+- Call Gemini 1.5 Flash API (free tier: 15 req/min — more than enough for 1 school generating 1 insight/month).
+- Prompt: "Here is last month's data: [JSON]. Provide 3-5 actionable insights for a school principal. Under 100 words."
+- Show result in a shadcn Card on `routes/_app/reports.tsx`.
+- **No new UI library needed.** Standard `fetch()` call.
+
+---
+
+### F12. Substitute Teacher Coverage Log
+**Effort:** Medium | **Impact:** Medium
+**What:** Admin assigns a substitute teacher to cover a class for a specific date. That teacher can mark attendance for that class that day. Auto-expires after the date.
+
+**How to build:**
+- **Firestore:** New collection `coverage_assignments`: `{ substituteTeacherEmail, classId, date: "yyyy-MM-dd", assignedBy, createdAt }`.
+- `hooks/use-staff-roles.ts` → Query coverage where `date == today` and `email == currentUser`.
+- `attendance.index.tsx` → Merge regular classes + today's coverage assignments. Show "Covering Today" badge.
+- `routes/_app/staff.tsx` → Add "Assign Coverage" section: select teacher, class, date.
+- Records auto-expire — filter by `date >= today`.
+
+---
+
+### F13. Targeted Notices by Class
+**Effort:** Low | **Impact:** Medium
+**What:** Teacher chooses audience when posting a notice — All, Class 8, Class 9, Class 10, or a combination. Students only see notices relevant to their class.
+
+**How to build:**
+- `lib/types.ts` → Add `targetClasses: ("8" | "9" | "10" | "all")[]` and `category: "general" | "exam" | "event" | "urgent"` to Notice type.
+- `routes/_app/notices.tsx` → Add multi-select for target classes + category dropdown in creation form.
+- `hooks/use-student-data.ts` → Filter student portal notices: `where("targetClasses", "array-contains-any", [student.standard, "all"])`.
+- Student portal: Show category badge using existing `StatusBadge` component.
+
+---
+
+### F14. Bulk WhatsApp Message to Parents
+**Effort:** Low | **Impact:** High
+**What:** Teacher selects a class, types one message with `{studentName}` placeholder → app generates personalized WhatsApp links for every parent. One tap per parent to send.
+
+**How to build:**
+- Requires `parentPhone` on Student type (shared with F3).
+- `routes/_app/class.$classId.tsx` → Add "Message Parents" button → opens Dialog with message composer.
+- App renders a list: one row per student with "Send" button → opens `https://wa.me/91<phone>?text=<encoded_personalized_message>`.
+- Students without `parentPhone` → greyed out row with "Add phone" link.
+- **Zero external library needed.**
+
+---
+
+## Build Priority Reference
+
+### For Portfolio Impact (demos & interviews):
+1. F5 (At-Risk Flag) → F4 (Heatmap) → F8 (WhatsApp Share) → F11 (AI Insights)
+
+### For Real School Value (daily teacher use):
+1. F3 (Absentee Alert) → F7 (Calendar) → F14 (Bulk WhatsApp) → F5 (At-Risk Flag)
+
+### For Going Commercial (private schools willing to pay):
+1. F6 (Marks Entry) → F7 (Calendar) → F5 (At-Risk) → F13 (Targeted Notices)
