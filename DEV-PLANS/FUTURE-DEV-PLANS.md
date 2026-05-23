@@ -23,3 +23,25 @@ This document tracks features that have been discussed but deliberately postpone
 ### Reason for Postponement:
 - The app already has robust, dedicated PDF Generation buttons for the most important printable documents (Student Profile Cards and Monthly Attendance Registers).
 - Native browser printing is rarely used when dedicated, highly-formatted PDF downloads are available. It can be added later as a nice-to-have visual polish.
+
+---
+
+## 3. Custom Domain Routing (Staff vs Student Portals)
+**Status:** Postponed
+**Description:** Using two distinct URLs (e.g., `staff.school.com` and `students.school.com`) so users don't have to navigate from a shared homepage to find their specific portal.
+
+### How to implement in the future:
+1. **Option A: DNS/Proxy Level (Zero Code Change - Recommended)**
+   - Host the app as is on a single server.
+   - Use Cloudflare Page Rules (or equivalent CDN rules).
+   - Rule 1: If URL is `staff.school.com/*`, allow traffic normally.
+   - Rule 2: If URL is `students.school.com/`, automatically 301 Redirect to `students.school.com/student-login`.
+2. **Option B: Application Level (Environment Variables)**
+   - Deploy the exact same codebase to two different hosting projects.
+   - Project 1 has `VITE_PORTAL_MODE=staff`. Project 2 has `VITE_PORTAL_MODE=student`.
+   - Update `__root.tsx` or `_app.tsx` to read `import.meta.env.VITE_PORTAL_MODE`. If it's "student" and the user hits `/`, forcefully redirect them to `/student-login`.
+   
+### Reason for Postponement:
+- The app currently relies on a single Lovable domain deployment.
+- The sidebar link we added is frictionless enough for the initial MVP launch.
+- Domain mapping requires actual DNS purchase and configuration, which is an IT deployment task rather than a codebase feature.
