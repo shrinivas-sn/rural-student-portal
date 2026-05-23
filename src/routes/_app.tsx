@@ -227,14 +227,6 @@ function AppSidebar() {
                     icon: Smile,
                     active: pathname === "/mood",
                   },
-                  {
-                    to: "/reports",
-                    label: "Reports",
-                    icon: FileBarChart,
-                    active:
-                      pathname.startsWith("/reports") ||
-                      pathname.startsWith("/attendance/"),
-                  },
                 ].map((item) => (
                   <SidebarMenuItem key={item.label}>
                     <SidebarMenuButton
@@ -257,6 +249,7 @@ function AppSidebar() {
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
+
 
           {/* ── Admin ── */}
           <SidebarGroup>
@@ -298,6 +291,32 @@ function AppSidebar() {
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}
+                {/* Reports */}
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname.startsWith("/reports") || pathname.startsWith("/attendance/")}
+                    className={cn(
+                      "rounded-xl font-medium transition-all",
+                      pathname.startsWith("/reports") || pathname.startsWith("/attendance/")
+                        ? "bg-primary/10 text-primary"
+                        : "text-foreground/70 hover:bg-accent hover:text-foreground",
+                    )}
+                  >
+                    <Link to="/reports">
+                      <FileBarChart className="h-4 w-4" />
+                      <span>Reports</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+
+          {/* ── User Guide — standalone, below Admin ── */}
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     onClick={() => setTourOpen(true)}
@@ -377,13 +396,6 @@ function AppSidebar() {
               <span>Staff Access</span>
               <ChevronRight className="ml-auto h-3.5 w-3.5 opacity-50" />
             </SidebarMenuButton>
-          )}
-          {isDemoMode && (
-            <div className="mt-1 rounded-lg bg-warning/10 px-3 py-2 text-center">
-              <span className="text-[10px] font-semibold text-warning">
-                Demo Mode — Read Only
-              </span>
-            </div>
           )}
           {/* Student / Parent Portal entry point — always visible so parents can find it easily */}
           <Link
