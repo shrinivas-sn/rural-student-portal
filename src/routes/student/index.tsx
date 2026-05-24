@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { format, getDaysInMonth } from "date-fns";
 import { useStudentAuth } from "@/contexts/student-auth-context";
 import { useStudentAttendanceForMonth } from "@/hooks/use-student-data";
-import { useSchoolCalendar, getWorkingDaysInRange, useUpcomingHolidays } from "@/hooks/use-school-calendar";
+import { useSchoolCalendar, getWorkingDaysInRange } from "@/hooks/use-school-calendar";
 import { Card, CardContent } from "@/components/ui/card";
 import { CalendarDays, User, Bell, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -22,7 +22,7 @@ const QUICK_LINKS = [
   },
   {
     to: "/student/notices" as const,
-    label: "School Notices",
+    label: "Events",
     icon: Bell,
     color: "bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300",
   },
@@ -42,7 +42,6 @@ function StudentDashboard() {
   const thisMonth = today.slice(0, 7);
   const { data: records = [] } = useStudentAttendanceForMonth(student.id, thisMonth);
   const { data: calendarEntries = [] } = useSchoolCalendar(thisMonth);
-  const upcomingHolidays = useUpcomingHolidays(3);
 
   const { presentCount, totalDaysSoFar, pct } = useMemo(() => {
     const [year, mon] = thisMonth.split("-").map(Number);
@@ -167,23 +166,6 @@ function StudentDashboard() {
           </Link>
         ))}
       </div>
-
-      {/* Upcoming Holidays */}
-      {upcomingHolidays.length > 0 && (
-        <Card className="border-border/60 shadow-card">
-          <CardContent className="p-4 space-y-2.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Upcoming Holidays
-            </p>
-            {upcomingHolidays.map((e) => (
-              <div key={e.date} className="flex items-center justify-between text-sm">
-                <span className="font-medium">{e.label}</span>
-                <span className="text-xs text-muted-foreground">{formatIndianDate(e.date)}</span>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      )}
 
       {/* Student details summary */}
       <Card className="border-border/60 shadow-card">
