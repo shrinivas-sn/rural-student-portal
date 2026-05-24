@@ -29,3 +29,30 @@ After the teacher finishes the face-scan attendance session for a class, the app
 - Works correctly and independently for all 3 classes (8, 9, 10).
 - Works in both Demo Mode and Live Mode.
 - No existing attendance logic was modified.
+
+---
+
+## F4: Class Attendance Heatmap
+
+**Reference Plan:** `DEV-PLANS/DEVELOPMENT-PLANS/24-5-26-ATTENDANCE-HEATMAP-PLAN.md`
+
+### What Was Built
+A colour-coded heatmap grid on the staff dashboard showing attendance patterns for the entire current month at a glance. Rows = classes (8, 9, 10), columns = each day of the month. Each cell is green (≥85%), yellow (75–84%), red (<75%), or grey (no data). Hovering shows exact counts. Clicking navigates to the attendance report for that class.
+
+### Files Changed
+| File | Change |
+|---|---|
+| `src/routes/_app/index.tsx` | Added `useAttendanceForMonth` calls for all 3 classes, heatmap data computation via `useMemo`, and heatmap Card section rendered below the existing main grid |
+
+### How It Works
+1. On dashboard load, fetches this month's attendance records for Class 8, 9, and 10 in parallel using the existing `useAttendanceForMonth` hook.
+2. Groups records by date, computes present % per (class, day) cell.
+3. Renders a full-width card at the bottom: day numbers as column headers, class names as row labels, colour-coded cells.
+4. Cells are horizontally scrollable on mobile.
+5. Each cell has a tooltip (title attribute) with exact detail and is a clickable link to the attendance report.
+
+### Notes
+- Zero new libraries or Firestore collections needed.
+- Uses only the `useAttendanceForMonth` hook that already existed in `hooks/use-students.ts`.
+- All existing dashboard cards and stat sections are untouched.
+- Works in Demo Mode and Live Mode automatically.
