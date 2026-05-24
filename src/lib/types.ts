@@ -25,6 +25,7 @@ export interface Student {
   address?: string;
   fatherName?: string;
   motherName?: string;
+  parentPhone?: string;
   profilePicUrl?: string;
   customFields?: CustomField[];
   documents?: StudentDocument[];

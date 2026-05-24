@@ -2,6 +2,21 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useStudents, fetchTodayAttendanceIds } from "@/hooks/use-students";
 import { useAuth } from "@/contexts/auth-context";
 import { getDb } from "@/lib/firebase";
@@ -16,8 +31,11 @@ import {
 } from "firebase/firestore";
 import { getAttendanceFaceApi, FACE_MATCH_THRESHOLD } from "@/lib/face-api";
 import { toast } from "sonner";
-import { Camera, StopCircle } from "lucide-react";
+import { Camera, StopCircle, MessageCircle, PhoneOff } from "lucide-react";
 import { format } from "date-fns";
+import type { Student } from "@/lib/types";
+
+type ClassId = "8" | "9" | "10";
 
 export function AttendanceScanner() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -29,6 +47,13 @@ export function AttendanceScanner() {
   const markedRef = useRef<Set<string>>(new Set());
   const [running, setRunning] = useState(false);
   const [markedCount, setMarkedCount] = useState(0);
+  const [selectedClass, setSelectedClass] = useState<ClassId>("8");
+
+  // Absentee alert dialog state
+  const [absenteeDialogOpen, setAbsenteeDialogOpen] = useState(false);
+  const [absentStudents, setAbsentStudents] = useState<Student[]>([]);
+  const [sessionDate, setSessionDate] = useState("");
+
   const { data: students = [] } = useStudents();
   const { isDemoMode } = useAuth();
 
@@ -37,6 +62,44 @@ export function AttendanceScanner() {
     if (streamRef.current) streamRef.current.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
     setRunning(false);
+  };
+
+  // After the scanner stops, compute who is absent and show the dialog
+  const stopAndShowAbsentees = async () => {
+    stop();
+
+    const todayStr = format(new Date(), "yyyy-MM-dd");
+    setSessionDate(todayStr);
+
+    // All students in the selected class
+    const classStudents = students.filter((s) => s.standard === selectedClass);
+
+    // Who was marked present today (from Firestore — includes pre-existing records)
+    try {
+      const db = getDb();
+      const colName = getCollectionName("attendance", isDemoMode);
+      const snap = await getDocs(
+        query(
+          collection(db, colName),
+          where("date", "==", todayStr),
+          where("class", "==", selectedClass),
+        ),
+      );
+      const presentIdSet = new Set(
+        snap.docs.map((d) => (d.data() as any).studentId as string),
+      );
+
+      const absent = classStudents.filter((s) => !presentIdSet.has(s.id));
+      setAbsentStudents(absent);
+      if (absent.length > 0) {
+        setAbsenteeDialogOpen(true);
+      } else {
+        toast.success(`All students in Class ${selectedClass} are present today! 🎉`);
+      }
+    } catch (e) {
+      console.error("Could not fetch absentees:", e);
+      // Don't block the user — just close normally
+    }
   };
 
   useEffect(() => () => stop(), []);
@@ -48,7 +111,10 @@ export function AttendanceScanner() {
       streamRef.current = stream;
 
       const faceapi = await getAttendanceFaceApi();
-      const labeled = students
+
+      // Only load face descriptors for students in the selected class
+      const classStudents = students.filter((s) => s.standard === selectedClass);
+      const labeled = classStudents
         .filter((s) => s.faceDescriptor && s.faceDescriptor.length)
         .map(
           (s) =>
@@ -57,7 +123,7 @@ export function AttendanceScanner() {
             ]),
         );
       if (labeled.length === 0) {
-        toast.error("No student face descriptors found. Scan faces in profiles first.");
+        toast.error("No student face descriptors found for this class. Scan faces in profiles first.");
         stop();
         return;
       }
@@ -144,38 +210,167 @@ export function AttendanceScanner() {
     }
   };
 
+  const buildWhatsAppUrl = (student: Student) => {
+    const phone = student.parentPhone?.replace(/\D/g, "");
+    if (!phone) return null;
+    const displayDate = sessionDate
+      ? new Date(sessionDate + "T00:00:00").toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+        })
+      : format(new Date(), "dd/MM/yyyy");
+    const msg = encodeURIComponent(
+      `Dear Parent, ${student.name} of Class ${student.standard} was absent today, ${displayDate}. Please ensure regular attendance. — GHS Kotabagi`,
+    );
+    return `https://wa.me/91${phone}?text=${msg}`;
+  };
+
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="text-base">Live Scanner</CardTitle>
-        <Badge variant="secondary">{markedCount} marked today</Badge>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
-          <video ref={videoRef} className="h-full w-full object-cover" muted playsInline />
+    <>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="text-base">Live Scanner</CardTitle>
+          <Badge variant="secondary">{markedCount} marked today</Badge>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {/* Class selector — only shown when not scanning */}
           {!running && (
-            <div className="absolute inset-0 flex items-center justify-center text-muted">
-              <Camera className="h-10 w-10 opacity-50" />
+            <div className="flex items-center gap-3">
+              <label className="text-sm font-medium text-muted-foreground whitespace-nowrap">
+                Select Class:
+              </label>
+              <Select
+                value={selectedClass}
+                onValueChange={(v) => setSelectedClass(v as ClassId)}
+              >
+                <SelectTrigger className="w-36 rounded-xl" id="attendance-class-select">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="8">Class 8</SelectItem>
+                  <SelectItem value="9">Class 9</SelectItem>
+                  <SelectItem value="10">Class 10</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           )}
-        </div>
-        <div className="flex gap-2">
-          {running ? (
-            <Button variant="destructive" onClick={stop}>
-              <StopCircle className="mr-1 h-4 w-4" /> Stop
-            </Button>
-          ) : (
-            <Button onClick={start}>
-              <Camera className="mr-1 h-4 w-4" /> Start Scanner
-            </Button>
+
+          {/* Currently scanning badge */}
+          {running && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span className="inline-block h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+              Scanning <span className="font-semibold text-foreground">Class {selectedClass}</span>
+            </div>
           )}
-        </div>
-        {isDemoMode && (
-          <p className="text-xs text-muted-foreground">
-            Demo Mode: attendance writes go to the <code>demo_attendance</code> collection.
-          </p>
-        )}
-      </CardContent>
-    </Card>
+
+          <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
+            <video ref={videoRef} className="h-full w-full object-cover" muted playsInline />
+            {!running && (
+              <div className="absolute inset-0 flex items-center justify-center text-muted">
+                <Camera className="h-10 w-10 opacity-50" />
+              </div>
+            )}
+          </div>
+          <div className="flex gap-2">
+            {running ? (
+              <Button variant="destructive" onClick={stopAndShowAbsentees}>
+                <StopCircle className="mr-1 h-4 w-4" /> Stop & See Absentees
+              </Button>
+            ) : (
+              <Button onClick={start}>
+                <Camera className="mr-1 h-4 w-4" /> Start Scanner
+              </Button>
+            )}
+          </div>
+          {isDemoMode && (
+            <p className="text-xs text-muted-foreground">
+              Demo Mode: attendance writes go to the <code>demo_attendance</code> collection.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* ── Absentee Alert Dialog ── */}
+      <Dialog open={absenteeDialogOpen} onOpenChange={setAbsenteeDialogOpen}>
+        <DialogContent className="max-w-md max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <span className="text-xl">📋</span>
+              Attendance Saved ✓
+            </DialogTitle>
+            <DialogDescription>
+              {absentStudents.length === 0
+                ? `All students in Class ${selectedClass} are present today!`
+                : `${absentStudents.length} student${absentStudents.length > 1 ? "s" : ""} absent today in Class ${selectedClass}`}
+            </DialogDescription>
+          </DialogHeader>
+
+          {absentStudents.length > 0 && (
+            <div className="space-y-3 mt-2">
+              {absentStudents.map((student) => {
+                const waUrl = buildWhatsAppUrl(student);
+                return (
+                  <div
+                    key={student.id}
+                    className="flex items-center gap-3 rounded-xl border border-border/60 p-3 bg-muted/30"
+                  >
+                    <Avatar className="h-10 w-10 shrink-0">
+                      <AvatarImage src={student.profilePicUrl} />
+                      <AvatarFallback className="text-sm font-semibold bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300">
+                        {student.name?.[0] ?? "?"}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{student.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        Roll #{student.rollNumber || "—"}
+                      </p>
+                    </div>
+                    {waUrl ? (
+                      <a
+                        href={waUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="shrink-0"
+                      >
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="rounded-xl gap-1.5 text-green-700 border-green-300 hover:bg-green-50 dark:text-green-400 dark:border-green-800 dark:hover:bg-green-950/40"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5" />
+                          Notify
+                        </Button>
+                      </a>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled
+                        className="rounded-xl gap-1.5 text-muted-foreground shrink-0"
+                        title="Add parent phone number in student profile to enable"
+                      >
+                        <PhoneOff className="h-3.5 w-3.5" />
+                        No phone
+                      </Button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="mt-4">
+            <Button
+              className="w-full rounded-xl"
+              onClick={() => setAbsenteeDialogOpen(false)}
+            >
+              Done
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

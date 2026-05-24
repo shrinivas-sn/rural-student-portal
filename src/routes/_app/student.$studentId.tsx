@@ -366,6 +366,16 @@ function StudentProfile() {
                     placeholder="Mother's full name"
                   />
                 </FormField>
+                <FormField label="Parent Phone (WhatsApp)">
+                  <Input
+                    value={s.parentPhone ?? ""}
+                    onChange={(e) => update({ parentPhone: e.target.value })}
+                    className="rounded-xl"
+                    placeholder="e.g. 9876543210"
+                    type="tel"
+                    maxLength={10}
+                  />
+                </FormField>
                 <FormField label="Address" className="md:col-span-2">
                   <Textarea
                     value={s.address ?? ""}
