@@ -27,7 +27,7 @@ export const Route = createFileRoute("/student")({
 const NAV_ITEMS = [
   { to: "/student", label: "Dashboard", icon: LayoutDashboard },
   { to: "/student/attendance", label: "Attendance", icon: CalendarDays },
-  { to: "/student/notices", label: "Notices", icon: Bell },
+  { to: "/student/notices", label: "Events", icon: Bell },
   { to: "/student/profile", label: "Profile", icon: User },
 ] as const;
 

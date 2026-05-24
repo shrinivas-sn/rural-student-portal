@@ -56,3 +56,39 @@ A colour-coded heatmap grid on the staff dashboard showing attendance patterns f
 - Uses only the `useAttendanceForMonth` hook that already existed in `hooks/use-students.ts`.
 - All existing dashboard cards and stat sections are untouched.
 - Works in Demo Mode and Live Mode automatically.
+
+---
+
+## F7: School Calendar & Holiday Manager
+
+**Reference Plan:** `DEV-PLANS/DEVELOPMENT-PLANS/24-5-26-SCHOOL-CALENDAR-PLAN.md`
+
+### What Was Built
+A complete school calendar module — admin marks holidays/events, attendance % calculations now exclude holidays, and students see upcoming events in the portal.
+
+### Files Created
+| File | Purpose |
+|---|---|
+| `src/hooks/use-school-calendar.ts` | Reusable calendar data layer — `useSchoolCalendar`, `useUpcomingHolidays`, `getWorkingDaysInRange`, `useSetCalendarDay`, `useDeleteCalendarDay` |
+| `src/routes/_app/calendar.tsx` | Admin-only School Calendar management page |
+
+### Files Modified
+| File | Change |
+|---|---|
+| `src/lib/types.ts` | Added `CalendarEntry` and `CalendarDayType` types |
+| `src/routes/_app.tsx` | "School Calendar" link added to sidebar — admin only |
+| `src/routes/student/attendance.tsx` | Holiday-aware attendance %, grey "H" cells for holidays, updated legend |
+| `src/routes/student/notices.tsx` | Fully rewritten as "Events" page with two tabs: Notices and Calendar Events |
+| `src/routes/student/index.tsx` | Quick link renamed to "Events", home page cleaned up |
+| `src/routes/student.tsx` | Bottom tab navigation label changed from "Notices" to "Events" |
+
+### Key Architecture Decisions
+- `school_calendar` Firestore collection is **never demo-prefixed** — real school config
+- All dates stored as `yyyy-MM-dd` internally, displayed as `dd/MM/yyyy` via `formatIndianDate()`
+- `getWorkingDaysInRange()` is the universal working-days utility for any future feature (academics, exams)
+- Weekends automatically excluded — no need for admin to mark them
+
+### Notes
+- No new npm packages required.
+- No existing attendance, PDF, or scanner logic was modified.
+- Works in Demo Mode and Live Mode automatically.
