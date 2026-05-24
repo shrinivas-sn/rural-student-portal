@@ -1,6 +1,5 @@
 # F3: Absentee Alert + WhatsApp Notify — Implementation Plan
 **Date:** 24 May 2026
-**Status:** Planned — Not Started
 **Feature Code:** F3
 **Effort:** Low | **Impact:** High
 
