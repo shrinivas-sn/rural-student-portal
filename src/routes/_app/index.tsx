@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useStudents, useAttendanceForDate } from "@/hooks/use-students";
+import { useStudents, useAttendanceForDate, useAttendanceForMonth } from "@/hooks/use-students";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -23,7 +23,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import { useMemo } from "react";
-import { format, subDays } from "date-fns";
+import { format, subDays, getDaysInMonth, startOfMonth, eachDayOfInterval, isAfter } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/common/page-header";
@@ -124,6 +124,53 @@ function Dashboard() {
   const lowAttendanceClasses = classPresent.filter(
     ({ present, total }) => total > 0 && Math.round((present / total) * 100) < 75,
   );
+
+  // ── Heatmap data ──
+  const currentMonth = format(new Date(), "yyyy-MM");
+  const { data: att8 = [] } = useAttendanceForMonth("8", currentMonth);
+  const { data: att9 = [] } = useAttendanceForMonth("9", currentMonth);
+  const { data: att10 = [] } = useAttendanceForMonth("10", currentMonth);
+
+  // Days from 1st of this month up to today
+  const heatmapDays = useMemo(() => {
+    const today = new Date();
+    const first = startOfMonth(today);
+    return eachDayOfInterval({ start: first, end: today }).map((d) =>
+      format(d, "yyyy-MM-dd"),
+    );
+  }, []);
+
+  // For each class + day, compute { present, total, pct }
+  const heatmapData = useMemo(() => {
+    const classConfig = [
+      { cls: "8", att: att8 },
+      { cls: "9", att: att9 },
+      { cls: "10", att: att10 },
+    ];
+    return classConfig.map(({ cls, att }) => {
+      const total = students.filter((s) => s.standard === cls).length;
+      const byDate: Record<string, number> = {};
+      (att as Array<{ date: string; status: string; studentId: string }>).forEach((r) => {
+        if (r.status === "Present") {
+          byDate[r.date] = (byDate[r.date] ?? 0) + 1;
+        }
+      });
+      const days = heatmapDays.map((date) => {
+        const present = byDate[date] ?? 0;
+        const pct = total > 0 ? Math.round((present / total) * 100) : -1;
+        return { date, present, total, pct };
+      });
+      return { cls, days };
+    });
+  }, [att8, att9, att10, students, heatmapDays]);
+
+  function heatmapCellColor(pct: number) {
+    if (pct < 0) return "bg-muted/40"; // no data
+    if (pct === 0) return "bg-muted/60"; // taken but 0%
+    if (pct >= 85) return "bg-green-500/80 dark:bg-green-600/70";
+    if (pct >= 75) return "bg-yellow-400/80 dark:bg-yellow-500/70";
+    return "bg-red-500/80 dark:bg-red-600/70";
+  }
 
   return (
     <div className="space-y-6">
@@ -506,6 +553,65 @@ function Dashboard() {
           </Card>
         </div>
       </div>
+
+      {/* ── Attendance Heatmap ── */}
+      <Card className="shadow-card border-border/60">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base font-semibold">Attendance Overview — This Month</CardTitle>
+          <p className="text-xs text-muted-foreground">
+            {format(new Date(), "MMMM yyyy")} · Each cell = one day ·
+            <span className="inline-flex items-center gap-1 ml-1">
+              <span className="inline-block h-2.5 w-2.5 rounded-sm bg-green-500/80" /> ≥85%
+              <span className="inline-block h-2.5 w-2.5 rounded-sm bg-yellow-400/80 ml-1" /> 75–84%
+              <span className="inline-block h-2.5 w-2.5 rounded-sm bg-red-500/80 ml-1" /> &lt;75%
+              <span className="inline-block h-2.5 w-2.5 rounded-sm bg-muted ml-1" /> No data
+            </span>
+          </p>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto pb-1">
+            <div className="min-w-max">
+              {/* Day number header row */}
+              <div className="flex gap-1 mb-1 pl-20">
+                {heatmapDays.map((date) => (
+                  <div
+                    key={date}
+                    className="w-7 shrink-0 text-center text-[10px] text-muted-foreground font-medium"
+                  >
+                    {format(new Date(date + "T00:00:00"), "d")}
+                  </div>
+                ))}
+              </div>
+              {/* Class rows */}
+              {heatmapData.map(({ cls, days }) => (
+                <div key={cls} className="flex items-center gap-1 mb-1">
+                  {/* Class label */}
+                  <div className="w-20 shrink-0 text-xs font-semibold text-muted-foreground pr-2 text-right">
+                    Class {cls}
+                  </div>
+                  {/* Day cells */}
+                  {days.map(({ date, present, total, pct }) => (
+                    <Link
+                      key={date}
+                      to="/attendance/$classId"
+                      params={{ classId: cls }}
+                      title={
+                        pct < 0
+                          ? `Class ${cls} — ${format(new Date(date + "T00:00:00"), "d MMM")} — No data`
+                          : `Class ${cls} — ${format(new Date(date + "T00:00:00"), "d MMM yyyy")} — ${pct}% (${present}/${total} students)`
+                      }
+                      className={cn(
+                        "w-7 h-7 shrink-0 rounded-sm transition-opacity hover:opacity-80",
+                        heatmapCellColor(pct),
+                      )}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
