@@ -18,6 +18,7 @@ import {
   Megaphone,
   WifiOff,
   Users,
+  CalendarDays,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -291,7 +292,7 @@ function AppSidebar() {
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}
-                {/* Reports */}
+              {/* Reports */}
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     asChild
@@ -309,6 +310,26 @@ function AppSidebar() {
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
+              {/* School Calendar — Admin only */}
+              {isAdmin && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname === "/calendar"}
+                    className={cn(
+                      "rounded-xl font-medium transition-all",
+                      pathname === "/calendar"
+                        ? "bg-primary/10 text-primary"
+                        : "text-foreground/70 hover:bg-accent hover:text-foreground",
+                    )}
+                  >
+                    <Link to="/calendar">
+                      <CalendarDays className="h-4 w-4" />
+                      <span>School Calendar</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>

@@ -43,3 +43,13 @@ export interface AttendanceRecord {
   // serverTimestamp returned by firestore
   timestamp?: { toDate: () => Date } | Date | null;
 }
+
+export type CalendarDayType = "holiday" | "exam_day" | "event" | "half_day";
+
+export interface CalendarEntry {
+  date: string;           // yyyy-MM-dd — also the Firestore document ID
+  type: CalendarDayType;
+  label: string;          // "Diwali", "Annual Sports Day", etc.
+  createdBy?: string;     // admin email
+  createdAt?: any;        // Firestore serverTimestamp
+}

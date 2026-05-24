@@ -6,6 +6,7 @@ import { useState } from "react";
 import { format, getDaysInMonth, startOfMonth } from "date-fns";
 import { useStudentAuth } from "@/contexts/student-auth-context";
 import { useStudentAttendanceForMonth } from "@/hooks/use-student-data";
+import { useSchoolCalendar, getWorkingDaysInRange } from "@/hooks/use-school-calendar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Check, X, Minus } from "lucide-react";
@@ -23,12 +24,17 @@ function StudentAttendancePage() {
     student.id,
     month,
   );
+  // Fetch school calendar for this month (always real collection — not demo)
+  const { data: calendarEntries = [] } = useSchoolCalendar(month);
 
   const [year, mon] = month.split("-").map(Number);
   const daysInMonth = getDaysInMonth(new Date(year, mon - 1));
   const firstDayOfWeek = startOfMonth(new Date(year, mon - 1)).getDay();
   const today = format(new Date(), "yyyy-MM-dd");
   const monthLabel = format(new Date(year, mon - 1, 1), "MMMM yyyy");
+
+  // Map of date → CalendarEntry for O(1) holiday lookup
+  const holidayMap = Object.fromEntries(calendarEntries.map((e) => [e.date, e]));
 
   const presentDates = new Set(
     (records as Array<{ date: string }>).map((r) => r.date),
@@ -39,8 +45,11 @@ function StudentAttendancePage() {
     return { day: i + 1, dateStr: d };
   });
 
-  const totalDaysSoFar = days.filter((d) => d.dateStr <= today).length;
-  const presentCount = days.filter((d) => d.dateStr <= today && presentDates.has(d.dateStr)).length;
+  // Use holiday-aware working days for accurate attendance %
+  const monthStart = `${year}-${String(mon).padStart(2, "0")}-01`;
+  const workingDays = getWorkingDaysInRange(monthStart, today, calendarEntries);
+  const totalDaysSoFar = workingDays.length;
+  const presentCount = workingDays.filter((d) => presentDates.has(d)).length;
   const pct = totalDaysSoFar > 0 ? Math.round((presentCount / totalDaysSoFar) * 100) : null;
 
   const prevMonth = () => {
@@ -117,24 +126,29 @@ function StudentAttendancePage() {
               {/* Day cells */}
               {days.map(({ day, dateStr }) => {
                 const isFuture = dateStr > today;
-                const isPresent = !isFuture && presentDates.has(dateStr);
-                const isAbsent = !isFuture && !presentDates.has(dateStr);
+                const isHoliday = !!holidayMap[dateStr];
+                const isPresent = !isFuture && !isHoliday && presentDates.has(dateStr);
+                const isAbsent = !isFuture && !isHoliday && !presentDates.has(dateStr);
                 const isToday = dateStr === today;
+                const holidayLabel = holidayMap[dateStr]?.label;
                 return (
                   <div
                     key={day}
                     className={cn(
                       "flex flex-col items-center justify-center rounded-lg py-1 text-[11px] font-medium transition-colors",
                       isFuture && "text-muted-foreground/30",
+                      isHoliday && "bg-muted/60 text-muted-foreground",
                       isPresent && "bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-300",
                       isAbsent && "bg-red-50 text-red-600 dark:bg-red-950/30 dark:text-red-400",
                       isToday && "ring-2 ring-primary ring-offset-1",
                     )}
+                    title={isHoliday ? `Holiday: ${holidayLabel}` : undefined}
                   >
                     <span>{day}</span>
                     {isPresent && <Check className="h-2.5 w-2.5 mt-0.5" />}
                     {isAbsent && <X className="h-2.5 w-2.5 mt-0.5" />}
                     {isFuture && <Minus className="h-2.5 w-2.5 mt-0.5 opacity-30" />}
+                    {isHoliday && <span className="text-[8px] leading-none mt-0.5 opacity-60">H</span>}
                   </div>
                 );
               })}
@@ -142,7 +156,7 @@ function StudentAttendancePage() {
           )}
 
           {/* Legend */}
-          <div className="flex items-center gap-5 text-[11px] text-muted-foreground pt-1">
+          <div className="flex flex-wrap items-center gap-5 text-[11px] text-muted-foreground pt-1">
             <span className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-sm bg-green-200 dark:bg-green-900" />
               Present ({presentCount})
@@ -150,6 +164,10 @@ function StudentAttendancePage() {
             <span className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-sm bg-red-100 dark:bg-red-900" />
               Absent ({totalDaysSoFar - presentCount})
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-sm bg-muted" />
+              Holiday
             </span>
           </div>
         </CardContent>

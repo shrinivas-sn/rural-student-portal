@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { format, getDaysInMonth } from "date-fns";
 import { useStudentAuth } from "@/contexts/student-auth-context";
 import { useStudentAttendanceForMonth } from "@/hooks/use-student-data";
+import { useSchoolCalendar, getWorkingDaysInRange, useUpcomingHolidays } from "@/hooks/use-school-calendar";
 import { Card, CardContent } from "@/components/ui/card";
 import { CalendarDays, User, Bell, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -40,22 +41,22 @@ function StudentDashboard() {
   const today = format(new Date(), "yyyy-MM-dd");
   const thisMonth = today.slice(0, 7);
   const { data: records = [] } = useStudentAttendanceForMonth(student.id, thisMonth);
+  const { data: calendarEntries = [] } = useSchoolCalendar(thisMonth);
+  const upcomingHolidays = useUpcomingHolidays(3);
 
   const { presentCount, totalDaysSoFar, pct } = useMemo(() => {
     const [year, mon] = thisMonth.split("-").map(Number);
-    const daysInMonth = getDaysInMonth(new Date(year, mon - 1));
     const presentDates = new Set(
       (records as Array<{ date: string }>).map((r) => r.date),
     );
-    const days = Array.from({ length: daysInMonth }, (_, i) => {
-      const d = `${year}-${String(mon).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`;
-      return { dateStr: d, isPast: d <= today };
-    });
-    const totalDaysSoFar = days.filter((d) => d.isPast).length;
-    const presentCount = days.filter((d) => d.isPast && presentDates.has(d.dateStr)).length;
+    // Holiday-aware working days denominator
+    const monthStart = `${year}-${String(mon).padStart(2, "0")}-01`;
+    const workingDays = getWorkingDaysInRange(monthStart, today, calendarEntries);
+    const totalDaysSoFar = workingDays.length;
+    const presentCount = workingDays.filter((d) => presentDates.has(d)).length;
     const pct = totalDaysSoFar > 0 ? Math.round((presentCount / totalDaysSoFar) * 100) : null;
     return { presentCount, totalDaysSoFar, pct };
-  }, [records, thisMonth, today]);
+  }, [records, thisMonth, today, calendarEntries]);
 
   const absentCount = totalDaysSoFar - presentCount;
 
@@ -166,6 +167,23 @@ function StudentDashboard() {
           </Link>
         ))}
       </div>
+
+      {/* Upcoming Holidays */}
+      {upcomingHolidays.length > 0 && (
+        <Card className="border-border/60 shadow-card">
+          <CardContent className="p-4 space-y-2.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Upcoming Holidays
+            </p>
+            {upcomingHolidays.map((e) => (
+              <div key={e.date} className="flex items-center justify-between text-sm">
+                <span className="font-medium">{e.label}</span>
+                <span className="text-xs text-muted-foreground">{formatIndianDate(e.date)}</span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Student details summary */}
       <Card className="border-border/60 shadow-card">

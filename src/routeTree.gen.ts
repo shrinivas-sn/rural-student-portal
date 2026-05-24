@@ -21,6 +21,7 @@ import { Route as AppStaffRouteImport } from './routes/_app/staff'
 import { Route as AppReportsRouteImport } from './routes/_app/reports'
 import { Route as AppNoticesRouteImport } from './routes/_app/notices'
 import { Route as AppMoodRouteImport } from './routes/_app/mood'
+import { Route as AppCalendarRouteImport } from './routes/_app/calendar'
 import { Route as AppAttendanceRouteImport } from './routes/_app/attendance'
 import { Route as AppAttendanceIndexRouteImport } from './routes/_app/attendance.index'
 import { Route as AppStudentStudentIdRouteImport } from './routes/_app/student.$studentId'
@@ -88,6 +89,11 @@ const AppMoodRoute = AppMoodRouteImport.update({
   path: '/mood',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCalendarRoute = AppCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAttendanceRoute = AppAttendanceRouteImport.update({
   id: '/attendance',
   path: '/attendance',
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/student': typeof StudentRouteWithChildren
   '/student-login': typeof StudentLoginRoute
   '/attendance': typeof AppAttendanceRouteWithChildren
+  '/calendar': typeof AppCalendarRoute
   '/mood': typeof AppMoodRoute
   '/notices': typeof AppNoticesRoute
   '/reports': typeof AppReportsRoute
@@ -147,6 +154,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/student-login': typeof StudentLoginRoute
+  '/calendar': typeof AppCalendarRoute
   '/mood': typeof AppMoodRoute
   '/notices': typeof AppNoticesRoute
   '/reports': typeof AppReportsRoute
@@ -169,6 +177,7 @@ export interface FileRoutesById {
   '/student': typeof StudentRouteWithChildren
   '/student-login': typeof StudentLoginRoute
   '/_app/attendance': typeof AppAttendanceRouteWithChildren
+  '/_app/calendar': typeof AppCalendarRoute
   '/_app/mood': typeof AppMoodRoute
   '/_app/notices': typeof AppNoticesRoute
   '/_app/reports': typeof AppReportsRoute
@@ -192,6 +201,7 @@ export interface FileRouteTypes {
     | '/student'
     | '/student-login'
     | '/attendance'
+    | '/calendar'
     | '/mood'
     | '/notices'
     | '/reports'
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/student-login'
+    | '/calendar'
     | '/mood'
     | '/notices'
     | '/reports'
@@ -230,6 +241,7 @@ export interface FileRouteTypes {
     | '/student'
     | '/student-login'
     | '/_app/attendance'
+    | '/_app/calendar'
     | '/_app/mood'
     | '/_app/notices'
     | '/_app/reports'
@@ -339,6 +351,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoodRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/calendar': {
+      id: '/_app/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof AppCalendarRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/attendance': {
       id: '/_app/attendance'
       path: '/attendance'
@@ -407,6 +426,7 @@ const AppAttendanceRouteWithChildren = AppAttendanceRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppAttendanceRoute: typeof AppAttendanceRouteWithChildren
+  AppCalendarRoute: typeof AppCalendarRoute
   AppMoodRoute: typeof AppMoodRoute
   AppNoticesRoute: typeof AppNoticesRoute
   AppReportsRoute: typeof AppReportsRoute
@@ -420,6 +440,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAttendanceRoute: AppAttendanceRouteWithChildren,
+  AppCalendarRoute: AppCalendarRoute,
   AppMoodRoute: AppMoodRoute,
   AppNoticesRoute: AppNoticesRoute,
   AppReportsRoute: AppReportsRoute,
