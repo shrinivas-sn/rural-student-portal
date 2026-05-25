@@ -106,3 +106,24 @@ An admin-only page to log which teacher covered a class when the regular teacher
 - Admin access only — teachers won't see this page or the sidebar link.
 - `substitute_coverage` is never demo-prefixed (real school data, same rule as `school_calendar`).
 - Future enhancement planned: once Class Teacher Assignment is built, this will be upgraded to show "Regular teacher vs Substitute" with optional temporary scanner access. See `DEV-PLANS/FUTURE-DEV-PLANS.md`.
+
+---
+
+## Performance Fixes (React Rendering Optimization)
+
+**Reference Plan:** `DEV-PLANS/DEVELOPMENT-PLANS/25-5-26-PERFORMANCE-FIXES-PLAN.md`
+
+### What Was Built
+Optimized the React rendering and React Query behavior to completely eliminate the lag between page navigations.
+
+### Root Causes Fixed
+1. **Header Hydration Mismatch:** The `format(new Date(), ...)` and offline badge mismatched between SSR and client, causing React to throw away the whole SSR tree.
+2. **`<main key={pathname}>` Full Unmounts:** The key was forcing the entire UI subtree to unmount and remount on every route change.
+3. **Query Refetching Spam:** `refetchOnWindowFocus` forced all queries to re-run every time the browser tab was focused.
+4. **Immediate Stale Cache:** No default `staleTime` meant navigating "back" caused an immediate refetch instead of instantly showing the cache.
+
+### How It Was Fixed
+- Added a `mounted` flag check to the `<Header />` so SSR matches the first client render.
+- Removed `key={pathname}` from the `<main>` tag so React reconciles smoothly.
+- Removed `refetchOnWindowFocus: true` and `refetchOnReconnect: true` from the default `QueryClient`.
+- Added a default `staleTime: 30_000` (30 seconds) so back-navigation is instant.
