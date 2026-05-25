@@ -70,7 +70,6 @@ export const Route = createFileRoute("/_app")({
 });
 
 function AppLayout() {
-  const pathname = useRouterState({ select: (r) => r.location.pathname });
   const [searchOpen, setSearchOpen] = useState(false);
   return (
     <SidebarProvider>
@@ -78,10 +77,7 @@ function AppLayout() {
         <AppSidebar />
         <div className="flex flex-1 flex-col min-w-0">
           <Header onOpenSearch={() => setSearchOpen(true)} />
-          <main
-            key={pathname}
-            className="flex-1 animate-in fade-in duration-200 p-4 pb-24 md:p-6 md:pb-6"
-          >
+          <main className="flex-1 animate-in fade-in duration-200 p-4 pb-24 md:p-6 md:pb-6">
             <Outlet />
           </main>
         </div>
@@ -508,7 +504,9 @@ function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
   // PWA — network status. Remove this line + badge JSX below to disable offline indicator.
   const isOnline = useIsOnline();
 
-  const today = format(new Date(), "EEEE, dd MMMM yyyy");
+  // Defer date formatting until after hydration to avoid SSR/client mismatch
+  // (server timezone/locale differs from the user's browser).
+  const today = mounted ? format(new Date(), "EEEE, dd MMMM yyyy") : "";
 
   const { state, isMobile, openMobile } = useSidebar();
   const showHeaderTrigger = isMobile ? !openMobile : state === "collapsed";
@@ -535,7 +533,7 @@ function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
       {/* Right: offline badge + date + controls + user */}
       <div className="ml-auto flex items-center gap-2">
         {/* PWA offline badge — remove this block to disable */}
-        {!isOnline && (
+        {mounted && !isOnline && (
           <span className="hidden items-center gap-1.5 rounded-full border border-warning/30 bg-warning/10 px-2.5 py-1 text-[11px] font-semibold text-warning sm:flex">
             <WifiOff className="h-3 w-3" />
             Offline
@@ -544,7 +542,7 @@ function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
         {/* Today's date — desktop only */}
         <div className="hidden flex-col items-end leading-tight lg:flex">
           <span className="text-[11px] font-medium text-muted-foreground">Today</span>
-          <span className="text-[12px] font-semibold">{today}</span>
+          <span className="text-[12px] font-semibold" suppressHydrationWarning>{today}</span>
         </div>
 
         <div className="h-5 w-px bg-border hidden lg:block" />
