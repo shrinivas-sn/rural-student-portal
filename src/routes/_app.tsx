@@ -510,10 +510,15 @@ function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
 
   const today = format(new Date(), "EEEE, dd MMMM yyyy");
 
+  const { state, isMobile, openMobile } = useSidebar();
+  const showHeaderTrigger = isMobile ? !openMobile : state === "collapsed";
+
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-border bg-card px-3 md:px-5 shadow-card">
       {/* Left: hamburger (mobile/collapsed) + search */}
-      <SidebarTrigger className="shrink-0 text-muted-foreground hover:text-foreground" />
+      {showHeaderTrigger && (
+        <SidebarTrigger className="shrink-0 text-muted-foreground hover:text-foreground" />
+      )}
 
       {/* Search bar — visible on md+. Click opens GlobalSearch dialog. */}
       <div className="relative hidden flex-1 max-w-sm md:flex">
