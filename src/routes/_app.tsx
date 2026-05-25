@@ -19,6 +19,7 @@ import {
   WifiOff,
   Users,
   CalendarDays,
+  UserCheck,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -326,6 +327,26 @@ function AppSidebar() {
                     <Link to="/calendar">
                       <CalendarDays className="h-4 w-4" />
                       <span>School Calendar</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
+              {/* Substitute Coverage — Admin only */}
+              {isAdmin && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname === "/substitute"}
+                    className={cn(
+                      "rounded-xl font-medium transition-all",
+                      pathname === "/substitute"
+                        ? "bg-primary/10 text-primary"
+                        : "text-foreground/70 hover:bg-accent hover:text-foreground",
+                    )}
+                  >
+                    <Link to="/substitute">
+                      <UserCheck className="h-4 w-4" />
+                      <span>Substitute Coverage</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

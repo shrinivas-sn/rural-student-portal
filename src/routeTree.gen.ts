@@ -17,6 +17,7 @@ import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as StudentProfileRouteImport } from './routes/student/profile'
 import { Route as StudentNoticesRouteImport } from './routes/student/notices'
 import { Route as StudentAttendanceRouteImport } from './routes/student/attendance'
+import { Route as AppSubstituteRouteImport } from './routes/_app/substitute'
 import { Route as AppStaffRouteImport } from './routes/_app/staff'
 import { Route as AppReportsRouteImport } from './routes/_app/reports'
 import { Route as AppNoticesRouteImport } from './routes/_app/notices'
@@ -68,6 +69,11 @@ const StudentAttendanceRoute = StudentAttendanceRouteImport.update({
   id: '/attendance',
   path: '/attendance',
   getParentRoute: () => StudentRoute,
+} as any)
+const AppSubstituteRoute = AppSubstituteRouteImport.update({
+  id: '/substitute',
+  path: '/substitute',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppStaffRoute = AppStaffRouteImport.update({
   id: '/staff',
@@ -141,6 +147,7 @@ export interface FileRoutesByFullPath {
   '/notices': typeof AppNoticesRoute
   '/reports': typeof AppReportsRoute
   '/staff': typeof AppStaffRoute
+  '/substitute': typeof AppSubstituteRoute
   '/student/attendance': typeof StudentAttendanceRoute
   '/student/notices': typeof StudentNoticesRoute
   '/student/profile': typeof StudentProfileRoute
@@ -159,6 +166,7 @@ export interface FileRoutesByTo {
   '/notices': typeof AppNoticesRoute
   '/reports': typeof AppReportsRoute
   '/staff': typeof AppStaffRoute
+  '/substitute': typeof AppSubstituteRoute
   '/student/attendance': typeof StudentAttendanceRoute
   '/student/notices': typeof StudentNoticesRoute
   '/student/profile': typeof StudentProfileRoute
@@ -182,6 +190,7 @@ export interface FileRoutesById {
   '/_app/notices': typeof AppNoticesRoute
   '/_app/reports': typeof AppReportsRoute
   '/_app/staff': typeof AppStaffRoute
+  '/_app/substitute': typeof AppSubstituteRoute
   '/student/attendance': typeof StudentAttendanceRoute
   '/student/notices': typeof StudentNoticesRoute
   '/student/profile': typeof StudentProfileRoute
@@ -206,6 +215,7 @@ export interface FileRouteTypes {
     | '/notices'
     | '/reports'
     | '/staff'
+    | '/substitute'
     | '/student/attendance'
     | '/student/notices'
     | '/student/profile'
@@ -224,6 +234,7 @@ export interface FileRouteTypes {
     | '/notices'
     | '/reports'
     | '/staff'
+    | '/substitute'
     | '/student/attendance'
     | '/student/notices'
     | '/student/profile'
@@ -246,6 +257,7 @@ export interface FileRouteTypes {
     | '/_app/notices'
     | '/_app/reports'
     | '/_app/staff'
+    | '/_app/substitute'
     | '/student/attendance'
     | '/student/notices'
     | '/student/profile'
@@ -322,6 +334,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/student/attendance'
       preLoaderRoute: typeof StudentAttendanceRouteImport
       parentRoute: typeof StudentRoute
+    }
+    '/_app/substitute': {
+      id: '/_app/substitute'
+      path: '/substitute'
+      fullPath: '/substitute'
+      preLoaderRoute: typeof AppSubstituteRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/staff': {
       id: '/_app/staff'
@@ -431,6 +450,7 @@ interface AppRouteChildren {
   AppNoticesRoute: typeof AppNoticesRoute
   AppReportsRoute: typeof AppReportsRoute
   AppStaffRoute: typeof AppStaffRoute
+  AppSubstituteRoute: typeof AppSubstituteRoute
   AppIndexRoute: typeof AppIndexRoute
   AppBulkEditClassIdRoute: typeof AppBulkEditClassIdRoute
   AppClassClassIdRoute: typeof AppClassClassIdRoute
@@ -445,6 +465,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppNoticesRoute: AppNoticesRoute,
   AppReportsRoute: AppReportsRoute,
   AppStaffRoute: AppStaffRoute,
+  AppSubstituteRoute: AppSubstituteRoute,
   AppIndexRoute: AppIndexRoute,
   AppBulkEditClassIdRoute: AppBulkEditClassIdRoute,
   AppClassClassIdRoute: AppClassClassIdRoute,
