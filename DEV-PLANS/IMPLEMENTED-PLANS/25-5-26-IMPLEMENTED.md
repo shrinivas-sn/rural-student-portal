@@ -75,3 +75,34 @@ A modern floating pill notification that detects and displays the user's network
 ### Notes
 - Fully passive when online — zero performance impact.
 - General-purpose integration guide saved at `DEV-PLANS/APP-RELATED-CONTENT/OFFLINE-ONLINE-INTEGRATION-GUIDE.md`.
+
+---
+
+## F12: Substitute Teacher Coverage
+
+**Reference Plan:** `DEV-PLANS/DEVELOPMENT-PLANS/25-5-26-PLAN.md`
+
+### What Was Built
+An admin-only page to log which teacher covered a class when the regular teacher was absent. A simple, permanent daily diary of substitute coverage for the principal's reference.
+
+### Files Created
+| File | Purpose |
+|---|---|
+| `src/hooks/use-substitute-coverage.ts` | Data hook — realtime fetch, save, delete for `substitute_coverage` Firestore collection. Never demo-prefixed. |
+| `src/routes/_app/substitute.tsx` | Admin-only page — form to log new entries, list of this month's records with delete confirmation. |
+
+### Files Modified
+| File | Change |
+|---|---|
+| `src/routes/_app.tsx` | "Substitute Coverage" sidebar link added under Admin section — visible to admin only. |
+
+### How It Works
+1. Admin selects date, class (8/9/10), and substitute teacher's name → Save.
+2. All entries for the current month appear below as a list (Date · Class · Teacher Name).
+3. Each entry can be deleted via an `AlertDialog` confirmation.
+4. Real-time updates via `onSnapshot`.
+
+### Notes
+- Admin access only — teachers won't see this page or the sidebar link.
+- `substitute_coverage` is never demo-prefixed (real school data, same rule as `school_calendar`).
+- Future enhancement planned: once Class Teacher Assignment is built, this will be upgraded to show "Regular teacher vs Substitute" with optional temporary scanner access. See `DEV-PLANS/FUTURE-DEV-PLANS.md`.

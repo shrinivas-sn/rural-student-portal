@@ -262,3 +262,27 @@ This document tracks features that have been discussed but deliberately postpone
 
 ### For Going Commercial (private schools willing to pay):
 1. F6 (Marks Entry) → F7 (Calendar) → F5 (At-Risk) → F13 (Targeted Notices)
+
+---
+
+## Class Teacher Assignment + Enhanced Substitute Coverage
+
+**Status:** Future — depends on Class Teacher Assignment being built first.
+
+### Context
+Currently, F12 (Substitute Coverage) is a simple log — it records who covered a class on a given day but doesn't connect to any teacher profile or grant any app access.
+
+### Two-Phase Future Plan
+
+**Phase 1 — Class Teacher Assignment**
+- Each class (8, 9, 10) gets an assigned "Class Teacher" from the staff list.
+- Admin can set and change the assigned teacher per class from the Staff Management page.
+- Stored in Firestore — e.g. `class_assignments` collection: `{ class: "8", teacherUid: "...", teacherName: "..." }`.
+
+**Phase 2 — Enhanced Substitute Coverage (builds on Phase 1)**
+- Once a class has an assigned teacher, the Substitute Coverage page can show *who the regular teacher is* and *who replaced them*.
+- The substitute can optionally be granted **temporary access** to that class's attendance scanner for that day only.
+- The dashboard can show a clear visual: "Class 9 — Regular: Mr. Patil | Today: Mr. Raju (Substitute)".
+
+### Why This Order Matters
+Phase 1 must come first — without knowing who the regular class teacher is, the substitute record has no "replacement for" context. Once class assignments exist, the substitute feature becomes much more powerful and meaningful.
