@@ -11,6 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Check, X, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ShareAttendanceModal } from "@/components/student/share-attendance-modal";
 
 export const Route = createFileRoute("/student/attendance")({
   component: StudentAttendancePage,
@@ -64,13 +65,22 @@ function StudentAttendancePage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-foreground">
-          Attendance History
-        </h1>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          {student.name} · Class {student.standard} · Roll {student.rollNumber}
-        </p>
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-foreground">
+            Attendance History
+          </h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            {student.name} · Class {student.standard} · Roll {student.rollNumber}
+          </p>
+        </div>
+        <ShareAttendanceModal
+          studentId={student.id}
+          studentName={student.name}
+          studentClass={student.standard}
+          rollNumber={student.rollNumber}
+          month={month}
+        />
       </div>
 
       <Card className="border-border/60 shadow-card">
