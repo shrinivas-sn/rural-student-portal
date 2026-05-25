@@ -60,6 +60,7 @@ This document tracks features that have been discussed but deliberately postpone
 ---
 
 ### F1. Late Arrival Tracking
+**Status:** Pending ⏳
 **Effort:** Low | **Impact:** High
 **What:** Add a 3rd attendance status — `"Late"` — for students who arrive after a configurable time threshold (e.g., 10 min from session start).
 
@@ -73,6 +74,7 @@ This document tracks features that have been discussed but deliberately postpone
 ---
 
 ### F2. Attendance Streak
+**Status:** Pending ⏳
 **Effort:** Low | **Impact:** Medium
 **What:** Show "🔥 14-day streak" badge per student — consecutive school days present without an absence.
 
@@ -85,6 +87,7 @@ This document tracks features that have been discussed but deliberately postpone
 ---
 
 ### F3. Absentee Alert + WhatsApp Notify
+**Status:** Implemented ✅
 **Effort:** Low | **Impact:** High
 **What:** After attendance session ends, a popup shows "5 students absent today" with one-tap WhatsApp buttons to notify each parent.
 
@@ -98,6 +101,7 @@ This document tracks features that have been discussed but deliberately postpone
 ---
 
 ### F4. Class Attendance Heatmap
+**Status:** Implemented ✅
 **Effort:** Medium | **Impact:** High
 **What:** Dashboard visual — rows = classes, columns = days of month, cells coloured by attendance %. Principal spots patterns in 10 seconds.
 
@@ -115,6 +119,7 @@ This document tracks features that have been discussed but deliberately postpone
 ---
 
 ### F5. Student At-Risk Flag (75% Threshold)
+**Status:** Pending ⏳
 **Effort:** Medium | **Impact:** Very High
 **What:** Auto-flag students below 75% attendance in the last 30 days. Show on dashboard with "days needed to recover" calculation.
 
@@ -128,6 +133,7 @@ This document tracks features that have been discussed but deliberately postpone
 ---
 
 ### F6. Simple Marks / Test Score Entry
+**Status:** Pending ⏳
 **Effort:** High | **Impact:** Very High
 **What:** Teachers enter test scores (Unit Test 1 — Maths — marks out of X) per student. Parents see scores in portal. **The #1 feature for going commercial.**
 
@@ -142,6 +148,7 @@ This document tracks features that have been discussed but deliberately postpone
 ---
 
 ### F7. School Calendar / Holiday Manager
+**Status:** Implemented ✅
 **Effort:** Medium | **Impact:** High
 **What:** Admin defines holidays/working days. Attendance % calculations automatically exclude holidays. Fixes the quiet bug where holidays count as absences.
 
@@ -159,6 +166,7 @@ This document tracks features that have been discussed but deliberately postpone
 ---
 
 ### F8. WhatsApp-Shareable Attendance Report Card (PNG)
+**Status:** Implemented ✅
 **Effort:** Low | **Impact:** High
 **What:** Parent taps "Share Report" → gets a clean PNG image of their child's monthly attendance, designed for WhatsApp sharing.
 
@@ -172,6 +180,7 @@ This document tracks features that have been discussed but deliberately postpone
 ---
 
 ### F9. Motivational Student Dashboard Redesign
+**Status:** Implemented ✅
 **Effort:** Low | **Impact:** Medium
 **What:** Replace the plain % number with a circular progress ring, streak badge, class average comparison bar, and contextual motivational message.
 
@@ -185,6 +194,7 @@ This document tracks features that have been discussed but deliberately postpone
 ---
 
 ### F10. Offline Attendance — UI Polish
+**Status:** Implemented ✅
 **Effort:** Low | **Impact:** High
 **What:** Show clear feedback when offline ("Saved locally") and auto-sync toast when back online ("23 records synced").
 
@@ -215,6 +225,7 @@ This document tracks features that have been discussed but deliberately postpone
 ---
 
 ### F12. Substitute Teacher Coverage Log
+**Status:** Implemented ✅ (Basic Logging only; Scanner access postponed to Phase 2)
 **Effort:** Medium | **Impact:** Medium
 **What:** Admin assigns a substitute teacher to cover a class for a specific date. That teacher can mark attendance for that class that day. Auto-expires after the date.
 
@@ -228,6 +239,7 @@ This document tracks features that have been discussed but deliberately postpone
 ---
 
 ### F13. Targeted Notices by Class
+**Status:** Implemented ✅
 **Effort:** Low | **Impact:** Medium
 **What:** Teacher chooses audience when posting a notice — All, Class 8, Class 9, Class 10, or a combination. Students only see notices relevant to their class.
 
@@ -240,6 +252,7 @@ This document tracks features that have been discussed but deliberately postpone
 ---
 
 ### F14. Bulk WhatsApp Message to Parents
+**Status:** Postponed ⏸️ (Needs manual tapping per student, kept for future)
 **Effort:** Low | **Impact:** High
 **What:** Teacher selects a class, types one message with `{studentName}` placeholder → app generates personalized WhatsApp links for every parent. One tap per parent to send.
 
