@@ -458,6 +458,7 @@ function StudentProfile() {
                   studentName={s.name ?? ""}
                   studentClass={s.standard ?? "8"}
                   rollNumber={s.rollNumber}
+                  parentPhone={s.parentPhone}
                 />
               )}
               {/* Delete Student — Admin only */}

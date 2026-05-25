@@ -112,10 +112,12 @@ export function buildWhatsAppText(data: AttendanceCardData): string {
         : "🔴 Critical — Action Needed";
 
   const lines = [
-    `📊 *Attendance Report — GHS Kotabagi*`,
+    `Dear Parent / Guardian,`,
     ``,
-    `👤 *Student:* ${data.studentName}`,
-    `🏫 *Class:* ${data.studentClass}${data.rollNumber ? `  |  📋 *Roll No:* ${data.rollNumber}` : ""}`,
+    `Please find below the attendance summary for your child:`,
+    ``,
+    `👤 *Name:* ${data.studentName}`,
+    `🏫 *Class:* ${data.studentClass}${data.rollNumber ? `  |  *Roll No:* ${data.rollNumber}` : ""}`,
     `📅 *Month:* ${data.monthLabel}`,
     ``,
     `✅ *Present:* ${data.presentDays} day${data.presentDays !== 1 ? "s" : ""}`,
@@ -124,7 +126,8 @@ export function buildWhatsAppText(data: AttendanceCardData): string {
     `📆 *Working Days:* ${data.totalWorkingDays} day${data.totalWorkingDays !== 1 ? "s" : ""}`,
     `📈 *Attendance:* ${data.percentage}% ${badge}`,
     ``,
-    `_Shared via GHS Kotabagi Student Portal_`,
+    `Regards,`,
+    `GHS Kotabagi High School`,
   ];
   return lines.join("\n");
 }

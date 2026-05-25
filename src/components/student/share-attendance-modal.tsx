@@ -33,6 +33,8 @@ interface ShareAttendanceModalProps {
   studentName: string;
   studentClass: string;
   rollNumber?: string;
+  /** Parent's WhatsApp number (digits only, e.g. "9876543210") */
+  parentPhone?: string;
 }
 
 export function ShareAttendanceModal({
@@ -40,6 +42,7 @@ export function ShareAttendanceModal({
   studentName,
   studentClass,
   rollNumber,
+  parentPhone,
 }: ShareAttendanceModalProps) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -74,7 +77,11 @@ export function ShareAttendanceModal({
   const handleWhatsApp = () => {
     if (!cardData) return;
     const text = buildWhatsAppText(cardData);
-    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    // If parent phone is stored, open their chat directly; otherwise open share picker
+    const number = parentPhone?.replace(/\D/g, "");
+    const url = number
+      ? `https://wa.me/91${number}?text=${encodeURIComponent(text)}`
+      : `https://wa.me/?text=${encodeURIComponent(text)}`;
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
@@ -134,7 +141,7 @@ export function ShareAttendanceModal({
                 onClick={handleWhatsApp}
               >
                 <MessageCircle className="h-4 w-4" />
-                Send to Parent on WhatsApp
+                {parentPhone ? `Send to Parent (${parentPhone})` : "Send via WhatsApp"}
               </Button>
               <Button
                 id="copy-summary-btn"
