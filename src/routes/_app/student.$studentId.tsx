@@ -110,6 +110,12 @@ function StudentProfile() {
 
   const update = (patch: Partial<Student>) => setS((cur) => ({ ...cur!, ...patch }));
 
+  // ── Dirty state check ────────────────────────────────────────────────────────
+  // For new students: always allow saving (everything is a new change).
+  // For existing students: only enable Save if something has actually changed.
+  const hasChanges = isNew || JSON.stringify(s) !== JSON.stringify(original);
+  // ── End dirty state check ────────────────────────────────────────────────────
+
   const handleSave = async () => {
     if (!s.name?.trim()) {
       toast.error("Name is required.");
@@ -441,7 +447,7 @@ function StudentProfile() {
               <Button
                 className="w-full rounded-xl"
                 onClick={handleSave}
-                disabled={save.isPending}
+                disabled={save.isPending || !hasChanges}
               >
                 <Save className="mr-2 h-4 w-4" />
                 {save.isPending ? "Saving..." : "Save Changes"}
