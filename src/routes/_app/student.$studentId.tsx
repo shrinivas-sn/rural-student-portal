@@ -130,6 +130,16 @@ function StudentProfile() {
         return;
       }
     }
+    // ── Face scan guard ──────────────────────────────────────────────────────
+    // A student without a face descriptor cannot be tracked by the attendance
+    // scanner. Block the save and prompt the teacher to scan the face first.
+    if (!s.faceDescriptor || s.faceDescriptor.length === 0) {
+      toast.error(
+        "Please scan the student's face before saving. Face ID is required for attendance.",
+      );
+      return;
+    }
+    // ── End face scan guard ──────────────────────────────────────────────────
     try {
       const newId = await save.mutateAsync({
         id: isNew ? null : studentId,
@@ -441,6 +451,12 @@ function StudentProfile() {
                 imageUrl={s.profilePicUrl}
                 onDescriptor={(d) => update({ faceDescriptor: d })}
               />
+              {/* Face scan required warning */}
+              {(!s.faceDescriptor || s.faceDescriptor.length === 0) && (
+                <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1 px-1">
+                  ⚠️ Face scan required to save this profile.
+                </p>
+              )}
               {!isNew && (
                 <Button
                   variant="outline"
