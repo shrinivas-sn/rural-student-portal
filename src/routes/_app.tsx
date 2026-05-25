@@ -128,6 +128,7 @@ function AppSidebar() {
                 Student Portal
               </span>
             </div>
+            <SidebarTrigger className="ml-auto shrink-0 text-muted-foreground hover:text-foreground" />
           </div>
         </SidebarHeader>
 
