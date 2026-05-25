@@ -76,21 +76,15 @@ function StudentDashboard() {
 
   return (
     <div className="space-y-5">
-      {/* Gradient welcome banner */}
-      <div
-        className="rounded-2xl px-5 py-4"
-        style={{ background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)" }}
-      >
-        <p
-          className="text-[10px] font-semibold uppercase tracking-widest mb-1"
-          style={{ color: "#475569" }}
-        >
+      {/* Welcome banner */}
+      <div>
+        <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">
           GHS Kotabagi Student Portal
         </p>
-        <h1 className="text-xl font-bold" style={{ color: "#f1f5f9" }}>
+        <h1 className="text-xl font-bold tracking-tight text-foreground">
           Hello, {student.name?.split(" ")[0]}! 👋
         </h1>
-        <p className="text-xs mt-0.5" style={{ color: "#64748b" }}>
+        <p className="text-xs mt-0.5 text-muted-foreground">
           {format(new Date(), "EEEE, d MMMM yyyy")}
         </p>
       </div>
