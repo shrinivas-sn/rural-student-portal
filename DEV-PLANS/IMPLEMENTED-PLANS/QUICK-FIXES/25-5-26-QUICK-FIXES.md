@@ -14,3 +14,6 @@ Minor changes and small fixes made during today's session.
   - Files: `src/routes/_app.tsx`, `src/router.tsx`
 
 - **IDEAS-AND-BUGS.txt created:** A plain-text scratchpad added at `DEV-PLANS/IDEAS-AND-BUGS.txt` for the user to dump raw ideas and bugs without formatting.
+
+- **Universal Toaster Unification:** Upgraded `src/components/ui/sonner.tsx` to enforce a global `2500ms` auto-dismiss duration on all toasts. Wired in the custom `useTheme` hook so toasts correctly reflect the app's dark/light mode. No legacy toast libraries existed, so no cleanup was needed. The `<Toaster />` in `__root.tsx` was already correctly placed and required no changes.
+

@@ -10,7 +10,7 @@
 1. we have to add a feature of giving access of classes for each for the specific teacher who is in charge. this will show the teacher only that class details properly, so this ability feature should be having for only 
 admin/principle only.
 
-2.In rural student protal app the save button for student details/profile is always on which makes the user experience bad so we have to make the save buttton such that only any new chnage/edit is made in the profile then only that button should be get activated till then it should be blurred or unclickable
+2.In rural student protal app the save button for student details/profile is always on which makes the user experience bad so we have to make the save buttton such that only any new chnage/edit is made in the profile then only that button should be get activated till then it should be blurred or unclickable✅
 
 3. This rurual student poratl app is for my personal project also so i have to add one feature called requesting staff/teacher access for recruiters if they want to test the app properly so that i can give them access properly so this features makes the app for recruiters to test how the app works beyond the demo mode
 
