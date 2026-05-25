@@ -6,9 +6,11 @@ export const getRouter = () => {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
-        // Automatically re-fetch all active queries when internet connection is restored
+        // Use cached data on back-navigation; Firestore onSnapshot keeps
+        // critical lists realtime. Avoids refetch storms on tab focus.
+        staleTime: 30_000,
+        refetchOnWindowFocus: false,
         refetchOnReconnect: true,
-        refetchOnWindowFocus: true,
       },
     },
   });
