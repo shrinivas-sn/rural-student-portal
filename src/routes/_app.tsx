@@ -108,7 +108,7 @@ function AppSidebar() {
 
   return (
     <>
-      <Sidebar collapsible="icon">
+      <Sidebar collapsible="offcanvas">
         {/* ── Logo area ── */}
         <SidebarHeader className="border-b border-sidebar-border">
           <div className="flex items-center gap-3 px-2 py-3">
