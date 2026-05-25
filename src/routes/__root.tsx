@@ -13,6 +13,7 @@ import { AuthProvider } from "@/contexts/auth-context";
 import { StudentAuthProvider } from "@/contexts/student-auth-context";
 import { ThemeProvider } from "@/contexts/theme-context";
 import { Toaster } from "@/components/ui/sonner";
+import { OfflineBanner } from "@/components/common/offline-banner";
 
 function NotFoundComponent() {
   return (
@@ -121,9 +122,10 @@ function RootComponent() {
       <ThemeProvider>
         <AuthProvider>
           <StudentAuthProvider>
-            <Outlet />
-            <Toaster richColors position="top-right" />
-          </StudentAuthProvider>
+              <OfflineBanner />
+              <Outlet />
+              <Toaster richColors position="top-right" />
+            </StudentAuthProvider>
         </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>
