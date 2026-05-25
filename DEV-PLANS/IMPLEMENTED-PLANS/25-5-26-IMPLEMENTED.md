@@ -31,3 +31,47 @@ A one-tap "Share Attendance Card" button in the staff-side student profile. It g
 - **Staff-side only:** Added to the teacher dashboard, keeping the student portal fully isolated.
 - **Demo Mode Safe:** Fully compatible with demo data since it uses the staff hook.
 - **Reusable:** Calculations and text formatting are decoupled from the UI for future PDF/Bulk WhatsApp usage.
+
+---
+
+## F9: Student Portal Visual Polish
+
+**Reference Plan:** `DEV-PLANS/DEVELOPMENT-PLANS/25-5-26-PLAN.md`
+
+### What Was Built
+Visual upgrade to the student-facing portal — home page and attendance page redesigned to feel premium and modern on mobile.
+
+### Files Modified
+| File | Change |
+|---|---|
+| `src/routes/student/index.tsx` | Gradient welcome banner removed (replaced with clean themed heading), circular SVG progress ring for attendance %, colored stat pills (Present / Absent / Working), quick-link tiles with colored accent top borders. |
+| `src/routes/student/attendance.tsx` | Summary stat strip (Present / Absent / Holiday pills) above the calendar, bigger calendar cells, colored dot indicators replacing ✓/✗ icons, cleaned-up legend. |
+
+### Notes
+- No new hooks, Firestore calls, or npm packages.
+- No logic or data flow changes — purely visual.
+
+---
+
+## F10: Offline & Online Status Detection
+
+**Reference Plan:** `DEV-PLANS/DEVELOPMENT-PLANS/25-5-26-PLAN.md`
+
+### What Was Built
+A modern floating pill notification that detects and displays the user's network status in real time across the entire app. On reconnection, all active data queries are automatically refreshed.
+
+### Files Created
+| File | Purpose |
+|---|---|
+| `src/hooks/use-online-status.ts` | Hook — listens to browser `online`/`offline` events, reads `navigator.onLine` on first render. |
+| `src/components/common/offline-banner.tsx` | Floating pill UI — red pulsing dot offline, green "Back online" on reconnect, spring slide-in animation. Calls `queryClient.invalidateQueries()` on reconnect to refresh all data. |
+
+### Files Modified
+| File | Change |
+|---|---|
+| `src/routes/__root.tsx` | `<OfflineBanner />` added inside `QueryClientProvider` — covers every page in the app. |
+| `src/router.tsx` | `refetchOnReconnect: true` and `refetchOnWindowFocus: true` made explicit on the `QueryClient`. |
+
+### Notes
+- Fully passive when online — zero performance impact.
+- General-purpose integration guide saved at `DEV-PLANS/APP-RELATED-CONTENT/OFFLINE-ONLINE-INTEGRATION-GUIDE.md`.
