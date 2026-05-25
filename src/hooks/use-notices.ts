@@ -22,6 +22,8 @@ export interface Notice {
   title: string;
   body: string;
   pinned: boolean;
+  /** "all" = visible to everyone; "8"|"9"|"10" = only that class. Absent = everyone (legacy). */
+  targetClass?: "all" | "8" | "9" | "10";
   createdAt: { toDate: () => Date } | null;
   createdBy: string;
 }
@@ -67,13 +69,22 @@ export function useNotices() {
 export function useAddNotice() {
   const { isDemoMode, user } = useAuth();
   return useMutation({
-    mutationFn: async ({ title, body }: { title: string; body: string }) => {
+    mutationFn: async ({
+      title,
+      body,
+      targetClass = "all",
+    }: {
+      title: string;
+      body: string;
+      targetClass?: "all" | "8" | "9" | "10";
+    }) => {
       const db = getDb();
       const colName = getCollectionName("notices", isDemoMode);
       await addDoc(collection(db, colName), {
         title: title.trim(),
         body: body.trim(),
         pinned: false,
+        targetClass,
         createdAt: serverTimestamp(),
         createdBy: user?.displayName || user?.email?.split("@")[0] || "Staff",
       });

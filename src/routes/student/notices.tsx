@@ -8,6 +8,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useStudentNotices } from "@/hooks/use-student-data";
 import { useUpcomingHolidays } from "@/hooks/use-school-calendar";
+import { useStudentAuth } from "@/contexts/student-auth-context";
 import { Card, CardContent } from "@/components/ui/card";
 import { Bell, Pin, CalendarX2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -29,7 +30,13 @@ const TYPE_LABELS: Record<string, { label: string; color: string }> = {
 
 function StudentEventsPage() {
   const [activeTab, setActiveTab] = useState<Tab>("notices");
-  const { data: notices = [], isLoading: noticesLoading } = useStudentNotices();
+  const { session } = useStudentAuth();
+  const studentClass = session?.student?.standard ?? "";
+  const { data: allNotices = [], isLoading: noticesLoading } = useStudentNotices();
+  // Filter: show notices for this class or all-class notices (also show legacy notices without targetClass)
+  const notices = allNotices.filter(
+    (n) => !n.targetClass || n.targetClass === "all" || n.targetClass === studentClass,
+  );
   // Fetch next 20 upcoming holidays/events — plenty for the list
   const upcomingEvents = useUpcomingHolidays(20);
 

@@ -24,6 +24,13 @@ import {
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -48,6 +55,7 @@ function NoticesPage() {
 
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [targetClass, setTargetClass] = useState<"all" | "8" | "9" | "10">("all");
   const [showForm, setShowForm] = useState(false);
 
   const handleAdd = async () => {
@@ -56,10 +64,11 @@ function NoticesPage() {
       return;
     }
     try {
-      await addNotice.mutateAsync({ title, body });
+      await addNotice.mutateAsync({ title, body, targetClass });
       toast.success("Notice posted.");
       setTitle("");
       setBody("");
+      setTargetClass("all");
       setShowForm(false);
     } catch (e) {
       toast.error((e as Error).message);
@@ -120,6 +129,24 @@ function NoticesPage() {
               rows={3}
               maxLength={500}
             />
+            {/* Target class selector */}
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-muted-foreground whitespace-nowrap">Target:</span>
+              <Select
+                value={targetClass}
+                onValueChange={(v) => setTargetClass(v as "all" | "8" | "9" | "10")}
+              >
+                <SelectTrigger id="notice-target-class" className="rounded-xl h-8 text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Classes</SelectItem>
+                  <SelectItem value="8">Class 8 only</SelectItem>
+                  <SelectItem value="9">Class 9 only</SelectItem>
+                  <SelectItem value="10">Class 10 only</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             <div className="flex gap-2">
               <Button
                 onClick={handleAdd}
@@ -202,9 +229,21 @@ function NoticesPage() {
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
-                          <h3 className="text-sm font-semibold leading-tight">
-                            {notice.title}
-                          </h3>
+                          <div className="flex flex-wrap items-center gap-2 mb-0.5">
+                            <h3 className="text-sm font-semibold leading-tight">
+                              {notice.title}
+                            </h3>
+                            {/* Class target badge */}
+                            {notice.targetClass && notice.targetClass !== "all" ? (
+                              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                                Class {notice.targetClass}
+                              </span>
+                            ) : (
+                              <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                                All Classes
+                              </span>
+                            )}
+                          </div>
                           {notice.body && (
                             <p className="mt-1 text-sm text-muted-foreground whitespace-pre-line">
                               {notice.body}
