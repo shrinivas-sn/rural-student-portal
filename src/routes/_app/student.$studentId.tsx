@@ -29,6 +29,7 @@ import { Save, ChevronLeft, Camera, FileDown } from "lucide-react";
 import type { Student, StudentDocument } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { generateStudentProfilePdf } from "@/lib/pdf-student";
+import { ShareAttendanceModal } from "@/components/student/share-attendance-modal";
 
 /* ── Extracted shared components ── */
 import { FormField } from "@/components/common/form-field";
@@ -449,6 +450,15 @@ function StudentProfile() {
                   <FileDown className="mr-2 h-4 w-4" />
                   Download Profile PDF
                 </Button>
+              )}
+              {/* Share Attendance Card — sends current month summary to parent via WhatsApp */}
+              {!isNew && s.id && (
+                <ShareAttendanceModal
+                  studentId={s.id}
+                  studentName={s.name ?? ""}
+                  studentClass={s.standard ?? "8"}
+                  rollNumber={s.rollNumber}
+                />
               )}
               {/* Delete Student — Admin only */}
               {!isNew && role === "admin" && <DeleteButton onConfirm={handleDelete} disabled={false} />}

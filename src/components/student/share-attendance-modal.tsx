@@ -1,14 +1,19 @@
 /**
  * ShareAttendanceModal — WhatsApp Attendance Shareable Card (F8).
  *
+ * Used on the STAFF side (student detail page) so the teacher can share
+ * a student's attendance card with the parent on WhatsApp.
+ *
  * Opens a Dialog showing the AttendanceCard and two action buttons:
  *  1. "Send to Parent on WhatsApp" — opens wa.me deep link
- *  2. "Copy Summary Text" — copies the text to clipboard with toast feedback
+ *  2. "Copy Summary Text" — copies the text to clipboard with inline feedback
  *
- * Fetches its own data using existing hooks (no new Firestore collections).
- * studentPortal safe — does NOT use useAuth() or getCollectionName().
+ * Uses the staff hook useAttendanceForMonth (demo-aware via useAuth) so it
+ * works correctly in both Demo Mode and Live Mode.
+ * Does NOT import useStudentAttendanceForMonth.
  */
 import { useState } from "react";
+import { format } from "date-fns";
 import { Share2, MessageCircle, Copy, Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,7 +25,7 @@ import {
 } from "@/components/ui/dialog";
 import { AttendanceCard } from "@/components/student/attendance-card";
 import { buildAttendanceCardData, buildWhatsAppText } from "@/lib/attendance-utils";
-import { useStudentAttendanceForMonth } from "@/hooks/use-student-data";
+import { useAttendanceForMonth } from "@/hooks/use-students";
 import { useSchoolCalendar } from "@/hooks/use-school-calendar";
 
 interface ShareAttendanceModalProps {
@@ -28,8 +33,6 @@ interface ShareAttendanceModalProps {
   studentName: string;
   studentClass: string;
   rollNumber?: string;
-  /** "yyyy-MM" — the month currently being viewed */
-  month: string;
 }
 
 export function ShareAttendanceModal({
@@ -37,18 +40,25 @@ export function ShareAttendanceModal({
   studentName,
   studentClass,
   rollNumber,
-  month,
 }: ShareAttendanceModalProps) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const { data: records = [], isLoading: recordsLoading } = useStudentAttendanceForMonth(
-    studentId,
+  // Always use current month
+  const month = format(new Date(), "yyyy-MM");
+
+  // Staff-side hooks — useAttendanceForMonth is demo-aware (uses useAuth internally)
+  const { data: allRecords = [], isLoading: recordsLoading } = useAttendanceForMonth(
+    studentClass,
     month,
   );
   const { data: calendarEntries = [], isLoading: calLoading } = useSchoolCalendar(month);
 
   const isLoading = recordsLoading || calLoading;
+
+  // Filter to just this student's records
+  const records = (allRecords as Array<{ studentId?: string; date: string; status?: string }>)
+    .filter((r) => r.studentId === studentId);
 
   const cardData = isLoading
     ? null
@@ -73,8 +83,6 @@ export function ShareAttendanceModal({
     const text = buildWhatsAppText(cardData);
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
     } catch {
       // Fallback for devices that block clipboard API
       const ta = document.createElement("textarea");
@@ -85,9 +93,9 @@ export function ShareAttendanceModal({
       ta.select();
       document.execCommand("copy");
       document.body.removeChild(ta);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
     }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2500);
   };
 
   return (
@@ -96,11 +104,10 @@ export function ShareAttendanceModal({
         <Button
           id="share-attendance-btn"
           variant="outline"
-          size="sm"
-          className="gap-1.5 text-xs"
+          className="w-full rounded-xl gap-2"
         >
-          <Share2 className="h-3.5 w-3.5" />
-          Share Card
+          <Share2 className="h-4 w-4" />
+          Share Attendance Card
         </Button>
       </DialogTrigger>
 
