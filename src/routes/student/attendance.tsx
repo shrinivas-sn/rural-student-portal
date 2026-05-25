@@ -9,7 +9,7 @@ import { useStudentAttendanceForMonth } from "@/hooks/use-student-data";
 import { useSchoolCalendar, getWorkingDaysInRange } from "@/hooks/use-school-calendar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Check, X, Minus } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/student/attendance")({
@@ -51,6 +51,11 @@ function StudentAttendancePage() {
   const totalDaysSoFar = workingDays.length;
   const presentCount = workingDays.filter((d) => presentDates.has(d)).length;
   const pct = totalDaysSoFar > 0 ? Math.round((presentCount / totalDaysSoFar) * 100) : null;
+
+  // Holiday count: calendar entries that fall within the range so far
+  const holidayCount = Object.keys(holidayMap).filter(
+    (d) => d >= monthStart && d <= today,
+  ).length;
 
   const prevMonth = () => {
     const d = new Date(year, mon - 2, 1);
@@ -104,6 +109,22 @@ function StudentAttendancePage() {
             </Button>
           </div>
 
+          {/* Stat strip */}
+          <div className="flex gap-2">
+            <div className="flex-1 rounded-xl py-1.5 bg-green-50 dark:bg-green-950/30 text-center">
+              <span className="text-sm font-bold text-green-600 dark:text-green-400">{presentCount}</span>
+              <span className="text-[10px] text-muted-foreground ml-1">Present</span>
+            </div>
+            <div className="flex-1 rounded-xl py-1.5 bg-red-50 dark:bg-red-950/30 text-center">
+              <span className="text-sm font-bold text-red-500 dark:text-red-400">{totalDaysSoFar - presentCount}</span>
+              <span className="text-[10px] text-muted-foreground ml-1">Absent</span>
+            </div>
+            <div className="flex-1 rounded-xl py-1.5 bg-muted/40 text-center">
+              <span className="text-sm font-bold text-foreground">{holidayCount}</span>
+              <span className="text-[10px] text-muted-foreground ml-1">Holiday</span>
+            </div>
+          </div>
+
           {/* Calendar grid */}
           {isLoading ? (
             <div className="grid grid-cols-7 gap-1">
@@ -135,7 +156,7 @@ function StudentAttendancePage() {
                   <div
                     key={day}
                     className={cn(
-                      "flex flex-col items-center justify-center rounded-lg py-1 text-[11px] font-medium transition-colors",
+                      "flex flex-col items-center justify-center rounded-lg py-1.5 text-[11px] font-medium transition-colors",
                       isFuture && "text-muted-foreground/30",
                       isHoliday && "bg-muted/60 text-muted-foreground",
                       isPresent && "bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-300",
@@ -145,10 +166,9 @@ function StudentAttendancePage() {
                     title={isHoliday ? `Holiday: ${holidayLabel}` : undefined}
                   >
                     <span>{day}</span>
-                    {isPresent && <Check className="h-2.5 w-2.5 mt-0.5" />}
-                    {isAbsent && <X className="h-2.5 w-2.5 mt-0.5" />}
-                    {isFuture && <Minus className="h-2.5 w-2.5 mt-0.5 opacity-30" />}
-                    {isHoliday && <span className="text-[8px] leading-none mt-0.5 opacity-60">H</span>}
+                    {isPresent && <span className="mt-0.5 h-1.5 w-1.5 rounded-full bg-green-500" />}
+                    {isAbsent && <span className="mt-0.5 h-1.5 w-1.5 rounded-full bg-red-400" />}
+                    {isHoliday && <span className="mt-0.5 text-[7px] font-bold leading-none text-violet-400">H</span>}
                   </div>
                 );
               })}
@@ -156,18 +176,15 @@ function StudentAttendancePage() {
           )}
 
           {/* Legend */}
-          <div className="flex flex-wrap items-center gap-5 text-[11px] text-muted-foreground pt-1">
+          <div className="flex flex-wrap items-center gap-4 text-[10px] text-muted-foreground pt-1">
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-green-200 dark:bg-green-900" />
-              Present ({presentCount})
+              <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Present
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-red-100 dark:bg-red-900" />
-              Absent ({totalDaysSoFar - presentCount})
+              <span className="h-1.5 w-1.5 rounded-full bg-red-400" /> Absent
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-muted" />
-              Holiday
+              <span className="text-[7px] font-bold text-violet-400">H</span> Holiday
             </span>
           </div>
         </CardContent>

@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { format, getDaysInMonth } from "date-fns";
+import { format } from "date-fns";
 import { useStudentAuth } from "@/contexts/student-auth-context";
 import { useStudentAttendanceForMonth } from "@/hooks/use-student-data";
 import { useSchoolCalendar, getWorkingDaysInRange } from "@/hooks/use-school-calendar";
 import { Card, CardContent } from "@/components/ui/card";
-import { CalendarDays, User, Bell, TrendingUp } from "lucide-react";
+import { CalendarDays, User, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatIndianDate } from "@/lib/date-format";
 
@@ -18,21 +18,35 @@ const QUICK_LINKS = [
     to: "/student/attendance" as const,
     label: "Attendance History",
     icon: CalendarDays,
+    accent: "#3b82f6",
     color: "bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-300",
   },
   {
     to: "/student/notices" as const,
     label: "Events",
     icon: Bell,
+    accent: "#f59e0b",
     color: "bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300",
   },
   {
     to: "/student/profile" as const,
     label: "My Profile",
     icon: User,
+    accent: "#22c55e",
     color: "bg-green-50 text-green-600 dark:bg-green-950/40 dark:text-green-300",
   },
 ] as const;
+
+// Circular SVG ring constants
+const RING_R = 45;
+const RING_C = 2 * Math.PI * RING_R;
+
+function ringStroke(pct: number | null) {
+  if (pct === null) return "#94a3b8";
+  if (pct >= 85) return "#22c55e";
+  if (pct >= 75) return "#eab308";
+  return "#ef4444";
+}
 
 function StudentDashboard() {
   const { session } = useStudentAuth();
@@ -43,119 +57,149 @@ function StudentDashboard() {
   const { data: records = [] } = useStudentAttendanceForMonth(student.id, thisMonth);
   const { data: calendarEntries = [] } = useSchoolCalendar(thisMonth);
 
-  const { presentCount, totalDaysSoFar, pct } = useMemo(() => {
+  const { presentCount, totalDaysSoFar, absentCount, pct } = useMemo(() => {
     const [year, mon] = thisMonth.split("-").map(Number);
     const presentDates = new Set(
       (records as Array<{ date: string }>).map((r) => r.date),
     );
-    // Holiday-aware working days denominator
     const monthStart = `${year}-${String(mon).padStart(2, "0")}-01`;
     const workingDays = getWorkingDaysInRange(monthStart, today, calendarEntries);
     const totalDaysSoFar = workingDays.length;
     const presentCount = workingDays.filter((d) => presentDates.has(d)).length;
+    const absentCount = totalDaysSoFar - presentCount;
     const pct = totalDaysSoFar > 0 ? Math.round((presentCount / totalDaysSoFar) * 100) : null;
-    return { presentCount, totalDaysSoFar, pct };
+    return { presentCount, totalDaysSoFar, absentCount, pct };
   }, [records, thisMonth, today, calendarEntries]);
 
-  const absentCount = totalDaysSoFar - presentCount;
+  const stroke = ringStroke(pct);
+  const dashOffset = pct !== null ? RING_C * (1 - pct / 100) : RING_C;
 
   return (
     <div className="space-y-5">
-      {/* Welcome message */}
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-foreground">
+      {/* Gradient welcome banner */}
+      <div
+        className="rounded-2xl px-5 py-4"
+        style={{ background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)" }}
+      >
+        <p
+          className="text-[10px] font-semibold uppercase tracking-widest mb-1"
+          style={{ color: "#475569" }}
+        >
+          GHS Kotabagi Student Portal
+        </p>
+        <h1 className="text-xl font-bold" style={{ color: "#f1f5f9" }}>
           Hello, {student.name?.split(" ")[0]}! 👋
         </h1>
-        <p className="mt-0.5 text-sm text-muted-foreground">
+        <p className="text-xs mt-0.5" style={{ color: "#64748b" }}>
           {format(new Date(), "EEEE, d MMMM yyyy")}
         </p>
       </div>
 
-      {/* This month attendance summary card */}
-      <Card
-        className={cn(
-          "overflow-hidden border shadow-card",
-          pct === null
-            ? "border-border/60"
-            : pct >= 75
-              ? "border-green-200/60 dark:border-green-800/40"
-              : "border-red-200/60 dark:border-red-800/40",
-        )}
-      >
-        <CardContent
-          className={cn(
-            "px-5 py-4",
-            pct === null
-              ? "bg-muted/10"
-              : pct >= 75
-                ? "bg-green-50/40 dark:bg-green-950/10"
-                : "bg-red-50/40 dark:bg-red-950/10",
-          )}
-        >
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex-1 min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Attendance This Month
-              </p>
-              <p className="mt-1 text-4xl font-bold tracking-tight">
-                {pct !== null ? `${pct}%` : "–"}
-              </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {presentCount} present · {absentCount} absent · {totalDaysSoFar} school days
-              </p>
-            </div>
-            <div
-              className={cn(
-                "flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl",
-                pct === null
-                  ? "bg-muted"
-                  : pct >= 75
-                    ? "bg-green-100 dark:bg-green-900/30"
-                    : "bg-red-100 dark:bg-red-900/30",
-              )}
-            >
-              <TrendingUp
-                className={cn(
-                  "h-7 w-7",
-                  pct === null
-                    ? "text-muted-foreground"
-                    : pct >= 75
-                      ? "text-green-600 dark:text-green-400"
-                      : "text-red-600 dark:text-red-400",
-                )}
+      {/* Circular progress ring card */}
+      <Card className="border-border/60 shadow-card">
+        <CardContent className="p-5 space-y-4">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground text-center">
+            Attendance — {format(new Date(thisMonth + "-01"), "MMMM yyyy")}
+          </p>
+
+          {/* SVG ring */}
+          <div className="flex justify-center">
+            <svg width="130" height="130" viewBox="0 0 120 120">
+              {/* Background track */}
+              <circle
+                cx="60"
+                cy="60"
+                r={RING_R}
+                fill="none"
+                stroke="#94a3b8"
+                strokeOpacity="0.18"
+                strokeWidth="10"
               />
+              {/* Progress arc */}
+              <circle
+                cx="60"
+                cy="60"
+                r={RING_R}
+                fill="none"
+                stroke={stroke}
+                strokeWidth="10"
+                strokeLinecap="round"
+                strokeDasharray={RING_C}
+                strokeDashoffset={dashOffset}
+                transform="rotate(-90 60 60)"
+                style={{ transition: "stroke-dashoffset 0.8s ease" }}
+              />
+              {/* Percentage text */}
+              <text
+                x="60"
+                y="55"
+                textAnchor="middle"
+                dominantBaseline="middle"
+                fontSize="22"
+                fontWeight="800"
+                fill={stroke}
+              >
+                {pct !== null ? `${pct}%` : "–"}
+              </text>
+              <text
+                x="60"
+                y="73"
+                textAnchor="middle"
+                dominantBaseline="middle"
+                fontSize="9"
+                fontWeight="500"
+                fill="#64748b"
+              >
+                This Month
+              </text>
+            </svg>
+          </div>
+
+          {/* Stat pills */}
+          <div className="grid grid-cols-3 gap-2">
+            <div className="text-center rounded-xl py-2.5 bg-green-50 dark:bg-green-950/30">
+              <div className="text-lg font-bold text-green-600 dark:text-green-400">
+                {presentCount}
+              </div>
+              <div className="text-[9px] text-muted-foreground uppercase tracking-wide font-medium">
+                Present
+              </div>
+            </div>
+            <div className="text-center rounded-xl py-2.5 bg-red-50 dark:bg-red-950/30">
+              <div className="text-lg font-bold text-red-500 dark:text-red-400">
+                {absentCount}
+              </div>
+              <div className="text-[9px] text-muted-foreground uppercase tracking-wide font-medium">
+                Absent
+              </div>
+            </div>
+            <div className="text-center rounded-xl py-2.5 bg-blue-50 dark:bg-blue-950/30">
+              <div className="text-lg font-bold text-blue-600 dark:text-blue-400">
+                {totalDaysSoFar}
+              </div>
+              <div className="text-[9px] text-muted-foreground uppercase tracking-wide font-medium">
+                Working
+              </div>
             </div>
           </div>
 
-          {/* Progress bar */}
-          {pct !== null && (
-            <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
-              <div
-                className={cn(
-                  "h-full rounded-full transition-all duration-700",
-                  pct >= 75 ? "bg-green-500" : "bg-red-500",
-                )}
-                style={{ width: `${pct}%` }}
-              />
-            </div>
-          )}
-
           {/* Low attendance warning */}
           {pct !== null && pct < 75 && (
-            <p className="mt-3 rounded-xl bg-red-100/60 px-3 py-2 text-[11px] font-medium text-red-700 dark:bg-red-900/20 dark:text-red-400">
+            <p className="rounded-xl bg-red-100/60 dark:bg-red-900/20 px-3 py-2 text-[11px] font-medium text-red-700 dark:text-red-400">
               ⚠️ Your attendance is below 75%. Please attend classes regularly to avoid detention.
             </p>
           )}
         </CardContent>
       </Card>
 
-      {/* Quick link cards */}
+      {/* Quick link tiles */}
       <div className="grid grid-cols-3 gap-3">
-        {QUICK_LINKS.map(({ to, label, icon: Icon, color }) => (
+        {QUICK_LINKS.map(({ to, label, icon: Icon, accent, color }) => (
           <Link
             key={to}
             to={to}
-            className="flex flex-col items-center gap-2 rounded-2xl border border-border/60 bg-card p-4 text-center shadow-sm transition-all hover:shadow-md active:scale-95"
+            style={{ borderTop: `3px solid ${accent}` }}
+            className="flex flex-col items-center gap-2 rounded-2xl border border-border/60 bg-card px-2 py-4 text-center shadow-sm transition-all hover:shadow-md active:scale-95"
           >
             <div className={cn("flex h-10 w-10 items-center justify-center rounded-xl", color)}>
               <Icon className="h-5 w-5" />
