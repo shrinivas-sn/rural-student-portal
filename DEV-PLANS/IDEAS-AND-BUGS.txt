@@ -14,4 +14,4 @@ admin/principle only.
 
 3. This rurual student poratl app is for my personal project also so i have to add one feature called requesting staff/teacher access for recruiters if they want to test the app properly so that i can give them access properly so this features makes the app for recruiters to test how the app works beyond the demo mode
 
-4. Implemented -dynamic toast feature in rural student portal app for better user experience, we can use the promptly app toast component for reference
+4. Implemented -dynamic toast feature in rural student portal app for better user experience, we can use the promptly app toast component for reference✅

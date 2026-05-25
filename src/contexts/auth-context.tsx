@@ -2,6 +2,7 @@
 // Role is fetched from the `staff_roles` Firestore collection after sign-in.
 // AUTHORIZED_EMAILS in firebase.ts is a bootstrap-only fallback for the very
 // first admin login when staff_roles is completely empty.
+// Recruiter mode: ?mode=recruiter in URL → hardcoded teacher role, isolated sandbox.
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import {
   GoogleAuthProvider,
@@ -20,6 +21,7 @@ import {
   where,
 } from "firebase/firestore";
 import { getFirebaseAuth, getDb, isAuthorizedEmail } from "@/lib/firebase";
+import { isRecruiterMode } from "@/hooks/use-recruiter-mode";
 import { toast } from "sonner";
 
 export type StaffRole = "admin" | "teacher";
@@ -28,6 +30,7 @@ interface AuthContextValue {
   user: User | null;
   role: StaffRole | null; // null = demo mode / not logged in
   isDemoMode: boolean;
+  isRecruiter: boolean;
   loading: boolean;
   signIn: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -81,12 +84,15 @@ async function fetchStaffRole(email: string): Promise<StaffRole | null> {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const recruiter = isRecruiterMode();
   const [user, setUser] = useState<User | null>(null);
-  const [role, setRole] = useState<StaffRole | null>(null);
-  const [isDemoMode, setIsDemoMode] = useState(true);
-  const [loading, setLoading] = useState(true);
+  const [role, setRole] = useState<StaffRole | null>(recruiter ? "teacher" : null);
+  const [isDemoMode, setIsDemoMode] = useState(!recruiter);
+  const [loading, setLoading] = useState(!recruiter); // recruiter skips auth loading
 
   useEffect(() => {
+    // In recruiter mode skip Firebase Auth entirely — no login needed.
+    if (recruiter) return;
     if (typeof window === "undefined") return;
     const auth = getFirebaseAuth();
     const unsub = onAuthStateChanged(auth, async (u) => {
@@ -145,7 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, role, isDemoMode, loading, signIn, signOut }}>
+    <AuthContext.Provider value={{ user, role, isDemoMode, isRecruiter: recruiter, loading, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );

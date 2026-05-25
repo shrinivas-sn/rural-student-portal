@@ -23,21 +23,22 @@ import { getCollectionName } from "@/lib/collections";
 import { useAuth } from "@/contexts/auth-context";
 import type { Student } from "@/lib/types";
 
-export function studentsKey(isDemoMode: boolean) {
+export function studentsKey(isDemoMode: boolean, isRecruiter: boolean) {
+  if (isRecruiter) return ["students", "recruiter"] as const;
   return ["students", isDemoMode ? "demo" : "live"] as const;
 }
 
 /** Realtime list of all students. */
 export function useStudents() {
-  const { isDemoMode } = useAuth();
+  const { isDemoMode, isRecruiter } = useAuth();
   const queryClient = useQueryClient();
-  const key = studentsKey(isDemoMode);
+  const key = studentsKey(isDemoMode, isRecruiter);
 
   // Subscribe to realtime updates and pipe into Query cache.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const db = getDb();
-    const colName = getCollectionName("students", isDemoMode);
+    const colName = getCollectionName("students", isDemoMode, isRecruiter);
     const unsub = onSnapshot(
       collection(db, colName),
       (snap) => {
@@ -49,13 +50,13 @@ export function useStudents() {
       (err) => console.error("students snapshot error", err),
     );
     return () => unsub();
-  }, [isDemoMode, queryClient, key]);
+  }, [isDemoMode, isRecruiter, queryClient, key]);
 
   return useQuery<Student[]>({
     queryKey: key,
     queryFn: async () => {
       const db = getDb();
-      const colName = getCollectionName("students", isDemoMode);
+      const colName = getCollectionName("students", isDemoMode, isRecruiter);
       const snap = await getDocs(collection(db, colName));
       return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Student);
     },
@@ -69,11 +70,11 @@ export function useStudentById(id: string | null | undefined) {
 }
 
 export function useSaveStudent() {
-  const { isDemoMode } = useAuth();
+  const { isDemoMode, isRecruiter } = useAuth();
   return useMutation({
     mutationFn: async ({ id, data }: { id?: string | null; data: Partial<Student> }) => {
       const db = getDb();
-      const colName = getCollectionName("students", isDemoMode);
+      const colName = getCollectionName("students", isDemoMode, isRecruiter);
       if (id) {
         await setDoc(doc(db, colName, id), data, { merge: true });
         return id;
@@ -85,33 +86,33 @@ export function useSaveStudent() {
 }
 
 export function useDeleteStudent() {
-  const { isDemoMode } = useAuth();
+  const { isDemoMode, isRecruiter } = useAuth();
   return useMutation({
     mutationFn: async (id: string) => {
       const db = getDb();
-      const colName = getCollectionName("students", isDemoMode);
+      const colName = getCollectionName("students", isDemoMode, isRecruiter);
       await deleteDoc(doc(db, colName, id));
     },
   });
 }
 
 export function useUpdateStudent() {
-  const { isDemoMode } = useAuth();
+  const { isDemoMode, isRecruiter } = useAuth();
   return useMutation({
     mutationFn: async ({ id, data }: { id: string; data: Partial<Student> }) => {
       const db = getDb();
-      const colName = getCollectionName("students", isDemoMode);
+      const colName = getCollectionName("students", isDemoMode, isRecruiter);
       await updateDoc(doc(db, colName, id), data);
     },
   });
 }
 
 export function usePromoteStudents() {
-  const { isDemoMode } = useAuth();
+  const { isDemoMode, isRecruiter } = useAuth();
   return useMutation({
     mutationFn: async (students: Student[]) => {
       const db = getDb();
-      const colName = getCollectionName("students", isDemoMode);
+      const colName = getCollectionName("students", isDemoMode, isRecruiter);
       const batch = writeBatch(db);
       students
         .filter((s) => ["8", "9", "10"].includes(s.standard))
@@ -129,11 +130,11 @@ export function usePromoteStudents() {
 
 /** Bulk import via CSV. */
 export function useBulkAddStudents() {
-  const { isDemoMode } = useAuth();
+  const { isDemoMode, isRecruiter } = useAuth();
   return useMutation({
     mutationFn: async (rows: Partial<Student>[]) => {
       const db = getDb();
-      const colName = getCollectionName("students", isDemoMode);
+      const colName = getCollectionName("students", isDemoMode, isRecruiter);
       const batch = writeBatch(db);
       rows.forEach((row) => {
         const ref = doc(collection(db, colName));
@@ -147,12 +148,12 @@ export function useBulkAddStudents() {
 
 /** Bulk update existing students — used by the Bulk Edit page. */
 export function useBulkUpdateStudents() {
-  const { isDemoMode } = useAuth();
+  const { isDemoMode, isRecruiter } = useAuth();
   return useMutation({
     mutationFn: async (updates: Array<{ id: string; data: Partial<Student> }>) => {
       if (updates.length === 0) return;
       const db = getDb();
-      const colName = getCollectionName("students", isDemoMode);
+      const colName = getCollectionName("students", isDemoMode, isRecruiter);
       const batch = writeBatch(db);
       updates.forEach(({ id, data }) => {
         batch.update(doc(db, colName, id), data as Record<string, unknown>);
@@ -162,9 +163,9 @@ export function useBulkUpdateStudents() {
   });
 }
 
-export async function fetchAttendanceForDate(date: string, isDemoMode: boolean) {
+export async function fetchAttendanceForDate(date: string, isDemoMode: boolean, isRecruiter = false) {
   const db = getDb();
-  const colName = getCollectionName("attendance", isDemoMode);
+  const colName = getCollectionName("attendance", isDemoMode, isRecruiter);
   const snap = await getDocs(query(collection(db, colName), where("date", "==", date)));
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
@@ -177,8 +178,9 @@ export async function fetchAttendanceForDate(date: string, isDemoMode: boolean) 
 export async function fetchTodayAttendanceIds(
   date: string,
   isDemoMode: boolean,
+  isRecruiter = false,
 ): Promise<Set<string>> {
-  const records = await fetchAttendanceForDate(date, isDemoMode);
+  const records = await fetchAttendanceForDate(date, isDemoMode, isRecruiter);
   return new Set(
     (records as Array<{ studentId?: string }>)
       .map((r) => r.studentId)
@@ -193,11 +195,11 @@ function todayString() {
 }
 
 export function useAttendanceForDate(date: string) {
-  const { isDemoMode } = useAuth();
+  const { isDemoMode, isRecruiter } = useAuth();
   const isPast = !!date && date < todayString();
   return useQuery({
-    queryKey: ["attendance", isDemoMode ? "demo" : "live", date],
-    queryFn: () => fetchAttendanceForDate(date, isDemoMode),
+    queryKey: ["attendance", isRecruiter ? "recruiter" : isDemoMode ? "demo" : "live", date],
+    queryFn: () => fetchAttendanceForDate(date, isDemoMode, isRecruiter),
     enabled: !!date,
     // Past dates never change — avoid refetching on every focus/remount.
     staleTime: isPast ? Infinity : 0,
@@ -210,21 +212,19 @@ export function useAttendanceForDate(date: string) {
  * Used by the monthly PDF report.
  */
 export function useAttendanceForMonth(classId: string, month: string) {
-  const { isDemoMode } = useAuth();
+  const { isDemoMode, isRecruiter } = useAuth();
   const currentMonth = todayString().slice(0, 7);
   const isPast = !!month && month < currentMonth;
   return useQuery({
-    queryKey: ["attendance-month", isDemoMode ? "demo" : "live", classId, month],
+    queryKey: ["attendance-month", isRecruiter ? "recruiter" : isDemoMode ? "demo" : "live", classId, month],
     queryFn: async () => {
       const db = getDb();
-      const colName = getCollectionName("attendance", isDemoMode);
-      // "_all" means no class filter — used by AttendanceHistory to get per-student records
+      const colName = getCollectionName("attendance", isDemoMode, isRecruiter);
       const q =
         classId === "_all"
           ? query(collection(db, colName))
           : query(collection(db, colName), where("class", "==", classId));
       const snap = await getDocs(q);
-      // Filter to the requested month client-side (avoids composite index requirement)
       return snap.docs
         .map((d) => ({ id: d.id, ...d.data() } as any))
         .filter((r: any) => typeof r.date === "string" && r.date.startsWith(month));

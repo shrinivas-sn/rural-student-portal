@@ -7,7 +7,7 @@ import {
   useRemoveStaff,
 } from "@/hooks/use-staff-roles";
 import { useAuth } from "@/contexts/auth-context";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/common/page-header";
@@ -20,6 +20,8 @@ import {
   UserCog,
   Crown,
   Users,
+  RefreshCw,
+  FlaskConical,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
@@ -34,6 +36,19 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  getDocs,
+  serverTimestamp,
+} from "firebase/firestore";
+import { getDb } from "@/lib/firebase";
+import {
+  RECRUITER_STUDENTS,
+  RECRUITER_NOTICES,
+  buildSeedAttendance,
+} from "@/lib/recruiter-seed";
 
 export const Route = createFileRoute("/_app/staff")({
   component: StaffPage,
@@ -50,6 +65,50 @@ function StaffPage() {
   const [name, setName] = useState("");
   const [selectedRole, setSelectedRole] = useState<"admin" | "teacher">("teacher");
   const [showForm, setShowForm] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
+
+  // ── Recruiter Sandbox Reset ───────────────────────────────────────────────
+  const handleResetSandbox = async () => {
+    setIsResetting(true);
+    try {
+      const db = getDb();
+      const cols = ["recruiter_students", "recruiter_attendance", "recruiter_notices"];
+
+      // 1. Delete all existing recruiter documents
+      for (const col of cols) {
+        const snap = await getDocs(collection(db, col));
+        await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
+      }
+
+      // 2. Re-seed students
+      const addedStudents: Array<{ id: string; name: string; standard: string }> = [];
+      for (const s of RECRUITER_STUDENTS) {
+        const ref = await addDoc(collection(db, "recruiter_students"), s);
+        addedStudents.push({ id: ref.id, name: s.name, standard: s.standard });
+      }
+
+      // 3. Re-seed attendance
+      const attendanceRecords = buildSeedAttendance(addedStudents);
+      for (const r of attendanceRecords) {
+        await addDoc(collection(db, "recruiter_attendance"), r);
+      }
+
+      // 4. Re-seed notices
+      for (const n of RECRUITER_NOTICES) {
+        await addDoc(collection(db, "recruiter_notices"), {
+          ...n,
+          createdAt: serverTimestamp(),
+        });
+      }
+
+      toast.success(`Recruiter sandbox reset. ${RECRUITER_STUDENTS.length} students and ${attendanceRecords.length} attendance records seeded.`);
+    } catch (e) {
+      toast.error("Reset failed: " + (e as Error).message);
+    } finally {
+      setIsResetting(false);
+    }
+  };
+  // ── End Recruiter Sandbox Reset ───────────────────────────────────────────
 
   // ── Access guard: only admins can view this page ──
   if (role !== "admin") {
@@ -330,6 +389,52 @@ function StaffPage() {
           })}
         </div>
       )}
+
+      {/* ── Recruiter Sandbox Card ── Admin only ── */}
+      <Card className="border-amber-200 bg-amber-50/50 dark:border-amber-900 dark:bg-amber-950/20 shadow-card mt-2">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-sm font-semibold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
+            <FlaskConical className="h-4 w-4" />
+            Recruiter Sandbox
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3 pt-0">
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            The sandbox is a fully isolated environment for recruiters to explore the app via the{" "}
+            <code className="rounded bg-muted px-1 py-0.5 text-xs font-mono">?mode=recruiter</code>{" "}
+            portfolio link. Resetting wipes all recruiter data and re-seeds it with fresh sample students, attendance records, and notices.
+          </p>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="outline"
+                className="w-full rounded-xl border-amber-300 text-amber-700 hover:bg-amber-100 dark:border-amber-800 dark:text-amber-400 dark:hover:bg-amber-950"
+                disabled={isResetting}
+              >
+                <RefreshCw className={`mr-2 h-4 w-4 ${isResetting ? "animate-spin" : ""}`} />
+                {isResetting ? "Resetting..." : "Reset Recruiter Sandbox"}
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Reset Recruiter Sandbox?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This will delete all current recruiter data (students, attendance, notices) and re-seed it with fresh sample data. This cannot be undone. Your real school data is completely unaffected.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={handleResetSandbox}
+                  className="rounded-xl bg-amber-600 text-white hover:bg-amber-700"
+                >
+                  Yes, Reset Sandbox
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </CardContent>
+      </Card>
     </div>
   );
 }

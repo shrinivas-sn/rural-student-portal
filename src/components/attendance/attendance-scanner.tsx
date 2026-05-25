@@ -55,7 +55,7 @@ export function AttendanceScanner() {
   const [sessionDate, setSessionDate] = useState("");
 
   const { data: students = [] } = useStudents();
-  const { isDemoMode } = useAuth();
+  const { isDemoMode, isRecruiter } = useAuth();
 
   const stop = () => {
     if (intervalRef.current) clearInterval(intervalRef.current);
@@ -77,7 +77,7 @@ export function AttendanceScanner() {
     // Who was marked present today (from Firestore — includes pre-existing records)
     try {
       const db = getDb();
-      const colName = getCollectionName("attendance", isDemoMode);
+      const colName = getCollectionName("attendance", isDemoMode, isRecruiter);
       const snap = await getDocs(
         query(
           collection(db, colName),
@@ -171,7 +171,7 @@ export function AttendanceScanner() {
 
           try {
             const db = getDb();
-            const colName = getCollectionName("attendance", isDemoMode);
+            const colName = getCollectionName("attendance", isDemoMode, isRecruiter);
 
             // Cross-session guard: skip if a record already exists.
             const existing = await getDocs(

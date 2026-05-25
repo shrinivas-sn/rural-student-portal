@@ -1,8 +1,13 @@
 // Cloudinary unsigned upload — preserved from app-code/js/storage.js.
+// Uploads are disabled in recruiter mode to prevent binary file accumulation.
 const CLOUD_NAME = "dvkyuijdp";
 const UPLOAD_PRESET = "student_uploads";
 
 export async function uploadFileToCloudinary(file: Blob | File): Promise<string | null> {
+  // Block uploads in recruiter sandbox — no binary storage for sandbox sessions.
+  if (typeof window !== "undefined" && sessionStorage.getItem("recruiter_mode") === "1") {
+    return null;
+  }
   const resourceType = (file as File).type?.startsWith("image/") ? "image" : "raw";
   const formData = new FormData();
   formData.append("file", file);

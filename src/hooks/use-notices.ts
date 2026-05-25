@@ -28,38 +28,37 @@ export interface Notice {
   createdBy: string;
 }
 
-function noticesKey(isDemoMode: boolean) {
+function noticesKey(isDemoMode: boolean, isRecruiter: boolean) {
+  if (isRecruiter) return ["notices", "recruiter"] as const;
   return ["notices", isDemoMode ? "demo" : "live"] as const;
 }
 
 /** Realtime list of all notices, newest first (pinned always on top). */
 export function useNotices() {
-  const { isDemoMode } = useAuth();
+  const { isDemoMode, isRecruiter } = useAuth();
   const queryClient = useQueryClient();
-  const key = noticesKey(isDemoMode);
+  const key = noticesKey(isDemoMode, isRecruiter);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const db = getDb();
-    const colName = getCollectionName("notices", isDemoMode);
+    const colName = getCollectionName("notices", isDemoMode, isRecruiter);
     const q = query(collection(db, colName), orderBy("createdAt", "desc"));
     const unsub = onSnapshot(
       q,
       (snap) => {
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() } as Notice));
-        // Pinned notices always first
         list.sort((a, b) => Number(b.pinned) - Number(a.pinned));
         queryClient.setQueryData(key, list);
       },
       (err) => console.error("notices snapshot error", err),
     );
     return () => unsub();
-  }, [isDemoMode, queryClient, key]);
+  }, [isDemoMode, isRecruiter, queryClient, key]);
 
   return useQuery<Notice[]>({
     queryKey: key,
     queryFn: async () => {
-      // Initial data fetch before snapshot arrives
       return [];
     },
     staleTime: Infinity,
@@ -67,7 +66,7 @@ export function useNotices() {
 }
 
 export function useAddNotice() {
-  const { isDemoMode, user } = useAuth();
+  const { isDemoMode, isRecruiter, user } = useAuth();
   return useMutation({
     mutationFn: async ({
       title,
@@ -79,36 +78,36 @@ export function useAddNotice() {
       targetClass?: "all" | "8" | "9" | "10";
     }) => {
       const db = getDb();
-      const colName = getCollectionName("notices", isDemoMode);
+      const colName = getCollectionName("notices", isDemoMode, isRecruiter);
       await addDoc(collection(db, colName), {
         title: title.trim(),
         body: body.trim(),
         pinned: false,
         targetClass,
         createdAt: serverTimestamp(),
-        createdBy: user?.displayName || user?.email?.split("@")[0] || "Staff",
+        createdBy: user?.displayName || user?.email?.split("@")[0] || "Recruiter",
       });
     },
   });
 }
 
 export function useDeleteNotice() {
-  const { isDemoMode } = useAuth();
+  const { isDemoMode, isRecruiter } = useAuth();
   return useMutation({
     mutationFn: async (id: string) => {
       const db = getDb();
-      const colName = getCollectionName("notices", isDemoMode);
+      const colName = getCollectionName("notices", isDemoMode, isRecruiter);
       await deleteDoc(doc(db, colName, id));
     },
   });
 }
 
 export function useTogglePinNotice() {
-  const { isDemoMode } = useAuth();
+  const { isDemoMode, isRecruiter } = useAuth();
   return useMutation({
     mutationFn: async ({ id, pinned }: { id: string; pinned: boolean }) => {
       const db = getDb();
-      const colName = getCollectionName("notices", isDemoMode);
+      const colName = getCollectionName("notices", isDemoMode, isRecruiter);
       await updateDoc(doc(db, colName, id), { pinned: !pinned });
     },
   });
