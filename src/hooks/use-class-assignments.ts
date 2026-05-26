@@ -56,31 +56,34 @@ export function useSaveClassAssignment() {
   });
 }
 
-// ── useMyAssignedClass ─────────────────────────────────────────────────────────
+// ── fetchMyAssignedClasses ────────────────────────────────────────────────────
 /**
- * Given a teacher's email, returns which class they are assigned to.
- * Checks both mainTeacherEmail and substituteEmail fields.
- * Returns null if not assigned to any class (admin sees everything).
+ * Given a teacher's email, returns ALL classes they are assigned to.
+ * - Main teacher: always 1 class only.
+ * - Substitute: can cover multiple classes simultaneously.
+ * Returns empty array [] if unassigned (admin or demo — sees everything).
  */
-export async function fetchMyAssignedClass(
+export async function fetchMyAssignedClasses(
   email: string,
-): Promise<ClassId | null> {
-  if (!email) return null;
+): Promise<ClassId[]> {
+  if (!email) return [];
   try {
     const db = getDb();
     const snap = await getDocs(collection(db, COLLECTION));
     const emailLower = email.toLowerCase();
+    const classes: ClassId[] = [];
     for (const d of snap.docs) {
       const data = d.data() as Omit<ClassAssignment, "class">;
-      if (
-        data.mainTeacherEmail?.toLowerCase() === emailLower ||
-        data.substituteEmail?.toLowerCase() === emailLower
-      ) {
-        return d.id as ClassId;
+      if (data.mainTeacherEmail?.toLowerCase() === emailLower) {
+        // Main teacher — add this class (typically only 1 match)
+        classes.push(d.id as ClassId);
+      } else if (data.substituteEmail?.toLowerCase() === emailLower) {
+        // Substitute — can appear in multiple classes
+        classes.push(d.id as ClassId);
       }
     }
-    return null;
+    return classes;
   } catch {
-    return null;
+    return [];
   }
 }

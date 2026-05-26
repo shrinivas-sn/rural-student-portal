@@ -28,16 +28,17 @@ export function studentsKey(isDemoMode: boolean, isRecruiter: boolean) {
   return ["students", isDemoMode ? "demo" : "live"] as const;
 }
 
-/** Realtime list of all students — filtered by assignedClass for teachers. */
+/** Realtime list of all students — filtered by assignedClasses for teachers. */
 export function useStudents() {
-  const { isDemoMode, isRecruiter, role, assignedClass } = useAuth();
+  const { isDemoMode, isRecruiter, role, assignedClasses } = useAuth();
   const queryClient = useQueryClient();
   const key = studentsKey(isDemoMode, isRecruiter);
 
-  // Client-side filter: teachers only see their assigned class.
+  // Client-side filter: teachers only see their assigned classes.
+  // Empty assignedClasses = admin or unassigned = sees all students.
   const filterByClass = (list: Student[]) =>
-    role === "teacher" && assignedClass
-      ? list.filter((s) => s.standard === assignedClass)
+    role === "teacher" && assignedClasses.length > 0
+      ? list.filter((s) => assignedClasses.includes(s.standard as any))
       : list;
 
   // Subscribe to realtime updates and pipe into Query cache.
@@ -56,7 +57,7 @@ export function useStudents() {
       (err) => console.error("students snapshot error", err),
     );
     return () => unsub();
-  }, [isDemoMode, isRecruiter, role, assignedClass, queryClient, key]);
+  }, [isDemoMode, isRecruiter, role, assignedClasses, queryClient, key]);
 
   return useQuery<Student[]>({
     queryKey: key,

@@ -22,7 +22,7 @@ import {
 } from "firebase/firestore";
 import { getFirebaseAuth, getDb, isAuthorizedEmail } from "@/lib/firebase";
 import { isRecruiterMode } from "@/hooks/use-recruiter-mode";
-import { fetchMyAssignedClass, type ClassId } from "@/hooks/use-class-assignments";
+import { fetchMyAssignedClasses, type ClassId } from "@/hooks/use-class-assignments";
 import { toast } from "sonner";
 
 export type StaffRole = "admin" | "teacher";
@@ -32,8 +32,8 @@ interface AuthContextValue {
   role: StaffRole | null; // null = demo mode / not logged in
   isDemoMode: boolean;
   isRecruiter: boolean;
-  /** Which class this teacher is assigned to. null = admin or unassigned (sees all). */
-  assignedClass: ClassId | null;
+  /** Which classes this teacher is assigned to. Empty array = admin or unassigned (sees all). */
+  assignedClasses: ClassId[];
   loading: boolean;
   signIn: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -91,7 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<StaffRole | null>(recruiter ? "teacher" : null);
   const [isDemoMode, setIsDemoMode] = useState(!recruiter);
-  const [assignedClass, setAssignedClass] = useState<ClassId | null>(null);
+  const [assignedClasses, setAssignedClasses] = useState<ClassId[]>([]);
   const [loading, setLoading] = useState(!recruiter); // recruiter skips auth loading
 
   useEffect(() => {
@@ -109,10 +109,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setIsDemoMode(false);
           // Admins see all classes — only look up assignment for teachers.
           if (fetchedRole === "teacher") {
-            const cls = await fetchMyAssignedClass(u.email);
-            setAssignedClass(cls);
+            const cls = await fetchMyAssignedClasses(u.email);
+            setAssignedClasses(cls);
           } else {
-            setAssignedClass(null); // admin sees everything
+            setAssignedClasses([]); // admin sees everything
           }
         } else {
           // Not in staff_roles — sign out quietly, stay in demo mode
@@ -120,13 +120,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setUser(null);
           setRole(null);
           setIsDemoMode(true);
-          setAssignedClass(null);
+          setAssignedClasses([]);
         }
       } else {
         setUser(null);
         setRole(null);
         setIsDemoMode(true);
-        setAssignedClass(null);
+        setAssignedClasses([]);
       }
       setLoading(false);
     });
@@ -161,12 +161,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     setRole(null);
     setIsDemoMode(true);
-    setAssignedClass(null);
+    setAssignedClasses([]);
     toast.info("Signed out. Switched to Demo Mode.");
   };
 
   return (
-    <AuthContext.Provider value={{ user, role, isDemoMode, isRecruiter: recruiter, assignedClass, loading, signIn, signOut }}>
+    <AuthContext.Provider value={{ user, role, isDemoMode, isRecruiter: recruiter, assignedClasses, loading, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );
