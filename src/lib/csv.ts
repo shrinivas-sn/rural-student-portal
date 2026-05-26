@@ -23,7 +23,7 @@ export function exportStudentsCsv(students: Student[], filename = "students.csv"
     fatherName: s.fatherName ?? "",
     motherName: s.motherName ?? "",
   }));
-  const csv = Papa.unparse(rows, { columns: [...CSV_FIELDS] });
+  const csv = Papa.unparse(rows, { columns: [...CSV_FIELDS], quotes: true });
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
