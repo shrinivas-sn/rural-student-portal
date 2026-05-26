@@ -28,11 +28,17 @@ export function studentsKey(isDemoMode: boolean, isRecruiter: boolean) {
   return ["students", isDemoMode ? "demo" : "live"] as const;
 }
 
-/** Realtime list of all students. */
+/** Realtime list of all students — filtered by assignedClass for teachers. */
 export function useStudents() {
-  const { isDemoMode, isRecruiter } = useAuth();
+  const { isDemoMode, isRecruiter, role, assignedClass } = useAuth();
   const queryClient = useQueryClient();
   const key = studentsKey(isDemoMode, isRecruiter);
+
+  // Client-side filter: teachers only see their assigned class.
+  const filterByClass = (list: Student[]) =>
+    role === "teacher" && assignedClass
+      ? list.filter((s) => s.standard === assignedClass)
+      : list;
 
   // Subscribe to realtime updates and pipe into Query cache.
   useEffect(() => {
@@ -45,12 +51,12 @@ export function useStudents() {
         const list = snap.docs.map(
           (d) => ({ id: d.id, ...d.data() }) as Student,
         );
-        queryClient.setQueryData(key, list);
+        queryClient.setQueryData(key, filterByClass(list));
       },
       (err) => console.error("students snapshot error", err),
     );
     return () => unsub();
-  }, [isDemoMode, isRecruiter, queryClient, key]);
+  }, [isDemoMode, isRecruiter, role, assignedClass, queryClient, key]);
 
   return useQuery<Student[]>({
     queryKey: key,
@@ -58,7 +64,8 @@ export function useStudents() {
       const db = getDb();
       const colName = getCollectionName("students", isDemoMode, isRecruiter);
       const snap = await getDocs(collection(db, colName));
-      return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Student);
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Student);
+      return filterByClass(list);
     },
     staleTime: Infinity,
   });

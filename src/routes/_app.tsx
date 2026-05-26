@@ -19,7 +19,7 @@ import {
   WifiOff,
   Users,
   CalendarDays,
-  UserCheck,
+  BookOpen,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -329,22 +329,22 @@ function AppSidebar() {
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}
-              {/* Substitute Coverage — Admin only */}
+              {/* Class Assignments — Admin only */}
               {isAdmin && (
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     asChild
-                    isActive={pathname === "/substitute"}
+                    isActive={pathname === "/class-assignments"}
                     className={cn(
                       "rounded-xl font-medium transition-all",
-                      pathname === "/substitute"
+                      pathname === "/class-assignments"
                         ? "bg-primary/10 text-primary"
                         : "text-foreground/70 hover:bg-accent hover:text-foreground",
                     )}
                   >
-                    <Link to="/substitute">
-                      <UserCheck className="h-4 w-4" />
-                      <span>Substitute Coverage</span>
+                    <Link to="/class-assignments">
+                      <BookOpen className="h-4 w-4" />
+                      <span>Class Assignments</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

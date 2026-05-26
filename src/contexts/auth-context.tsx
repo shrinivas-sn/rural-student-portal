@@ -22,6 +22,7 @@ import {
 } from "firebase/firestore";
 import { getFirebaseAuth, getDb, isAuthorizedEmail } from "@/lib/firebase";
 import { isRecruiterMode } from "@/hooks/use-recruiter-mode";
+import { fetchMyAssignedClass, type ClassId } from "@/hooks/use-class-assignments";
 import { toast } from "sonner";
 
 export type StaffRole = "admin" | "teacher";
@@ -31,6 +32,8 @@ interface AuthContextValue {
   role: StaffRole | null; // null = demo mode / not logged in
   isDemoMode: boolean;
   isRecruiter: boolean;
+  /** Which class this teacher is assigned to. null = admin or unassigned (sees all). */
+  assignedClass: ClassId | null;
   loading: boolean;
   signIn: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -88,10 +91,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<StaffRole | null>(recruiter ? "teacher" : null);
   const [isDemoMode, setIsDemoMode] = useState(!recruiter);
+  const [assignedClass, setAssignedClass] = useState<ClassId | null>(null);
   const [loading, setLoading] = useState(!recruiter); // recruiter skips auth loading
 
   useEffect(() => {
     // In recruiter mode skip Firebase Auth entirely — no login needed.
+    // Recruiters are unassigned teachers — they see all classes (assignedClass = null).
     if (recruiter) return;
     if (typeof window === "undefined") return;
     const auth = getFirebaseAuth();
@@ -102,17 +107,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setUser(u);
           setRole(fetchedRole);
           setIsDemoMode(false);
+          // Admins see all classes — only look up assignment for teachers.
+          if (fetchedRole === "teacher") {
+            const cls = await fetchMyAssignedClass(u.email);
+            setAssignedClass(cls);
+          } else {
+            setAssignedClass(null); // admin sees everything
+          }
         } else {
           // Not in staff_roles — sign out quietly, stay in demo mode
           fbSignOut(auth).catch(() => {});
           setUser(null);
           setRole(null);
           setIsDemoMode(true);
+          setAssignedClass(null);
         }
       } else {
         setUser(null);
         setRole(null);
         setIsDemoMode(true);
+        setAssignedClass(null);
       }
       setLoading(false);
     });
@@ -147,11 +161,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     setRole(null);
     setIsDemoMode(true);
+    setAssignedClass(null);
     toast.info("Signed out. Switched to Demo Mode.");
   };
 
   return (
-    <AuthContext.Provider value={{ user, role, isDemoMode, isRecruiter: recruiter, loading, signIn, signOut }}>
+    <AuthContext.Provider value={{ user, role, isDemoMode, isRecruiter: recruiter, assignedClass, loading, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );

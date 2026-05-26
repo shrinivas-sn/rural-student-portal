@@ -17,11 +17,11 @@ import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as StudentProfileRouteImport } from './routes/student/profile'
 import { Route as StudentNoticesRouteImport } from './routes/student/notices'
 import { Route as StudentAttendanceRouteImport } from './routes/student/attendance'
-import { Route as AppSubstituteRouteImport } from './routes/_app/substitute'
 import { Route as AppStaffRouteImport } from './routes/_app/staff'
 import { Route as AppReportsRouteImport } from './routes/_app/reports'
 import { Route as AppNoticesRouteImport } from './routes/_app/notices'
 import { Route as AppMoodRouteImport } from './routes/_app/mood'
+import { Route as AppClassAssignmentsRouteImport } from './routes/_app/class-assignments'
 import { Route as AppCalendarRouteImport } from './routes/_app/calendar'
 import { Route as AppAttendanceRouteImport } from './routes/_app/attendance'
 import { Route as AppAttendanceIndexRouteImport } from './routes/_app/attendance.index'
@@ -70,11 +70,6 @@ const StudentAttendanceRoute = StudentAttendanceRouteImport.update({
   path: '/attendance',
   getParentRoute: () => StudentRoute,
 } as any)
-const AppSubstituteRoute = AppSubstituteRouteImport.update({
-  id: '/substitute',
-  path: '/substitute',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppStaffRoute = AppStaffRouteImport.update({
   id: '/staff',
   path: '/staff',
@@ -93,6 +88,11 @@ const AppNoticesRoute = AppNoticesRouteImport.update({
 const AppMoodRoute = AppMoodRouteImport.update({
   id: '/mood',
   path: '/mood',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppClassAssignmentsRoute = AppClassAssignmentsRouteImport.update({
+  id: '/class-assignments',
+  path: '/class-assignments',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCalendarRoute = AppCalendarRouteImport.update({
@@ -143,11 +143,11 @@ export interface FileRoutesByFullPath {
   '/student-login': typeof StudentLoginRoute
   '/attendance': typeof AppAttendanceRouteWithChildren
   '/calendar': typeof AppCalendarRoute
+  '/class-assignments': typeof AppClassAssignmentsRoute
   '/mood': typeof AppMoodRoute
   '/notices': typeof AppNoticesRoute
   '/reports': typeof AppReportsRoute
   '/staff': typeof AppStaffRoute
-  '/substitute': typeof AppSubstituteRoute
   '/student/attendance': typeof StudentAttendanceRoute
   '/student/notices': typeof StudentNoticesRoute
   '/student/profile': typeof StudentProfileRoute
@@ -162,11 +162,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/student-login': typeof StudentLoginRoute
   '/calendar': typeof AppCalendarRoute
+  '/class-assignments': typeof AppClassAssignmentsRoute
   '/mood': typeof AppMoodRoute
   '/notices': typeof AppNoticesRoute
   '/reports': typeof AppReportsRoute
   '/staff': typeof AppStaffRoute
-  '/substitute': typeof AppSubstituteRoute
   '/student/attendance': typeof StudentAttendanceRoute
   '/student/notices': typeof StudentNoticesRoute
   '/student/profile': typeof StudentProfileRoute
@@ -186,11 +186,11 @@ export interface FileRoutesById {
   '/student-login': typeof StudentLoginRoute
   '/_app/attendance': typeof AppAttendanceRouteWithChildren
   '/_app/calendar': typeof AppCalendarRoute
+  '/_app/class-assignments': typeof AppClassAssignmentsRoute
   '/_app/mood': typeof AppMoodRoute
   '/_app/notices': typeof AppNoticesRoute
   '/_app/reports': typeof AppReportsRoute
   '/_app/staff': typeof AppStaffRoute
-  '/_app/substitute': typeof AppSubstituteRoute
   '/student/attendance': typeof StudentAttendanceRoute
   '/student/notices': typeof StudentNoticesRoute
   '/student/profile': typeof StudentProfileRoute
@@ -211,11 +211,11 @@ export interface FileRouteTypes {
     | '/student-login'
     | '/attendance'
     | '/calendar'
+    | '/class-assignments'
     | '/mood'
     | '/notices'
     | '/reports'
     | '/staff'
-    | '/substitute'
     | '/student/attendance'
     | '/student/notices'
     | '/student/profile'
@@ -230,11 +230,11 @@ export interface FileRouteTypes {
   to:
     | '/student-login'
     | '/calendar'
+    | '/class-assignments'
     | '/mood'
     | '/notices'
     | '/reports'
     | '/staff'
-    | '/substitute'
     | '/student/attendance'
     | '/student/notices'
     | '/student/profile'
@@ -253,11 +253,11 @@ export interface FileRouteTypes {
     | '/student-login'
     | '/_app/attendance'
     | '/_app/calendar'
+    | '/_app/class-assignments'
     | '/_app/mood'
     | '/_app/notices'
     | '/_app/reports'
     | '/_app/staff'
-    | '/_app/substitute'
     | '/student/attendance'
     | '/student/notices'
     | '/student/profile'
@@ -335,13 +335,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudentAttendanceRouteImport
       parentRoute: typeof StudentRoute
     }
-    '/_app/substitute': {
-      id: '/_app/substitute'
-      path: '/substitute'
-      fullPath: '/substitute'
-      preLoaderRoute: typeof AppSubstituteRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/staff': {
       id: '/_app/staff'
       path: '/staff'
@@ -368,6 +361,13 @@ declare module '@tanstack/react-router' {
       path: '/mood'
       fullPath: '/mood'
       preLoaderRoute: typeof AppMoodRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/class-assignments': {
+      id: '/_app/class-assignments'
+      path: '/class-assignments'
+      fullPath: '/class-assignments'
+      preLoaderRoute: typeof AppClassAssignmentsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/calendar': {
@@ -446,11 +446,11 @@ const AppAttendanceRouteWithChildren = AppAttendanceRoute._addFileChildren(
 interface AppRouteChildren {
   AppAttendanceRoute: typeof AppAttendanceRouteWithChildren
   AppCalendarRoute: typeof AppCalendarRoute
+  AppClassAssignmentsRoute: typeof AppClassAssignmentsRoute
   AppMoodRoute: typeof AppMoodRoute
   AppNoticesRoute: typeof AppNoticesRoute
   AppReportsRoute: typeof AppReportsRoute
   AppStaffRoute: typeof AppStaffRoute
-  AppSubstituteRoute: typeof AppSubstituteRoute
   AppIndexRoute: typeof AppIndexRoute
   AppBulkEditClassIdRoute: typeof AppBulkEditClassIdRoute
   AppClassClassIdRoute: typeof AppClassClassIdRoute
@@ -461,11 +461,11 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAttendanceRoute: AppAttendanceRouteWithChildren,
   AppCalendarRoute: AppCalendarRoute,
+  AppClassAssignmentsRoute: AppClassAssignmentsRoute,
   AppMoodRoute: AppMoodRoute,
   AppNoticesRoute: AppNoticesRoute,
   AppReportsRoute: AppReportsRoute,
   AppStaffRoute: AppStaffRoute,
-  AppSubstituteRoute: AppSubstituteRoute,
   AppIndexRoute: AppIndexRoute,
   AppBulkEditClassIdRoute: AppBulkEditClassIdRoute,
   AppClassClassIdRoute: AppClassClassIdRoute,
