@@ -29,3 +29,20 @@
 ## 🐛 CSV Export Column Misalignment Fix
 
 7. **Bug:** Address fields with commas (e.g. `"12, MG Road"`) were breaking column alignment in Excel/Sheets. Fixed by adding `quotes: true` to `Papa.unparse()` in `src/lib/csv.ts`.
+
+---
+
+## 🔔 Student Portal — Notification Bell
+
+8. **Bell icon** added to the student portal header, left of the logout button.
+
+9. **Unread badge:** Red dot with count shows how many notices the student hasn't seen yet. Auto-hides when all are read.
+
+10. **Popover on click:** Shows latest 4 notices — title, body snippet, posted by, time ago. Unread notices are highlighted. "View all notices →" link at the bottom.
+
+11. **Mark as read logic:** Opening the popover sets `lastReadAt = now` in `localStorage` keyed by `studentId` — so tracking is per-student, not per-device.
+
+12. **Filtering:** Only shows notices targeted at the student's class (`targetClass === student.standard` or `"all"`).
+
+**Files Modified:** `src/routes/student.tsx`
+
