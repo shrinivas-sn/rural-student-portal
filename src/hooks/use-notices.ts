@@ -59,7 +59,13 @@ export function useNotices() {
       },
     );
     return () => unsub();
-  }, [isDemoMode, isRecruiter, queryClient, key]);
+    // NOTE: `key` is intentionally excluded — it's a fresh array reference on
+    // every render, which would tear down + recreate the Firestore listener
+    // before the server sync completes (leaving us stuck on stale IndexedDB
+    // cache). `key` is derived from isDemoMode + isRecruiter, so the deps
+    // below already cover every case where the subscription must reset.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDemoMode, isRecruiter, queryClient]);
 
   return useQuery<Notice[]>({
     queryKey: key,
