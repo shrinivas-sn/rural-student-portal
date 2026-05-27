@@ -40,7 +40,11 @@ export function MoodMonitor() {
       const faceapi = await getMoodFaceApi();
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        await videoRef.current.play();
+        try {
+          await videoRef.current.play();
+        } catch (playErr) {
+          console.warn("Autoplay block or playback interruption on video element:", playErr);
+        }
       }
       setRunning(true);
       intervalRef.current = setInterval(async () => {

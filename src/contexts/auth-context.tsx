@@ -101,34 +101,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (typeof window === "undefined") return;
     const auth = getFirebaseAuth();
     const unsub = onAuthStateChanged(auth, async (u) => {
-      if (u && u.email) {
-        const fetchedRole = await fetchStaffRole(u.email);
-        if (fetchedRole) {
-          setUser(u);
-          setRole(fetchedRole);
-          setIsDemoMode(false);
-          // Admins see all classes — only look up assignment for teachers.
-          if (fetchedRole === "teacher") {
-            const cls = await fetchMyAssignedClasses(u.email);
-            setAssignedClasses(cls);
+      try {
+        if (u && u.email) {
+          const fetchedRole = await fetchStaffRole(u.email);
+          if (fetchedRole) {
+            setUser(u);
+            setRole(fetchedRole);
+            setIsDemoMode(false);
+            // Admins see all classes — only look up assignment for teachers.
+            if (fetchedRole === "teacher") {
+              const cls = await fetchMyAssignedClasses(u.email);
+              setAssignedClasses(cls);
+            } else {
+              setAssignedClasses([]); // admin sees everything
+            }
           } else {
-            setAssignedClasses([]); // admin sees everything
+            // Not in staff_roles — sign out quietly, stay in demo mode
+            fbSignOut(auth).catch(() => {});
+            setUser(null);
+            setRole(null);
+            setIsDemoMode(true);
+            setAssignedClasses([]);
           }
         } else {
-          // Not in staff_roles — sign out quietly, stay in demo mode
-          fbSignOut(auth).catch(() => {});
           setUser(null);
           setRole(null);
           setIsDemoMode(true);
           setAssignedClasses([]);
         }
-      } else {
+      } catch (err) {
+        console.error("Auth state change processing failed:", err);
+        // Fall back to demo mode / logged out on error to avoid hanging
         setUser(null);
         setRole(null);
         setIsDemoMode(true);
         setAssignedClasses([]);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     });
     return () => unsub();
   }, []);

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { format, getDaysInMonth, startOfMonth } from "date-fns";
-import { useAttendanceForMonth } from "@/hooks/use-students";
+import { useStudentAttendanceForMonthStaff } from "@/hooks/use-students";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight, Check, X, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,14 +12,12 @@ import { Button } from "@/components/ui/button";
 export function AttendanceHistory({ studentId }: { studentId: string }) {
   const [month, setMonth] = useState(format(new Date(), "yyyy-MM"));
 
-  // We fetch all attendance for the month (no class filter) and filter by studentId
-  // client-side. The hook skips the query when classId is empty, so we use a
-  // dedicated query key trick: pass "_all" and filter afterward.
-  const { data: allRecords = [], isLoading } = useAttendanceForMonth("_all", month);
+  // Fetch only the relevant records for this student using the staff-side hook.
+  const { data: allRecords = [], isLoading } = useStudentAttendanceForMonthStaff(studentId, month);
 
   const presentDates = new Set(
-    (allRecords as Array<{ studentId: string; date: string }>)
-      .filter((r) => r.studentId === studentId)
+    (allRecords as Array<{ studentId?: string; date: string }>)
+      .filter((r) => !r.studentId || r.studentId === studentId)
       .map((r) => r.date),
   );
 

@@ -9,13 +9,13 @@ import {
 } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDZex_AUGuhUsk7Zxl9FoHZ8f_YTJoBFRA",
-  authDomain: "ghs-kotabagi-website.firebaseapp.com",
-  projectId: "ghs-kotabagi-website",
-  storageBucket: "ghs-kotabagi-website.appspot.com",
-  messagingSenderId: "229528072492",
-  appId: "1:229528072492:web:85791ee4e2257f9922fc89",
-  measurementId: "G-F7GRXR08L7",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyDZex_AUGuhUsk7Zxl9FoHZ8f_YTJoBFRA",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "ghs-kotabagi-website.firebaseapp.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "ghs-kotabagi-website",
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "ghs-kotabagi-website.appspot.com",
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "229528072492",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:229528072492:web:85791ee4e2257f9922fc89",
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-F7GRXR08L7",
 };
 
 // SSR-safe singleton

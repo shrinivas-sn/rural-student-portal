@@ -40,8 +40,10 @@ import {
   addDoc,
   collection,
   deleteDoc,
+  doc,
   getDocs,
   serverTimestamp,
+  writeBatch,
 } from "firebase/firestore";
 import { getDb } from "@/lib/firebase";
 import {
@@ -74,31 +76,60 @@ function StaffPage() {
       const db = getDb();
       const cols = ["recruiter_students", "recruiter_attendance", "recruiter_notices"];
 
+      let batch = writeBatch(db);
+      let opCount = 0;
+
+      const commitBatchIfNeeded = async () => {
+        opCount++;
+        if (opCount >= 400) {
+          await batch.commit();
+          batch = writeBatch(db);
+          opCount = 0;
+        }
+      };
+
       // 1. Delete all existing recruiter documents
       for (const col of cols) {
         const snap = await getDocs(collection(db, col));
-        await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
+        for (const d of snap.docs) {
+          batch.delete(d.ref);
+          await commitBatchIfNeeded();
+        }
       }
 
-      // 2. Re-seed students
+      // 2. Re-seed students using pre-generated IDs in batch
       const addedStudents: Array<{ id: string; name: string; standard: string }> = [];
+      const studentCol = collection(db, "recruiter_students");
       for (const s of RECRUITER_STUDENTS) {
-        const ref = await addDoc(collection(db, "recruiter_students"), s);
-        addedStudents.push({ id: ref.id, name: s.name, standard: s.standard });
+        const docRef = doc(studentCol);
+        batch.set(docRef, s);
+        addedStudents.push({ id: docRef.id, name: s.name, standard: s.standard });
+        await commitBatchIfNeeded();
       }
 
-      // 3. Re-seed attendance
+      // 3. Re-seed attendance in batch
       const attendanceRecords = buildSeedAttendance(addedStudents);
+      const attCol = collection(db, "recruiter_attendance");
       for (const r of attendanceRecords) {
-        await addDoc(collection(db, "recruiter_attendance"), r);
+        const docRef = doc(attCol);
+        batch.set(docRef, r);
+        await commitBatchIfNeeded();
       }
 
-      // 4. Re-seed notices
+      // 4. Re-seed notices in batch
+      const noticeCol = collection(db, "recruiter_notices");
       for (const n of RECRUITER_NOTICES) {
-        await addDoc(collection(db, "recruiter_notices"), {
+        const docRef = doc(noticeCol);
+        batch.set(docRef, {
           ...n,
           createdAt: serverTimestamp(),
         });
+        await commitBatchIfNeeded();
+      }
+
+      // Commit final batch if there are pending operations
+      if (opCount > 0) {
+        await batch.commit();
       }
 
       toast.success(`Recruiter sandbox reset. ${RECRUITER_STUDENTS.length} students and ${attendanceRecords.length} attendance records seeded.`);

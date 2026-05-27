@@ -1,7 +1,7 @@
 // Cloudinary unsigned upload — preserved from app-code/js/storage.js.
 // Uploads are disabled in recruiter mode to prevent binary file accumulation.
-const CLOUD_NAME = "dvkyuijdp";
-const UPLOAD_PRESET = "student_uploads";
+const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || "dvkyuijdp";
+const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || "student_uploads";
 
 export async function uploadFileToCloudinary(file: Blob | File): Promise<string | null> {
   // Block uploads in recruiter sandbox — no binary storage for sandbox sessions.

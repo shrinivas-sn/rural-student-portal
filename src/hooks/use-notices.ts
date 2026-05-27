@@ -7,6 +7,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDocs,
   onSnapshot,
   orderBy,
   query,
@@ -51,7 +52,11 @@ export function useNotices() {
         list.sort((a, b) => Number(b.pinned) - Number(a.pinned));
         queryClient.setQueryData(key, list);
       },
-      (err) => console.error("notices snapshot error", err),
+      (err) => {
+        console.error("notices snapshot error", err);
+        // Force refetch to propagate query error state to UI
+        queryClient.refetchQueries({ queryKey: key });
+      },
     );
     return () => unsub();
   }, [isDemoMode, isRecruiter, queryClient, key]);
@@ -59,7 +64,13 @@ export function useNotices() {
   return useQuery<Notice[]>({
     queryKey: key,
     queryFn: async () => {
-      return [];
+      const db = getDb();
+      const colName = getCollectionName("notices", isDemoMode, isRecruiter);
+      const q = query(collection(db, colName), orderBy("createdAt", "desc"));
+      const snap = await getDocs(q);
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() } as Notice));
+      list.sort((a, b) => Number(b.pinned) - Number(a.pinned));
+      return list;
     },
     staleTime: Infinity,
   });

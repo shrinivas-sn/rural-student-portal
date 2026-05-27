@@ -83,7 +83,8 @@ export async function fetchMyAssignedClasses(
       }
     }
     return classes;
-  } catch {
-    return [];
+  } catch (error) {
+    console.error("Failed to fetch assigned classes for email:", email, error);
+    throw error;
   }
 }

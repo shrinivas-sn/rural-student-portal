@@ -9,7 +9,7 @@
  * UI layer handles display formatting via formatIndianDate().
  */
 import { eachDayOfInterval, format, isWeekend, parseISO } from "date-fns";
-import { getWorkingDaysInRange } from "@/hooks/use-school-calendar";
+import { getWorkingDaysInRange } from "@/lib/calendar-utils";
 import type { CalendarEntry } from "@/lib/types";
 
 export interface AttendanceCardData {

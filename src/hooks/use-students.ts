@@ -242,3 +242,29 @@ export function useAttendanceForMonth(classId: string, month: string) {
   });
 }
 
+/**
+ * Fetches attendance records for a single student in a given month.
+ * Aware of demo and recruiter mode.
+ * month format: "yyyy-MM" e.g. "2026-05"
+ */
+export function useStudentAttendanceForMonthStaff(studentId: string, month: string) {
+  const { isDemoMode, isRecruiter } = useAuth();
+  const currentMonth = todayString().slice(0, 7);
+  const isPast = !!month && month < currentMonth;
+  return useQuery({
+    queryKey: ["student-attendance-staff", isRecruiter ? "recruiter" : isDemoMode ? "demo" : "live", studentId, month],
+    queryFn: async () => {
+      const db = getDb();
+      const colName = getCollectionName("attendance", isDemoMode, isRecruiter);
+      const snap = await getDocs(
+        query(collection(db, colName), where("studentId", "==", studentId)),
+      );
+      return snap.docs
+        .map((d) => ({ id: d.id, ...d.data() } as { id: string; date: string; status: string }))
+        .filter((r) => typeof r.date === "string" && r.date.startsWith(month));
+    },
+    enabled: !!studentId && !!month,
+    staleTime: isPast ? Infinity : 30_000,
+  });
+}
+

@@ -144,27 +144,7 @@ export function useUpcomingHolidays(limit = 3) {
  * @param endDate    "yyyy-MM-dd"
  * @param holidays   CalendarEntry[] from useSchoolCalendar (pass empty array if not loaded yet)
  */
-export function getWorkingDaysInRange(
-  startDate: string,
-  endDate: string,
-  holidays: CalendarEntry[],
-): string[] {
-  if (!startDate || !endDate || startDate > endDate) return [];
-
-  const holidaySet = new Set(
-    holidays
-      .filter((e) => e.type === "holiday" || e.type === "half_day")
-      .map((e) => e.date),
-  );
-
-  const start = parseISO(startDate);
-  const end = parseISO(endDate);
-
-  return eachDayOfInterval({ start, end })
-    .filter((d) => !isWeekend(d))
-    .map((d) => format(d, "yyyy-MM-dd"))
-    .filter((d) => !holidaySet.has(d));
-}
+export { getWorkingDaysInRange } from "@/lib/calendar-utils";
 
 // ── useSetCalendarDay ─────────────────────────────────────────────────────────
 /**

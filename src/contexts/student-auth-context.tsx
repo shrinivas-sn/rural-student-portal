@@ -61,13 +61,23 @@ export function StudentAuthProvider({ children }: { children: ReactNode }) {
     const student = { id: snap.docs[0].id, ...snap.docs[0].data() } as Student;
     const newSession: StudentSession = { studentId: student.id, student };
     if (typeof window !== "undefined") {
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(newSession));
+      try {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(newSession));
+      } catch (e) {
+        console.warn("sessionStorage writing failed, session will not persist across reloads:", e);
+      }
     }
     setSession(newSession);
   };
 
   const logout = () => {
-    if (typeof window !== "undefined") sessionStorage.removeItem(SESSION_KEY);
+    if (typeof window !== "undefined") {
+      try {
+        sessionStorage.removeItem(SESSION_KEY);
+      } catch (e) {
+        console.warn("Failed to remove item from sessionStorage:", e);
+      }
+    }
     setSession(null);
   };
 

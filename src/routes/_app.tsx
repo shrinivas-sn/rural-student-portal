@@ -54,7 +54,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { useTheme } from "@/contexts/theme-context";
 import { useVoiceCommand } from "@/hooks/use-voice-command";
 import { useIdleTimeout } from "@/hooks/use-idle-timeout";
-import { useIsOnline } from "@/hooks/use-is-online";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 import { useRouter } from "@tanstack/react-router";
 import { SignInDialog } from "@/components/auth/sign-in-dialog";
 import { AppTourDialog } from "@/components/tour/app-tour-dialog";
@@ -502,7 +502,7 @@ function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
   const { isListening, toggle: toggleVoice } = useVoiceCommand(handleIntent);
 
   // PWA — network status. Remove this line + badge JSX below to disable offline indicator.
-  const isOnline = useIsOnline();
+  const isOnline = useOnlineStatus();
 
   // Defer date formatting until after hydration to avoid SSR/client mismatch
   // (server timezone/locale differs from the user's browser).

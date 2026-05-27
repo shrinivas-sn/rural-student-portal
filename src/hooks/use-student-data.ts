@@ -38,14 +38,25 @@ export function useStudentNotices() {
         list.sort((a, b) => Number(b.pinned) - Number(a.pinned));
         queryClient.setQueryData(key, list);
       },
-      (err) => console.error("[student] notices error:", err),
+      (err) => {
+        console.error("[student] notices error:", err);
+        // Force refetch to propagate query error state to UI
+        queryClient.refetchQueries({ queryKey: key });
+      },
     );
     return () => unsub();
   }, [queryClient]);
 
   return useQuery<Notice[]>({
     queryKey: key,
-    queryFn: async () => [],
+    queryFn: async () => {
+      const db = getDb();
+      const q = query(collection(db, "notices"), orderBy("createdAt", "desc"));
+      const snap = await getDocs(q);
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() } as Notice));
+      list.sort((a, b) => Number(b.pinned) - Number(a.pinned));
+      return list;
+    },
     staleTime: Infinity,
   });
 }
