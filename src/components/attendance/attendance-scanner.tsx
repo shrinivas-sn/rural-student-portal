@@ -24,6 +24,7 @@ import { getCollectionName } from "@/lib/collections";
 import {
   addDoc,
   collection,
+  deleteDoc,
   getDocs,
   query,
   serverTimestamp,
@@ -34,6 +35,8 @@ import { toast } from "sonner";
 import { Camera, StopCircle, MessageCircle, PhoneOff } from "lucide-react";
 import { format } from "date-fns";
 import type { Student } from "@/lib/types";
+import { registerVoiceListener, speak } from "@/hooks/use-voice-command";
+import { fuzzyMatchStudent } from "@/lib/fuzzy-match";
 
 type ClassId = "8" | "9" | "10";
 
@@ -56,6 +59,122 @@ export function AttendanceScanner() {
 
   const { data: students = [] } = useStudents();
   const { isDemoMode, isRecruiter } = useAuth();
+
+  // Register the page-level voice listener for attendance scanner page
+  useEffect(() => {
+    const currentDate = format(new Date(), "yyyy-MM-dd");
+    const classStudents = students.filter((s) => s.standard === selectedClass);
+
+    const unregister = registerVoiceListener(async (intent: any) => {
+      // 1. Mark Absent (remove record from Firestore)
+      if (intent.kind === "mark-absent") {
+        const student = fuzzyMatchStudent(intent.name, classStudents);
+        if (student) {
+          markedRef.current.delete(student.id);
+          setMarkedCount(markedRef.current.size);
+          try {
+            const db = getDb();
+            const colName = getCollectionName("attendance", isDemoMode, isRecruiter);
+            const q = query(
+              collection(db, colName),
+              where("studentId", "==", student.id),
+              where("date", "==", currentDate),
+            );
+            const snap = await getDocs(q);
+            const deletePromises = snap.docs.map((d) => deleteDoc(d.ref));
+            await Promise.all(deletePromises);
+
+            speak(`${student.name} marked absent.`);
+            toast.success(`Voice: ${student.name} marked absent`);
+          } catch (e) {
+            console.error("Failed to delete attendance record:", e);
+            speak(`Error marking ${student.name} absent.`);
+          }
+        } else {
+          speak(`Could not find student named ${intent.name} in Class ${selectedClass}.`);
+        }
+        return true; // Handled
+      }
+
+      // 2. Mark Present (create record in Firestore)
+      if (intent.kind === "mark-present") {
+        const student = fuzzyMatchStudent(intent.name, classStudents);
+        if (student) {
+          if (markedRef.current.has(student.id)) {
+            speak(`${student.name} is already marked present.`);
+          } else {
+            markedRef.current.add(student.id);
+            setMarkedCount(markedRef.current.size);
+            try {
+              const db = getDb();
+              const colName = getCollectionName("attendance", isDemoMode, isRecruiter);
+              await addDoc(collection(db, colName), {
+                studentId: student.id,
+                name: student.name,
+                class: student.standard,
+                date: currentDate,
+                status: "Present",
+                method: "voice",
+                timestamp: serverTimestamp(),
+              });
+
+              speak(`${student.name} marked present.`);
+              toast.success(`Voice: ${student.name} marked present`);
+            } catch (e) {
+              markedRef.current.delete(student.id);
+              setMarkedCount(markedRef.current.size);
+              console.error("Failed to save attendance record:", e);
+              speak(`Error marking ${student.name} present.`);
+            }
+          }
+        } else {
+          speak(`Could not find student named ${intent.name} in Class ${selectedClass}.`);
+        }
+        return true; // Handled
+      }
+
+      // 3. Check Student Status
+      if (intent.kind === "check-status") {
+        const student = fuzzyMatchStudent(intent.name, classStudents);
+        if (student) {
+          const isPresent = markedRef.current.has(student.id);
+          if (isPresent) {
+            speak(`${student.name} is present.`);
+          } else {
+            speak(`${student.name} is marked absent.`);
+          }
+        } else {
+          speak(`Could not find student named ${intent.name} in Class ${selectedClass}.`);
+        }
+        return true; // Handled
+      }
+
+      // 4. Query Missing Students
+      if (intent.kind === "query-missing") {
+        const missing = classStudents.filter((s) => !markedRef.current.has(s.id));
+        if (missing.length === 0) {
+          speak("All students are marked present.");
+        } else if (missing.length <= 5) {
+          const names = missing.map((s) => s.name).join(", and ");
+          speak(`The missing students are: ${names}.`);
+        } else {
+          speak(`There are ${missing.length} students missing.`);
+        }
+        return true; // Handled
+      }
+
+      // 5. Finish Scan (Stop and See Absentees)
+      if (intent.kind === "finish-scan") {
+        speak("Finishing attendance scan.");
+        stopAndShowAbsentees();
+        return true; // Handled
+      }
+
+      return false; // Let global handler process (navigation)
+    });
+
+    return () => unregister();
+  }, [students, selectedClass, isDemoMode, isRecruiter]);
 
   const stop = () => {
     if (intervalRef.current) clearInterval(intervalRef.current);

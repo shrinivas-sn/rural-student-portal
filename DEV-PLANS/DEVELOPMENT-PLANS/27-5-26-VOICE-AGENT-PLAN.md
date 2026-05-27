@@ -93,6 +93,3 @@ Connect the voice listener directly to the attendance marking data layer:
 - **Zero storage impact.** All speech processing and fuzzy indexing are done in-memory on the client's browser.
 
 ---
-
-## Status
-**Pending — awaiting formal approval before implementation.**

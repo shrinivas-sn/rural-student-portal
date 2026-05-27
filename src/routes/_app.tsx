@@ -52,9 +52,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useAuth } from "@/contexts/auth-context";
 import { useTheme } from "@/contexts/theme-context";
-import { useVoiceCommand } from "@/hooks/use-voice-command";
+import { useVoiceCommand, speak } from "@/hooks/use-voice-command";
 import { useIdleTimeout } from "@/hooks/use-idle-timeout";
 import { useOnlineStatus } from "@/hooks/use-online-status";
+import { useNotices } from "@/hooks/use-notices";
 import { useRouter } from "@tanstack/react-router";
 import { SignInDialog } from "@/components/auth/sign-in-dialog";
 import { AppTourDialog } from "@/components/tour/app-tour-dialog";
@@ -477,27 +478,60 @@ function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
     },
   });
 
+  // Fetch notices for read-notices voice intent
+  const { data: notices = [] } = useNotices();
+
   const handleIntent = useCallback(
     (intent: any) => {
       if (intent.kind === "navigate") {
-        if (intent.to === "dashboard") router.navigate({ to: "/" });
-        if (intent.to === "attendance") router.navigate({ to: "/attendance" });
-        if (intent.to === "mood") router.navigate({ to: "/mood" });
+        if (intent.to === "dashboard") {
+          speak("Opening Dashboard.");
+          router.navigate({ to: "/" });
+        } else if (intent.to === "attendance") {
+          speak("Opening Attendance.");
+          router.navigate({ to: "/attendance" });
+        } else if (intent.to === "mood") {
+          speak("Opening Mood Monitor.");
+          router.navigate({ to: "/mood" });
+        } else if (intent.to === "reports") {
+          speak("Opening Reports.");
+          router.navigate({ to: "/reports" });
+        } else if (intent.to === "notices") {
+          speak("Opening Notices.");
+          router.navigate({ to: "/notices" });
+        }
       }
       if (intent.kind === "start" && intent.what === "attendance") {
+        speak("Opening Attendance.");
         router.navigate({ to: "/attendance" });
       }
       if (intent.kind === "start" && intent.what === "mood") {
+        speak("Opening Mood Monitor.");
         router.navigate({ to: "/mood" });
       }
       if (intent.kind === "download-report") {
+        speak(`Opening Class ${intent.classId} report.`);
         router.navigate({
           to: "/attendance/$classId",
           params: { classId: intent.classId },
         });
       }
+      if (intent.kind === "read-notices") {
+        if (notices.length === 0) {
+          speak("There are no notices on the board today.");
+        } else {
+          const count = notices.length;
+          const noticeWord = count === 1 ? "notice" : "notices";
+          let speechText = `There are ${count} ${noticeWord} on the board. `;
+          notices.forEach((n: any, idx: number) => {
+            speechText += `Notice ${idx + 1}: ${n.title}. ${n.body}. `;
+          });
+          speak(speechText);
+          toast.info("Reading notices aloud...");
+        }
+      }
     },
-    [router],
+    [router, notices],
   );
   const { isListening, toggle: toggleVoice } = useVoiceCommand(handleIntent);
 
