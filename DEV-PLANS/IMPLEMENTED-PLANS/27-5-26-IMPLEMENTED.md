@@ -37,3 +37,14 @@
 
 **Files Created:** `src/lib/fuzzy-match.ts`  
 **Files Modified:** `src/hooks/use-voice-command.ts`, `src/components/attendance/attendance-scanner.tsx`, `src/routes/_app.tsx`  
+
+---
+
+## 🔍 Smart Command Center Search
+
+15. **Synonym Search Integration**: Rebuilt the search dialog to support searching through Navigation links, System Actions, and Student lists.
+16. **Synonym Matching**: Implemented keyword synonym descriptors on search values (e.g. typing *"pdf"*, *"sheets"*, or *"download"* matches the Reports page).
+17. **Shortcut Cleanup**: Removed the `Ctrl+K` / `Cmd+K` keyboard event listeners and clean-up placeholder helper text in the header.
+18. **Decoupled Dialog Triggers**: Added custom DOM event listeners (`trigger-promote-dialog`, `trigger-tour-dialog`) in `AppSidebar` to allow the search box to trigger layout dialogs cleanly without state nesting.
+
+**Files Modified:** `src/components/layout/global-search.tsx`, `src/routes/_app.tsx`  

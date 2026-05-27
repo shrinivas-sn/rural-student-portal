@@ -104,6 +104,18 @@ function AppSidebar() {
   const [promoteOpen, setPromoteOpen] = useState(false);
   const isAdmin = role === "admin";
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handlePromote = () => setPromoteOpen(true);
+    const handleTour = () => setTourOpen(true);
+    document.addEventListener("trigger-promote-dialog", handlePromote);
+    document.addEventListener("trigger-tour-dialog", handleTour);
+    return () => {
+      document.removeEventListener("trigger-promote-dialog", handlePromote);
+      document.removeEventListener("trigger-tour-dialog", handleTour);
+    };
+  }, []);
+
   return (
     <>
       <Sidebar collapsible="offcanvas">
@@ -557,7 +569,7 @@ function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
           type="text"
-          placeholder="Search students... (Ctrl+K)"
+          placeholder="Search students, pages, notices..."
           className="h-9 w-full cursor-pointer rounded-xl border border-border bg-background pl-9 pr-4 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-shadow"
           readOnly
           onClick={onOpenSearch}
