@@ -57,7 +57,11 @@ export function useStudents() {
       (err) => console.error("students snapshot error", err),
     );
     return () => unsub();
-  }, [isDemoMode, isRecruiter, role, assignedClasses, queryClient, key]);
+    // NOTE: `key` is intentionally excluded — see use-notices.ts for the full
+    // explanation. It's a fresh array reference each render and would kill
+    // the Firestore listener before the server sync completes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDemoMode, isRecruiter, role, assignedClasses, queryClient]);
 
   return useQuery<Student[]>({
     queryKey: key,
