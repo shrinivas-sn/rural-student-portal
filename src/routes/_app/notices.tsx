@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   useNotices,
@@ -47,16 +47,38 @@ export const Route = createFileRoute("/_app/notices")({
 });
 
 function NoticesPage() {
-  const { isDemoMode, role } = useAuth();
+  const { isDemoMode, role, assignedClasses } = useAuth();
   const { data: notices = [], isLoading } = useNotices();
   const addNotice = useAddNotice();
   const deleteNotice = useDeleteNotice();
   const togglePin = useTogglePinNotice();
 
+  // Allowed target classes for the current user:
+  // - admin → all + every class
+  // - teacher with assignments → only their assigned classes (no "all")
+  // - unassigned teacher / recruiter → all + every class (they see everything anyway)
+  const allowedTargets = useMemo<Array<"all" | "8" | "9" | "10">>(() => {
+    if (role === "teacher" && assignedClasses.length > 0) {
+      return assignedClasses.filter((c) => c === "8" || c === "9" || c === "10") as Array<
+        "8" | "9" | "10"
+      >;
+    }
+    return ["all", "8", "9", "10"];
+  }, [role, assignedClasses]);
+
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const [targetClass, setTargetClass] = useState<"all" | "8" | "9" | "10">("all");
+  const [targetClass, setTargetClass] = useState<"all" | "8" | "9" | "10">(
+    allowedTargets[0] ?? "all",
+  );
   const [showForm, setShowForm] = useState(false);
+
+  // Keep targetClass valid if the user's allowed list changes (e.g. assignments updated).
+  useEffect(() => {
+    if (!allowedTargets.includes(targetClass)) {
+      setTargetClass(allowedTargets[0] ?? "all");
+    }
+  }, [allowedTargets, targetClass]);
 
   const handleAdd = async () => {
     if (!title.trim()) {
@@ -68,7 +90,7 @@ function NoticesPage() {
       toast.success("Notice posted.");
       setTitle("");
       setBody("");
-      setTargetClass("all");
+      setTargetClass(allowedTargets[0] ?? "all");
       setShowForm(false);
     } catch (e) {
       toast.error((e as Error).message);
@@ -129,23 +151,32 @@ function NoticesPage() {
               rows={3}
               maxLength={500}
             />
-            {/* Target class selector */}
+            {/* Target class selector — restricted to what this user is allowed to post to */}
             <div className="flex items-center gap-3">
               <span className="text-xs text-muted-foreground whitespace-nowrap">Target:</span>
-              <Select
-                value={targetClass}
-                onValueChange={(v) => setTargetClass(v as "all" | "8" | "9" | "10")}
-              >
-                <SelectTrigger id="notice-target-class" className="rounded-xl h-8 text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Classes</SelectItem>
-                  <SelectItem value="8">Class 8 only</SelectItem>
-                  <SelectItem value="9">Class 9 only</SelectItem>
-                  <SelectItem value="10">Class 10 only</SelectItem>
-                </SelectContent>
-              </Select>
+              {allowedTargets.length === 1 ? (
+                <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
+                  {allowedTargets[0] === "all"
+                    ? "All Classes"
+                    : `Class ${allowedTargets[0]} only`}
+                </span>
+              ) : (
+                <Select
+                  value={targetClass}
+                  onValueChange={(v) => setTargetClass(v as "all" | "8" | "9" | "10")}
+                >
+                  <SelectTrigger id="notice-target-class" className="rounded-xl h-8 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {allowedTargets.map((c) => (
+                      <SelectItem key={c} value={c}>
+                        {c === "all" ? "All Classes" : `Class ${c} only`}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
             <div className="flex gap-2">
               <Button
