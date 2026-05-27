@@ -83,7 +83,7 @@ export function useNotices() {
 }
 
 export function useAddNotice() {
-  const { isDemoMode, isRecruiter, user } = useAuth();
+  const { isDemoMode, isRecruiter, user, role, assignedClasses } = useAuth();
   return useMutation({
     mutationFn: async ({
       title,
@@ -94,6 +94,20 @@ export function useAddNotice() {
       body: string;
       targetClass?: "all" | "8" | "9" | "10";
     }) => {
+      // Guard: teachers with class assignments may only post to their own classes.
+      // Admins and unassigned teachers / recruiters can post to any target.
+      if (role === "teacher" && assignedClasses.length > 0) {
+        if (
+          targetClass === "all" ||
+          !assignedClasses.includes(targetClass as any)
+        ) {
+          throw new Error(
+            `You can only post notices to your assigned class${
+              assignedClasses.length > 1 ? "es" : ""
+            }: ${assignedClasses.join(", ")}.`,
+          );
+        }
+      }
       const db = getDb();
       const colName = getCollectionName("notices", isDemoMode, isRecruiter);
       await addDoc(collection(db, colName), {
