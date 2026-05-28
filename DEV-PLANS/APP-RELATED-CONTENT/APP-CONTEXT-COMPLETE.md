@@ -56,32 +56,40 @@ src/
 │   ├── common/           # FormField, PageHeader, StatCard, StatusBadge
 │   ├── layout/           # GlobalSearch, MobileNav (bottom tab bar for staff)
 │   ├── mood/             # MoodMonitor (expression detection camera)
-│   ├── students/         # AttendanceHistory, FaceScanDialog, PromoteDialog, etc.
+│   ├── student/          # AttendanceCard, ShareAttendanceModal (student portal components)
+│   ├── students/         # AttendanceHistory, FaceScanDialog, PromoteDialog, DeleteButton, etc.
 │   └── tour/             # AppTourDialog (in-app user guide)
 ├── contexts/
-│   ├── auth-context.tsx           # Staff auth (Google Firebase Auth + RBAC)
+│   ├── auth-context.tsx           # Staff auth (Google Firebase Auth + RBAC + assignedClasses)
 │   ├── student-auth-context.tsx   # Student auth (Roll + DOB + sessionStorage)
 │   └── theme-context.tsx          # Dark/Light mode toggle
 ├── hooks/
-│   ├── use-students.ts        # CRUD hooks for student records (demo-aware)
+│   ├── use-students.ts        # CRUD hooks for student records (demo/recruiter-aware)
 │   ├── use-student-data.ts    # Read-only hooks for Student Portal (always real data)
-│   ├── use-notices.ts         # CRUD hooks for notice board (demo-aware)
+│   ├── use-notices.ts         # CRUD hooks for notice board (demo/recruiter-aware)
 │   ├── use-staff-roles.ts     # CRUD hooks for staff_roles collection (always real)
+│   ├── use-class-assignments.ts # CRUD hooks for class teacher assignments (main/substitute)
+│   ├── use-school-calendar.ts # CRUD hooks for school calendar (holidays, events)
 │   ├── use-voice-command.ts   # Browser SpeechRecognition for voice commands
 │   ├── use-idle-timeout.ts    # Auto sign-out after 30 min inactivity
-│   ├── use-is-online.ts       # Network status detection for offline badge
+│   ├── use-online-status.ts   # Network status detection for offline badge
+│   ├── use-recruiter-mode.ts  # Recruiter sandbox mode detection (?mode=recruiter)
 │   └── use-mobile.tsx         # Responsive breakpoint detection
 ├── lib/
 │   ├── firebase.ts       # Firebase app init, Firestore offline persistence, bootstrap admin list
-│   ├── collections.ts    # getCollectionName() — demo vs real collection routing
+│   ├── collections.ts    # getCollectionName() — demo / recruiter / live collection routing
 │   ├── types.ts           # Student, AttendanceRecord, CustomField, etc.
 │   ├── face-api.ts        # Lazy model loading (attendance: 3 models, mood: 5 models)
 │   ├── cloudinary.ts      # Image upload + client-side compression
 │   ├── date-format.ts     # Indian date display (dd/MM/yyyy) — never for Firestore keys
+│   ├── attendance-utils.ts # Attendance card data utilities
+│   ├── calendar-utils.ts  # Calendar helper functions (month/day calculations)
 │   ├── pdf-student.ts     # Student profile PDF generation
 │   ├── pdf-monthly.ts     # Monthly attendance register PDF
 │   ├── pdf.ts             # Shared PDF utilities
-│   ├── csv.ts             # CSV import/export (PapaParse)
+│   ├── csv.ts             # CSV import/export (PapaParse, quotes: true for safe commas)
+│   ├── fuzzy-match.ts     # Fuzzy search matching (used by GlobalSearch)
+│   ├── recruiter-seed.ts  # Seed data for recruiter sandbox mode
 │   ├── tour-data.ts       # App tour slide content
 │   ├── error-capture.ts   # Global error handling
 │   ├── error-page.ts      # Error boundary page
@@ -92,14 +100,16 @@ src/
 │   ├── _app/              # Staff pages (nested under _app layout)
 │   │   ├── index.tsx              # Staff dashboard
 │   │   ├── class.$classId.tsx     # Single class view (student list)
-│   │   ├── student.$studentId.tsx # Individual student profile (edit, face scan, docs)
+│   │   ├── student.$studentId.tsx # Individual student profile (view/edit, face scan, docs)
 │   │   ├── students.$classId.$gender.tsx # Filtered student list by class + gender
 │   │   ├── attendance.tsx         # Attendance layout
 │   │   ├── attendance.index.tsx   # Class selector for marking attendance
 │   │   ├── attendance.$classId.tsx # Face-scan attendance page for a class
 │   │   ├── bulk-edit.$classId.tsx # Spreadsheet-style bulk editing
+│   │   ├── calendar.tsx           # School calendar (holidays, events)
+│   │   ├── class-assignments.tsx  # Class teacher assignment management (Admin)
 │   │   ├── mood.tsx               # Class Mood Monitor
-│   │   ├── notices.tsx            # Notice Board (CRUD)
+│   │   ├── notices.tsx            # Notice Board (CRUD, class-target restricted for teachers)
 │   │   ├── reports.tsx            # Attendance reports + PDF download
 │   │   └── staff.tsx              # Staff Management (Admin only)
 │   ├── student-login.tsx  # Student/Parent login page
@@ -156,25 +166,34 @@ The app uses TanStack Router's **layout route** pattern to split into two comple
 
 ### Collections
 
-| Collection | Demo Variant | Used By | Purpose |
-|---|---|---|---|
-| `students` | `demo_students` | Staff + Student Portal | All student records (name, roll, DOB, class, gender, photo, custom fields, face descriptor) |
-| `attendance` | `demo_attendance` | Staff + Student Portal | Individual attendance records (studentId, date, status, method) |
-| `notices` | `demo_notices` | Staff + Student Portal | School announcements (title, message, pinned, createdAt) |
-| `staff_roles` | ❌ **Never demo-prefixed** | Staff only | Admin/Teacher email whitelist (email, name, role, addedBy, addedAt) |
+| Collection | Demo Variant | Recruiter Variant | Used By | Purpose |
+|---|---|---|---|---|
+| `students` | `demo_students` | `recruiter_students` | Staff + Student Portal | All student records (name, roll, DOB, class, gender, photo, custom fields, face descriptor) |
+| `attendance` | `demo_attendance` | `recruiter_attendance` | Staff + Student Portal | Individual attendance records (studentId, date, status, method) |
+| `notices` | `demo_notices` | `recruiter_notices` | Staff + Student Portal | School announcements (title, body, pinned, targetClass, createdAt, createdBy) |
+| `school_calendar` | `demo_school_calendar` | `recruiter_school_calendar` | Staff only | School calendar entries (holidays, events, exam dates) |
+| `class_assignments` | — | — | Staff only | Class teacher assignments (classId, mainTeacher, substituteTeacher) |
+| `staff_roles` | ❌ **Never prefixed** | ❌ **Never prefixed** | Staff only | Admin/Teacher email whitelist (email, name, role, addedBy, addedAt) |
 
-### The Demo Mode System — CRITICAL
+### The Three Data Modes — CRITICAL
 
-This is the most important architectural concept in the app:
+This is the most important architectural concept in the app. There are **three** completely isolated data environments:
 
-1. **When no one is signed in**, the app runs in "Demo Mode". All Firestore reads/writes go to `demo_students`, `demo_attendance`, `demo_notices`.
-2. **When a staff member signs in via Google**, the app switches to "Live Mode". All reads/writes go to the real `students`, `attendance`, `notices` collections.
-3. The switch is controlled by a single function: `getCollectionName(baseName, isDemoMode)` in `lib/collections.ts`. It returns `demo_${baseName}` or `baseName`.
-4. **Every staff-side hook** (`use-students.ts`, `use-notices.ts`) calls `useAuth()` to get `isDemoMode` and passes it to `getCollectionName()`.
-5. **The student portal hooks** (`use-student-data.ts`) **NEVER** use `getCollectionName()` or `useAuth()`. They hardcode the real collection names (`"students"`, `"attendance"`, `"notices"`). Students always see real data regardless of whether any staff member is in demo mode.
+1. **Demo Mode** — When no one is signed in. All reads/writes go to `demo_*` collections. Default state for visitors.
+2. **Live Mode** — When a staff member signs in via Google. All reads/writes go to the real collections (`students`, `attendance`, `notices`, etc.).
+3. **Recruiter Mode** — Activated via `?mode=recruiter` URL parameter. All reads/writes go to `recruiter_*` collections. An isolated sandbox for demos/presentations. Seeded with sample data from `lib/recruiter-seed.ts`.
+
+The switch is controlled by a single function: `getCollectionName(baseName, isDemoMode, isRecruiter)` in `lib/collections.ts`:
+- `isRecruiter === true` → returns `recruiter_${baseName}`
+- `isDemoMode === true` → returns `demo_${baseName}`
+- Otherwise → returns `baseName` (live)
+
+**Every staff-side hook** (`use-students.ts`, `use-notices.ts`, `use-school-calendar.ts`) calls `useAuth()` to get `isDemoMode` and `isRecruiter`, then passes both to `getCollectionName()`.
+
+**The student portal hooks** (`use-student-data.ts`) **NEVER** use `getCollectionName()` or `useAuth()`. They hardcode the real collection names (`"students"`, `"attendance"`, `"notices"`). Students always see real data regardless of which mode staff are in.
 
 ### ⚠️ Rules That Must NEVER Be Broken
-- `staff_roles` is ALWAYS the real collection — never demo-prefixed.
+- `staff_roles` and `class_assignments` are ALWAYS the real collection — never demo/recruiter-prefixed.
 - Student portal hooks must NEVER import `useAuth()` or `getCollectionName()`.
 - Firestore date keys are always stored as `"yyyy-MM-dd"` (ISO) — never `"dd/MM/yyyy"`.
 - Display dates use `formatIndianDate()` from `lib/date-format.ts` — never raw ISO strings shown to users.
@@ -222,15 +241,16 @@ This is the most important architectural concept in the app:
 - Activated via mic button in the staff header.
 
 ### 8.4 Student Profile Management
-- Full CRUD: Add, Edit, Delete students.
+- Full CRUD: Add, Edit, Delete students. Includes a toggleable **View Mode** (premium read-only display with gender-based gradient headers, clean summary grid, and parent WhatsApp shortcuts) and **Edit Mode** (interactive input forms).
+- **Optional Face Scan:** Saving profiles is not blocked by missing face descriptors. Face scans can be captured during creation or added at any later time.
 - Fields: name, rollNumber, dob, standard (8/9/10), gender, address, fatherName, motherName, profilePicUrl, customFields[], documents[], faceDescriptor[].
-- **Face Scan Dialog:** Captures a face photo and extracts the 128-dim face descriptor for attendance matching.
+- **Face Scan Dialog:** Captures a face photo and extracts the 128-dim face descriptor for attendance matching. Capturing a scan automatically switches the page into Edit Mode.
 - **Profile Photo:** Uploaded to Cloudinary, compressed client-side first (max 300px, 60% quality).
 - **Bulk Edit** (`bulk-edit.$classId.tsx`): Spreadsheet-style editing for an entire class at once.
 - **Promote Students** (Admin only): Moves all students to the next class (8→9, 9→10, 10→graduated).
 
 ### 8.5 Notice Board
-- CRUD for school announcements.
+- CRUD for school announcements. Admins can post to any class target or "all". Teachers with assigned classes are restricted to posting notices only targeting their specific assigned classes.
 - Supports pinning (pinned notices float to top).
 - Visible to both staff and student portal users.
 - Demo mode uses `demo_notices`; student portal always reads real `notices`.
@@ -261,6 +281,32 @@ This is the most important architectural concept in the app:
 - Managed via `theme-context.tsx` using `next-themes`.
 - Toggle button in the staff header.
 - CSS variables switch based on `data-theme` attribute.
+
+### 8.11 Class Teacher Assignments (Admin Only)
+- Admin assigns a **Main Teacher** (limited to 1 class) and a **Substitute Teacher** (can cover multiple classes) for each class (8, 9, 10).
+- When a teacher logs in, `auth-context.tsx` reads their `assignedClasses` and automatically filters the student list and notice posting targets to only their assigned classes.
+- Collection: `class_assignments` — always real, never demo/recruiter-prefixed.
+- Route: `/_app/class-assignments`
+- Hook: `hooks/use-class-assignments.ts`
+
+### 8.12 School Calendar
+- Manage school holidays, events, and exam dates.
+- Staff can add/edit/delete calendar entries.
+- Route: `/_app/calendar`
+- Hook: `hooks/use-school-calendar.ts`
+- Utility: `lib/calendar-utils.ts`
+
+### 8.13 Recruiter Sandbox Mode
+- Activated via `?mode=recruiter` URL parameter (detected by `hooks/use-recruiter-mode.ts`).
+- All data is routed to `recruiter_*` Firestore collections — completely isolated from live and demo data.
+- Seeded with sample data from `lib/recruiter-seed.ts` so the sandbox is never empty.
+- Useful for product demos and presentations without touching real school data.
+
+### 8.14 Share Attendance via WhatsApp
+- Teachers can share a student's monthly attendance summary directly to their parent's WhatsApp number.
+- Component: `components/student/share-attendance-modal.tsx`
+- Generates a visual attendance card (`components/student/attendance-card.tsx`) with stats.
+- Utility: `lib/attendance-utils.ts`
 
 ---
 
@@ -349,7 +395,7 @@ Never add a direct `onClick={delete}` without a confirmation dialog.
 
 7. **The `@lovable.dev/vite-tanstack-config` package includes TanStack Start, React, Tailwind, Cloudflare, and path alias plugins.** Adding any of these manually in `vite.config.ts` will cause duplicate plugin errors at build time.
 
-8. **`useEffect` dependency arrays on query keys.** The `useStudents` hook creates a key with `studentsKey(isDemoMode)`. If `isDemoMode` changes (staff signs in/out), the Firestore listener re-subscribes to the correct collection. Do not remove `isDemoMode` from dependencies.
+8. **`useEffect` dependency arrays and derived query keys.** In `useStudents` and `useNotices`, do NOT pass the derived `key` array directly into the `useEffect` dependency array. Because React compares arrays by reference, it will cause the Firestore `onSnapshot` listener to tear down and recreate on every render (which locks the app into serving stale IndexedDB offline cache data). Instead, pass the individual primitive dependencies (e.g. `isDemoMode`, `isRecruiter`, etc.) and exclude the `key` array.
 
 ---
 
@@ -376,19 +422,26 @@ Currently, Firestore security rules are NOT heavily locked down (common for MVP 
 |---|---|
 | Staff Auth + RBAC | `contexts/auth-context.tsx`, `lib/firebase.ts`, `hooks/use-staff-roles.ts` |
 | Student Auth | `contexts/student-auth-context.tsx` |
-| Demo/Live Data Switch | `lib/collections.ts` (single function) |
+| Demo/Live/Recruiter Data Switch | `lib/collections.ts`, `hooks/use-recruiter-mode.ts` |
 | Face Attendance | `lib/face-api.ts`, `components/attendance/attendance-scanner.tsx` |
 | Mood Monitor | `lib/face-api.ts`, `components/mood/mood-monitor.tsx` |
-| Student CRUD | `hooks/use-students.ts`, `lib/types.ts` |
+| Student CRUD | `hooks/use-students.ts`, `lib/types.ts`, `routes/_app/student.$studentId.tsx` |
 | Student Portal Data | `hooks/use-student-data.ts` |
-| Notice Board | `hooks/use-notices.ts` |
+| Notice Board | `hooks/use-notices.ts`, `routes/_app/notices.tsx` |
 | Voice Commands | `hooks/use-voice-command.ts` |
 | PDF Generation | `lib/pdf-student.ts`, `lib/pdf-monthly.ts`, `lib/pdf.ts` |
 | Image Upload | `lib/cloudinary.ts` |
 | Date Formatting | `lib/date-format.ts` |
 | Theme | `contexts/theme-context.tsx`, `styles.css` |
-| Global Search | `components/layout/global-search.tsx` |
+| Global Search | `components/layout/global-search.tsx`, `lib/fuzzy-match.ts` |
 | App Tour / User Guide | `lib/tour-data.ts`, `components/tour/app-tour-dialog.tsx` |
 | Staff Management | `routes/_app/staff.tsx`, `hooks/use-staff-roles.ts` |
 | Bulk Edit | `routes/_app/bulk-edit.$classId.tsx` |
 | Promote Students | `components/students/promote-dialog.tsx` |
+| Class Teacher Assignments | `routes/_app/class-assignments.tsx`, `hooks/use-class-assignments.ts` |
+| School Calendar | `routes/_app/calendar.tsx`, `hooks/use-school-calendar.ts`, `lib/calendar-utils.ts` |
+| Recruiter Sandbox | `hooks/use-recruiter-mode.ts`, `lib/recruiter-seed.ts`, `lib/collections.ts` |
+| Share Attendance (WhatsApp) | `components/student/share-attendance-modal.tsx`, `components/student/attendance-card.tsx`, `lib/attendance-utils.ts` |
+| Network Status | `hooks/use-online-status.ts` |
+
+
