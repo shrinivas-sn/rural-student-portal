@@ -99,10 +99,17 @@ const classes = [
 function AppSidebar() {
   const { user, role, isDemoMode, signOut } = useAuth();
   const pathname = useRouterState({ select: (r) => r.location.pathname });
+  const { isMobile, setOpenMobile } = useSidebar();
   const [tourOpen, setTourOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
   const [promoteOpen, setPromoteOpen] = useState(false);
   const isAdmin = role === "admin";
+
+  useEffect(() => {
+    if (isMobile) {
+      setOpenMobile(false);
+    }
+  }, [pathname, isMobile, setOpenMobile]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -141,7 +148,14 @@ function AppSidebar() {
           </div>
         </SidebarHeader>
 
-        <SidebarContent className="px-2 py-3">
+        <SidebarContent 
+          className="px-2 py-3"
+          onClick={() => {
+            if (isMobile) {
+              setOpenMobile(false);
+            }
+          }}
+        >
           {/* ── Overview ── */}
           <SidebarGroup>
             <SidebarGroupLabel className="px-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">
@@ -385,7 +399,14 @@ function AppSidebar() {
         </SidebarContent>
 
         {/* ── Footer: user + sign in/out ── */}
-        <SidebarFooter className="border-t border-sidebar-border px-2 py-3">
+        <SidebarFooter 
+          className="border-t border-sidebar-border px-2 py-3"
+          onClick={() => {
+            if (isMobile) {
+              setOpenMobile(false);
+            }
+          }}
+        >
           {user ? (
             <div className="flex items-center gap-2 rounded-xl px-2 py-2 group">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary text-xs font-semibold">

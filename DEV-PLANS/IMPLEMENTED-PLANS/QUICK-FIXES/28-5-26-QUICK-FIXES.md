@@ -21,3 +21,9 @@
   - Designed a high-fidelity visual layout for View Mode, complete with gender-themed card headers (gradient overlays), clean informational grid segments, disabled document/custom-field edits, and a quick-action WhatsApp messaging link for parent contacts.
   - Added "Edit Profile", "Save Changes", and "Cancel Edit" actions. Cancelling an edit resets the profile state back to the original values fetched from the server.
   - Capturing a face descriptor automatically enters Edit Mode and prompts the user to save changes.
+
+- **Mobile Navigation Drawer Auto-Close Bug Fix:**
+  - Resolved an issue in [src/routes/_app.tsx](file:///e:/rural-student-portal/src/routes/_app.tsx) where clicking navigation links from the mobile sidebar (hamburger menu drawer) did not close the drawer.
+  - Added a `useEffect` hook listening to path change events (`pathname`) to automatically close the mobile sidebar when the user navigates.
+  - Added `onClick` event delegation handlers on `<SidebarContent>` and `<SidebarFooter>` that close the mobile sidebar upon any navigation action or modal trigger.
+
