@@ -358,25 +358,29 @@ function CalendarManager() {
                   {days.map(({ day, dateStr }) => {
                     const entry = entryMap[dateStr];
                     const isToday = dateStr === todayStr;
-                    const isWeekendDay = parseISO(dateStr).getDay() === 0 || parseISO(dateStr).getDay() === 6;
+                    const isSunday = parseISO(dateStr).getDay() === 0;
+                    const isSaturday = parseISO(dateStr).getDay() === 6;
+                    const isWeekendDay = isSunday || isSaturday;
                     const cfg = entry ? TYPE_CONFIG[entry.type] : null;
                     return (
                       <button
                         key={day}
-                        onClick={() => !isWeekendDay && openMarkDialog(dateStr)}
-                        disabled={isWeekendDay}
+                        onClick={() => openMarkDialog(dateStr)}
                         title={
-                          isWeekendDay
-                            ? "Weekend — cannot mark"
-                            : entry
-                              ? `${cfg!.label}: ${entry.label} — click to edit`
-                              : `${formatIndianDate(dateStr)} — click to mark`
+                          entry
+                            ? `${cfg!.label}: ${entry.label} — click to edit`
+                            : isSunday
+                              ? "Sunday (Weekend) — click to mark"
+                              : isSaturday
+                                ? "Saturday (Half Day) — click to mark"
+                                : `${formatIndianDate(dateStr)} — click to mark`
                         }
                         className={cn(
-                          "relative flex flex-col items-center justify-center rounded-lg py-1.5 text-[11px] font-medium transition-colors",
-                          isWeekendDay && "opacity-30 cursor-not-allowed",
-                          !isWeekendDay && !entry && "hover:bg-accent cursor-pointer",
-                          entry && cfg && cn("border", cfg.color, "cursor-pointer"),
+                          "relative flex flex-col items-center justify-center rounded-lg py-1.5 text-[11px] font-medium transition-colors cursor-pointer",
+                          isSunday && !entry && "opacity-50 hover:bg-accent bg-muted/10",
+                          isSaturday && !entry && "bg-yellow-50/60 border border-yellow-100/60 text-yellow-800 dark:bg-yellow-950/20 dark:border-yellow-900/30 dark:text-yellow-400 opacity-90 hover:bg-yellow-100/50 dark:hover:bg-yellow-950/40",
+                          !isWeekendDay && !entry && "hover:bg-accent",
+                          entry && cfg && cn("border", cfg.color),
                           isToday && "ring-2 ring-primary ring-offset-1",
                         )}
                       >
@@ -405,7 +409,11 @@ function CalendarManager() {
                 ))}
                 <span className="flex items-center gap-1">
                   <span className="h-2 w-2 rounded-full bg-muted-foreground opacity-30" />
-                  Weekend
+                  Sunday (Weekend)
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-yellow-400" />
+                  Saturday (Half Day)
                 </span>
               </div>
             </CardContent>
