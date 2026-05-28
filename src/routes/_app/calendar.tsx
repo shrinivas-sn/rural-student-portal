@@ -377,8 +377,8 @@ function CalendarManager() {
                         }
                         className={cn(
                           "relative flex flex-col items-center justify-center rounded-lg py-1.5 text-[11px] font-medium transition-colors cursor-pointer",
-                          isSunday && !entry && "opacity-50 hover:bg-accent bg-muted/10",
-                          isSaturday && !entry && "bg-yellow-50/60 border border-yellow-100/60 text-yellow-800 dark:bg-yellow-950/20 dark:border-yellow-900/30 dark:text-yellow-400 opacity-90 hover:bg-yellow-100/50 dark:hover:bg-yellow-950/40",
+                          isSunday && !entry && "bg-red-50/70 border border-red-200/60 text-red-700 dark:bg-red-950/20 dark:border-red-900/30 dark:text-red-400 opacity-90 hover:bg-red-100/50 dark:hover:bg-red-950/30",
+                          isSaturday && !entry && "bg-yellow-50 border border-yellow-200 text-yellow-800 dark:bg-yellow-950/30 dark:border-yellow-800/30 dark:text-yellow-300 opacity-95 hover:bg-yellow-100/70 dark:hover:bg-yellow-900/30",
                           !isWeekendDay && !entry && "hover:bg-accent",
                           entry && cfg && cn("border", cfg.color),
                           isToday && "ring-2 ring-primary ring-offset-1",
@@ -408,7 +408,7 @@ function CalendarManager() {
                   </span>
                 ))}
                 <span className="flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-muted-foreground opacity-30" />
+                  <span className="h-2 w-2 rounded-full bg-red-400" />
                   Sunday (Weekend)
                 </span>
                 <span className="flex items-center gap-1">
