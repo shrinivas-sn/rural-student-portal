@@ -25,7 +25,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { uploadFileToCloudinary, compressImage } from "@/lib/cloudinary";
 import { toast } from "sonner";
-import { Save, ChevronLeft, Camera, FileDown } from "lucide-react";
+import { Save, ChevronLeft, Camera, FileDown, Edit, X } from "lucide-react";
 import type { Student, StudentDocument } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { generateStudentProfilePdf } from "@/lib/pdf-student";
@@ -58,6 +58,7 @@ function StudentProfile() {
   const original = useStudentById(isNew ? null : studentId);
   const { data: allStudents = [] } = useStudents();
   const { role } = useAuth();
+  const [isEditing, setIsEditing] = useState(isNew);
 
   const save = useSaveStudent();
   const remove = useDeleteStudent();
@@ -143,6 +144,7 @@ function StudentProfile() {
         data: s,
       });
       toast.success("Saved.");
+      setIsEditing(false);
       if (isNew) {
         navigate({
           to: "/student/$studentId",
@@ -240,8 +242,13 @@ function StudentProfile() {
 
         {/* ── Left: Main form (2/3 width) ── */}
         <div className="space-y-5 lg:col-span-2">
-          <Card className="border-border/60 shadow-card">
-            <CardHeader className="pb-4 border-b border-border/60">
+          <Card className="border-border/60 shadow-card overflow-hidden">
+            <CardHeader className={cn(
+              "pb-4 border-b border-border/60",
+              !isEditing && (s.gender === "male"
+                ? "bg-gradient-to-r from-blue-500/5 to-cyan-500/5 dark:from-blue-500/10 dark:to-cyan-500/10"
+                : "bg-gradient-to-r from-pink-500/5 to-purple-500/5 dark:from-pink-500/10 dark:to-purple-500/10")
+            )}>
               <div className="flex flex-wrap items-center gap-4 sm:flex-nowrap">
                 {/* Avatar */}
                 <div className="relative shrink-0">
@@ -251,20 +258,22 @@ function StudentProfile() {
                       {s.name?.[0] ?? "?"}
                     </AvatarFallback>
                   </Avatar>
-                  <label
-                    htmlFor="profile-pic-input"
-                    className="absolute -bottom-1 -right-1 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-soft transition-transform hover:scale-110"
-                    title="Upload photo"
-                  >
-                    <Camera className="h-3 w-3" />
-                    <input
-                      id="profile-pic-input"
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={handleProfilePic}
-                    />
-                  </label>
+                  {isEditing && (
+                    <label
+                      htmlFor="profile-pic-input"
+                      className="absolute -bottom-1 -right-1 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-soft transition-transform hover:scale-110"
+                      title="Upload photo"
+                    >
+                      <Camera className="h-3 w-3" />
+                      <input
+                        id="profile-pic-input"
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleProfilePic}
+                      />
+                    </label>
+                  )}
                 </div>
 
                 {/* Name + class info */}
@@ -298,112 +307,197 @@ function StudentProfile() {
             </CardHeader>
 
             <CardContent className="space-y-6 p-6">
-              {/* Core fields */}
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <FormField label="Full Name">
-                  <Input
-                    value={s.name ?? ""}
-                    onChange={(e) => update({ name: e.target.value })}
-                    className="rounded-xl"
-                    placeholder="Student's full name"
-                  />
-                </FormField>
-                <FormField label="Roll Number">
-                  <Input
-                    value={s.rollNumber ?? ""}
-                    onChange={(e) => update({ rollNumber: e.target.value })}
-                    className="rounded-xl"
-                    placeholder="e.g. 15"
-                  />
-                </FormField>
-                <FormField label="Date of Birth">
-                  <Input
-                    type="date"
-                    value={s.dob ?? ""}
-                    onChange={(e) => update({ dob: e.target.value })}
-                    className="rounded-xl"
-                  />
-                </FormField>
-                <FormField label="Class">
-                  <Select
-                    value={s.standard}
-                    onValueChange={(v) =>
-                      update({ standard: v as Student["standard"] })
-                    }
-                  >
-                    <SelectTrigger className="rounded-xl">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="8">Class 8</SelectItem>
-                      <SelectItem value="9">Class 9</SelectItem>
-                      <SelectItem value="10">Class 10</SelectItem>
-                      <SelectItem value="graduated">Graduated</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FormField>
-                <FormField label="Gender">
-                  <Select
-                    value={s.gender}
-                    onValueChange={(v) =>
-                      update({ gender: v as Student["gender"] })
-                    }
-                  >
-                    <SelectTrigger className="rounded-xl">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="male">Male</SelectItem>
-                      <SelectItem value="female">Female</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FormField>
-                <FormField label="Father's Name">
-                  <Input
-                    value={s.fatherName ?? ""}
-                    onChange={(e) => update({ fatherName: e.target.value })}
-                    className="rounded-xl"
-                    placeholder="Father's full name"
-                  />
-                </FormField>
-                <FormField label="Mother's Name">
-                  <Input
-                    value={s.motherName ?? ""}
-                    onChange={(e) => update({ motherName: e.target.value })}
-                    className="rounded-xl"
-                    placeholder="Mother's full name"
-                  />
-                </FormField>
-                <FormField label="Parent Phone (WhatsApp)">
-                  <Input
-                    value={s.parentPhone ?? ""}
-                    onChange={(e) => update({ parentPhone: e.target.value })}
-                    className="rounded-xl"
-                    placeholder="e.g. 9876543210"
-                    type="tel"
-                    maxLength={10}
-                  />
-                </FormField>
-                <FormField label="Address" className="md:col-span-2">
-                  <Textarea
-                    value={s.address ?? ""}
-                    onChange={(e) => update({ address: e.target.value })}
-                    className="rounded-xl resize-none"
-                    rows={2}
-                    placeholder="Home address"
-                  />
-                </FormField>
-              </div>
+              {!isEditing ? (
+                /* ── View Mode: Beautiful grid of cards/details ── */
+                <div className="space-y-6">
+                  {/* Grid for Personal and Academic details */}
+                  <div>
+                    <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      Personal & Academic Details
+                    </h3>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+                      <div className="rounded-xl border border-border/50 bg-muted/20 p-4">
+                        <span className="block text-xs font-medium text-muted-foreground uppercase tracking-wider">Full Name</span>
+                        <span className="mt-1 block font-semibold text-foreground text-sm">{s.name || "—"}</span>
+                      </div>
+                      <div className="rounded-xl border border-border/50 bg-muted/20 p-4">
+                        <span className="block text-xs font-medium text-muted-foreground uppercase tracking-wider">Roll Number</span>
+                        <span className="mt-1 block font-semibold text-foreground text-sm">{s.rollNumber || "—"}</span>
+                      </div>
+                      <div className="rounded-xl border border-border/50 bg-muted/20 p-4">
+                        <span className="block text-xs font-medium text-muted-foreground uppercase tracking-wider">Date of Birth</span>
+                        <span className="mt-1 block font-semibold text-foreground text-sm">
+                          {s.dob ? formatIndianDate(s.dob) : "—"}
+                        </span>
+                      </div>
+                      <div className="rounded-xl border border-border/50 bg-muted/20 p-4">
+                        <span className="block text-xs font-medium text-muted-foreground uppercase tracking-wider">Class</span>
+                        <span className="mt-1 block font-semibold text-foreground text-sm">Class {s.standard}</span>
+                      </div>
+                      <div className="rounded-xl border border-border/50 bg-muted/20 p-4">
+                        <span className="block text-xs font-medium text-muted-foreground uppercase tracking-wider">Gender</span>
+                        <span className="mt-1 block font-semibold text-foreground text-sm capitalize">{s.gender}</span>
+                      </div>
+                      <div className="rounded-xl border border-border/50 bg-muted/20 p-4">
+                        <span className="block text-xs font-medium text-muted-foreground uppercase tracking-wider">Face ID Status</span>
+                        <div className="mt-1 flex items-center">
+                          <StatusBadge
+                            status={s.faceDescriptor ? "present" : "muted"}
+                            label={s.faceDescriptor ? "Registered" : "Not set"}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Grid for Family & Contact details */}
+                  <div className="border-t border-border/60 pt-5">
+                    <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      Family & Contact Information
+                    </h3>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+                      <div className="rounded-xl border border-border/50 bg-muted/20 p-4">
+                        <span className="block text-xs font-medium text-muted-foreground uppercase tracking-wider">Father's Name</span>
+                        <span className="mt-1 block font-semibold text-foreground text-sm">{s.fatherName || "—"}</span>
+                      </div>
+                      <div className="rounded-xl border border-border/50 bg-muted/20 p-4">
+                        <span className="block text-xs font-medium text-muted-foreground uppercase tracking-wider">Mother's Name</span>
+                        <span className="mt-1 block font-semibold text-foreground text-sm">{s.motherName || "—"}</span>
+                      </div>
+                      <div className="rounded-xl border border-border/50 bg-muted/20 p-4">
+                        <span className="block text-xs font-medium text-muted-foreground uppercase tracking-wider">Parent Phone</span>
+                        <div className="mt-1 flex items-center gap-2">
+                          <span className="font-semibold text-foreground text-sm">{s.parentPhone || "—"}</span>
+                          {s.parentPhone && (
+                            <a
+                              href={`https://wa.me/91${s.parentPhone}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 rounded-full bg-green-500/10 px-2 py-0.5 text-[10px] font-semibold text-green-600 hover:bg-green-500/20 dark:text-green-400"
+                              title="Message via WhatsApp"
+                            >
+                              WhatsApp
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                      <div className="rounded-xl border border-border/50 bg-muted/20 p-4 md:col-span-3">
+                        <span className="block text-xs font-medium text-muted-foreground uppercase tracking-wider">Address</span>
+                        <span className="mt-1 block font-semibold text-foreground text-sm">{s.address || "—"}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                /* ── Edit Mode: Render normal inputs ── */
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <FormField label="Full Name">
+                      <Input
+                        value={s.name ?? ""}
+                        onChange={(e) => update({ name: e.target.value })}
+                        className="rounded-xl"
+                        placeholder="Student's full name"
+                      />
+                    </FormField>
+                    <FormField label="Roll Number">
+                      <Input
+                        value={s.rollNumber ?? ""}
+                        onChange={(e) => update({ rollNumber: e.target.value })}
+                        className="rounded-xl"
+                        placeholder="e.g. 15"
+                      />
+                    </FormField>
+                    <FormField label="Date of Birth">
+                      <Input
+                        type="date"
+                        value={s.dob ?? ""}
+                        onChange={(e) => update({ dob: e.target.value })}
+                        className="rounded-xl"
+                      />
+                    </FormField>
+                    <FormField label="Class">
+                      <Select
+                        value={s.standard}
+                        onValueChange={(v) =>
+                          update({ standard: v as Student["standard"] })
+                        }
+                      >
+                        <SelectTrigger className="rounded-xl">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="8">Class 8</SelectItem>
+                          <SelectItem value="9">Class 9</SelectItem>
+                          <SelectItem value="10">Class 10</SelectItem>
+                          <SelectItem value="graduated">Graduated</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </FormField>
+                    <FormField label="Gender">
+                      <Select
+                        value={s.gender}
+                        onValueChange={(v) =>
+                          update({ gender: v as Student["gender"] })
+                        }
+                      >
+                        <SelectTrigger className="rounded-xl">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="male">Male</SelectItem>
+                          <SelectItem value="female">Female</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </FormField>
+                    <FormField label="Father's Name">
+                      <Input
+                        value={s.fatherName ?? ""}
+                        onChange={(e) => update({ fatherName: e.target.value })}
+                        className="rounded-xl"
+                        placeholder="Father's full name"
+                      />
+                    </FormField>
+                    <FormField label="Mother's Name">
+                      <Input
+                        value={s.motherName ?? ""}
+                        onChange={(e) => update({ motherName: e.target.value })}
+                        className="rounded-xl"
+                        placeholder="Mother's full name"
+                      />
+                    </FormField>
+                    <FormField label="Parent Phone (WhatsApp)">
+                      <Input
+                        value={s.parentPhone ?? ""}
+                        onChange={(e) => update({ parentPhone: e.target.value })}
+                        className="rounded-xl"
+                        placeholder="e.g. 9876543210"
+                        type="tel"
+                        maxLength={10}
+                      />
+                    </FormField>
+                    <FormField label="Address" className="md:col-span-2">
+                      <Textarea
+                        value={s.address ?? ""}
+                        onChange={(e) => update({ address: e.target.value })}
+                        className="rounded-xl resize-none"
+                        rows={2}
+                        placeholder="Home address"
+                      />
+                    </FormField>
+                  </div>
+                </div>
+              )}
 
               <CustomFieldsSection
                 fields={s.customFields ?? []}
-                disabled={false}
+                disabled={!isEditing}
                 onChange={(customFields) => update({ customFields })}
               />
 
               <DocumentsSection
                 docs={s.documents ?? []}
-                disabled={false}
+                disabled={!isEditing}
                 onAdd={handleDocUpload}
                 onRemove={(id) =>
                   update({
@@ -435,18 +529,64 @@ function StudentProfile() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2.5 pt-0">
-              <Button
-                className="w-full rounded-xl"
-                onClick={handleSave}
-                disabled={save.isPending || !hasChanges}
-              >
-                <Save className="mr-2 h-4 w-4" />
-                {save.isPending ? "Saving..." : "Save Changes"}
-              </Button>
+              {isEditing ? (
+                <>
+                  <Button
+                    className="w-full rounded-xl"
+                    onClick={handleSave}
+                    disabled={save.isPending || !hasChanges}
+                  >
+                    <Save className="mr-2 h-4 w-4" />
+                    {save.isPending ? "Saving..." : isNew ? "Create Profile" : "Save Changes"}
+                  </Button>
+                  {!isNew ? (
+                    <Button
+                      variant="ghost"
+                      className="w-full rounded-xl"
+                      onClick={() => {
+                        setIsEditing(false);
+                        if (original) setS(original);
+                      }}
+                    >
+                      <X className="mr-2 h-4 w-4" />
+                      Cancel Edit
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="ghost"
+                      className="w-full rounded-xl"
+                      asChild
+                    >
+                      <Link
+                        to="/students/$classId/$gender"
+                        params={{
+                          classId: s.standard ?? "8",
+                          gender: s.gender ?? "male",
+                        }}
+                      >
+                        <X className="mr-2 h-4 w-4" />
+                        Cancel
+                      </Link>
+                    </Button>
+                  )}
+                </>
+              ) : (
+                <Button
+                  className="w-full rounded-xl"
+                  onClick={() => setIsEditing(true)}
+                >
+                  <Edit className="mr-2 h-4 w-4" />
+                  Edit Profile
+                </Button>
+              )}
               <FaceScanButton
                 disabled={!s.profilePicUrl}
                 imageUrl={s.profilePicUrl}
-                onDescriptor={(d) => update({ faceDescriptor: d })}
+                onDescriptor={(d) => {
+                  update({ faceDescriptor: d });
+                  setIsEditing(true);
+                  toast.info("Face details captured. Click 'Save Changes' to update student record.");
+                }}
               />
               {/* Face scan required warning */}
               {(!s.faceDescriptor || s.faceDescriptor.length === 0) && (
@@ -479,47 +619,40 @@ function StudentProfile() {
             </CardContent>
           </Card>
 
-          {/* Student summary card */}
-          {!isNew && (
+          {/* Student summary card (only visible during editing to keep info handy) */}
+          {!isNew && isEditing && (
             <Card className="border-border/60 shadow-card">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-                  Student Info
+                  Original Info
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 pt-0">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Class</span>
-                  <span className="font-semibold">{s.standard}</span>
+                  <span className="font-semibold">{original?.standard}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Gender</span>
-                  <span className="font-semibold capitalize">{s.gender}</span>
+                  <span className="font-semibold capitalize">{original?.gender}</span>
                 </div>
-                {s.rollNumber && (
+                {original?.rollNumber && (
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">Roll No.</span>
-                    <span className="font-semibold">{s.rollNumber}</span>
+                    <span className="font-semibold">{original?.rollNumber}</span>
                   </div>
                 )}
-                {s.dob && (
+                {original?.dob && (
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">Date of Birth</span>
-                    <span className="font-semibold">{formatIndianDate(s.dob)}</span>
+                    <span className="font-semibold">{formatIndianDate(original?.dob)}</span>
                   </div>
                 )}
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Documents</span>
                   <span className="font-semibold">
-                    {s.documents?.length ?? 0}
+                    {original?.documents?.length ?? 0}
                   </span>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Face ID</span>
-                  <StatusBadge
-                    status={s.faceDescriptor ? "present" : "muted"}
-                    label={s.faceDescriptor ? "Registered" : "Not set"}
-                  />
                 </div>
               </CardContent>
             </Card>
