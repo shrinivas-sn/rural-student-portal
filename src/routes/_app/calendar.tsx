@@ -53,7 +53,7 @@ import { toast } from "sonner";
 import { getDb } from "@/lib/firebase";
 import { writeBatch, doc, serverTimestamp } from "firebase/firestore";
 import { useQueryClient } from "@tanstack/react-query";
-import { fetchIndianHolidays, type CalendarificHoliday } from "@/services/calendarific";
+import { fetchIndianHolidaysServer, type CalendarificHoliday } from "@/services/calendarific";
 import { Checkbox } from "@/components/ui/checkbox";
 
 export const Route = createFileRoute("/_app/calendar")({
@@ -133,11 +133,11 @@ function CalendarManager() {
     }
     setSyncLoading(true);
     try {
-      const holidays = await fetchIndianHolidays(yearNum);
+      const holidays = await fetchIndianHolidaysServer({ data: yearNum });
       
       // Group holidays by local date to prevent duplicates and merge labels
       const mergedMap: Record<string, CalendarificHoliday> = {};
-      holidays.forEach((h) => {
+      holidays.forEach((h: CalendarificHoliday) => {
         const { year, month, day } = h.date.datetime;
         const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
         
