@@ -14,6 +14,7 @@ import {
   useSchoolCalendar,
   useSetCalendarDay,
   useDeleteCalendarDay,
+  calendarMonthKey,
 } from "@/hooks/use-school-calendar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -44,11 +45,16 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { PageHeader } from "@/components/common/page-header";
-import { ChevronLeft, ChevronRight, CalendarX2, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, CalendarX2, Trash2, RefreshCw, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatIndianDate } from "@/lib/date-format";
 import type { CalendarDayType } from "@/lib/types";
 import { toast } from "sonner";
+import { getDb } from "@/lib/firebase";
+import { writeBatch, doc, serverTimestamp } from "firebase/firestore";
+import { useQueryClient } from "@tanstack/react-query";
+import { fetchIndianHolidays, type CalendarificHoliday } from "@/services/calendarific";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export const Route = createFileRoute("/_app/calendar")({
   component: CalendarPage,
@@ -108,6 +114,128 @@ function CalendarManager() {
   const { data: entries = [], isLoading } = useSchoolCalendar(month);
   const setDay = useSetCalendarDay();
   const deleteDay = useDeleteCalendarDay();
+
+  // Sync state and handlers
+  const [syncDialogOpen, setSyncDialogOpen] = useState(false);
+  const [syncYear, setSyncYear] = useState(String(today.getFullYear()));
+  const [syncLoading, setSyncLoading] = useState(false);
+  const [apiHolidays, setApiHolidays] = useState<CalendarificHoliday[]>([]);
+  const [selectedHolidays, setSelectedHolidays] = useState<Record<string, boolean>>({});
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const queryClient = useQueryClient();
+
+  const handleFetchHolidays = async () => {
+    const yearNum = Number(syncYear);
+    if (isNaN(yearNum) || yearNum < 2020 || yearNum > 2049) {
+      toast.error("Please enter a valid year between 2020 and 2049.");
+      return;
+    }
+    setSyncLoading(true);
+    try {
+      const holidays = await fetchIndianHolidays(yearNum);
+      
+      // Group holidays by local date to prevent duplicates and merge labels
+      const mergedMap: Record<string, CalendarificHoliday> = {};
+      holidays.forEach((h) => {
+        const { year, month, day } = h.date.datetime;
+        const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        
+        if (mergedMap[dateStr]) {
+          if (!mergedMap[dateStr].name.includes(h.name)) {
+            mergedMap[dateStr].name += ` / ${h.name}`;
+          }
+        } else {
+          mergedMap[dateStr] = {
+            ...h,
+            name: h.name,
+          };
+        }
+      });
+
+      const uniqueHolidays = Object.values(mergedMap).sort((a, b) => {
+        const dateA = `${a.date.datetime.year}-${String(a.date.datetime.month).padStart(2, "0")}-${String(a.date.datetime.day).padStart(2, "0")}`;
+        const dateB = `${b.date.datetime.year}-${String(b.date.datetime.month).padStart(2, "0")}-${String(b.date.datetime.day).padStart(2, "0")}`;
+        return dateA.localeCompare(dateB);
+      });
+
+      setApiHolidays(uniqueHolidays);
+      
+      // By default, select all unique holidays
+      const initialSelected: Record<string, boolean> = {};
+      uniqueHolidays.forEach((h) => {
+        const { year, month, day } = h.date.datetime;
+        const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        initialSelected[dateStr] = true;
+      });
+      setSelectedHolidays(initialSelected);
+      toast.success(`Found and grouped ${uniqueHolidays.length} unique holidays for ${syncYear}.`);
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setSyncLoading(false);
+    }
+  };
+
+  const handleImportHolidays = async () => {
+    const toImport = apiHolidays.filter((h) => {
+      const { year, month, day } = h.date.datetime;
+      const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      return selectedHolidays[dateStr];
+    });
+
+    if (toImport.length === 0) {
+      toast.error("No holidays selected for import.");
+      return;
+    }
+
+    setSyncLoading(true);
+    try {
+      const db = getDb();
+      const batch = writeBatch(db);
+
+      toImport.forEach((h) => {
+        const { year, month, day } = h.date.datetime;
+        const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const docRef = doc(db, "school_calendar", dateStr);
+        batch.set(docRef, {
+          date: dateStr,
+          type: "holiday",
+          label: h.name,
+          createdBy: "calendarific_api",
+          createdAt: serverTimestamp(),
+          isSystem: true,
+        });
+      });
+
+      await batch.commit();
+      toast.success(`Successfully imported ${toImport.length} holidays!`);
+
+      // Invalidate the query caches for all affected months so they refresh instantly
+      const affectedMonths = new Set<string>();
+      toImport.forEach((h) => {
+        const { year, month, day } = h.date.datetime;
+        const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        affectedMonths.add(dateStr.slice(0, 7)); // get yyyy-MM
+      });
+
+      affectedMonths.forEach((monthStr) => {
+        queryClient.invalidateQueries({ queryKey: calendarMonthKey(monthStr) });
+      });
+
+      setSyncDialogOpen(false);
+      setApiHolidays([]);
+      setSearchQuery("");
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setSyncLoading(false);
+    }
+  };
+
+  const filteredHolidays = apiHolidays.filter((h) =>
+    h.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   const [y, m] = month.split("-").map(Number);
   const daysInMonth = getDaysInMonth(new Date(y, m - 1));
@@ -180,7 +308,16 @@ function CalendarManager() {
       <PageHeader
         title="School Calendar"
         subtitle="Mark holidays, exam days, and events. Attendance % calculations automatically exclude holidays."
-      />
+      >
+        <Button
+          variant="outline"
+          className="rounded-xl gap-1.5 shadow-sm border-primary/20 hover:bg-primary/5 hover:text-primary transition-colors"
+          onClick={() => setSyncDialogOpen(true)}
+        >
+          <RefreshCw className="h-4 w-4" />
+          Sync Holidays from API
+        </Button>
+      </PageHeader>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {/* ── Calendar Grid ── */}
@@ -436,6 +573,170 @@ function CalendarManager() {
                 {setDay.isPending ? "Saving..." : "Save"}
               </Button>
             </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* ── Sync Holidays Dialog ── */}
+      <Dialog open={syncDialogOpen} onOpenChange={(open) => {
+        setSyncDialogOpen(open);
+        if (!open) {
+          setApiHolidays([]);
+          setSearchQuery("");
+        }
+      }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <RefreshCw className="h-5 w-5 text-primary animate-none" />
+              Sync Holidays from API
+            </DialogTitle>
+            <DialogDescription>
+              Fetch Indian holidays for a selected year and import them directly into the school calendar.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 mt-2">
+            <div className="flex gap-2">
+              <div className="flex-1 space-y-1.5">
+                <label className="text-xs font-medium text-muted-foreground">Select Year</label>
+                <Input
+                  type="number"
+                  min={2020}
+                  max={2049}
+                  value={syncYear}
+                  onChange={(e) => setSyncYear(e.target.value)}
+                  placeholder="e.g. 2026"
+                  className="rounded-xl"
+                  id="sync-year-input"
+                />
+              </div>
+              <div className="flex items-end">
+                <Button
+                  onClick={handleFetchHolidays}
+                  disabled={syncLoading}
+                  className="rounded-xl"
+                >
+                  {syncLoading ? "Fetching..." : "Fetch"}
+                </Button>
+              </div>
+            </div>
+
+            {apiHolidays.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between border-b pb-2">
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id="select-all-holidays"
+                      checked={
+                        apiHolidays.length > 0 &&
+                        apiHolidays.every((h) => {
+                          const { year, month, day } = h.date.datetime;
+                          const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+                          return selectedHolidays[dateStr];
+                        })
+                      }
+                      onCheckedChange={(checked) => {
+                        const newSelected: Record<string, boolean> = {};
+                        if (checked) {
+                          apiHolidays.forEach((h) => {
+                            const { year, month, day } = h.date.datetime;
+                            const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+                            newSelected[dateStr] = true;
+                          });
+                        }
+                        setSelectedHolidays(newSelected);
+                      }}
+                    />
+                    <label
+                      htmlFor="select-all-holidays"
+                      className="text-xs font-semibold cursor-pointer select-none text-muted-foreground uppercase"
+                    >
+                      Select All ({apiHolidays.length})
+                    </label>
+                  </div>
+                  
+                  <div className="relative w-40">
+                    <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                    <Input
+                      placeholder="Filter..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="h-8 rounded-lg pl-8 text-xs"
+                      id="holiday-search-filter"
+                    />
+                  </div>
+                </div>
+
+                <div className="overflow-y-auto max-h-[250px] pr-1 space-y-2">
+                  {filteredHolidays.map((h, index) => {
+                    const { year, month, day } = h.date.datetime;
+                    const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+                    const isChecked = !!selectedHolidays[dateStr];
+                    const holidayType = h.type && h.type.length > 0 ? h.type[0] : "Holiday";
+                    return (
+                      <div
+                        key={`${dateStr}-${index}`}
+                        className={cn(
+                          "flex items-start gap-2.5 rounded-lg border p-2 transition-colors",
+                          isChecked
+                            ? "bg-accent/40 border-primary/20"
+                            : "bg-background border-border/50"
+                        )}
+                      >
+                        <Checkbox
+                          id={`holiday-${dateStr}`}
+                          checked={isChecked}
+                          onCheckedChange={(checked) => {
+                            setSelectedHolidays((prev) => ({
+                              ...prev,
+                              [dateStr]: !!checked,
+                            }));
+                          }}
+                          className="mt-0.5"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <label
+                            htmlFor={`holiday-${dateStr}`}
+                            className="text-xs font-semibold leading-none cursor-pointer select-none block truncate"
+                          >
+                            {h.name}
+                          </label>
+                          <span className="text-[10px] text-muted-foreground">
+                            {formatIndianDate(dateStr)} · {holidayType}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {filteredHolidays.length === 0 && (
+                    <p className="text-center py-6 text-xs text-muted-foreground">
+                      No holidays match your filter.
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex gap-2 pt-2 border-t">
+                  <Button
+                    variant="outline"
+                    className="rounded-xl flex-1"
+                    onClick={() => {
+                      setApiHolidays([]);
+                      setSyncDialogOpen(false);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    className="rounded-xl flex-1"
+                    onClick={handleImportHolidays}
+                    disabled={syncLoading}
+                  >
+                    {syncLoading ? "Syncing..." : "Sync Selected"}
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
         </DialogContent>
       </Dialog>

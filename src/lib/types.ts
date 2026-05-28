@@ -52,4 +52,6 @@ export interface CalendarEntry {
   label: string;          // "Diwali", "Annual Sports Day", etc.
   createdBy?: string;     // admin email
   createdAt?: any;        // Firestore serverTimestamp
+  isSystem?: boolean;     // Indicates if this entry was imported from an external API
 }
+
