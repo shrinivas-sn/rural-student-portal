@@ -35,11 +35,11 @@ export interface CalendarificResponse {
  * Executes EXCLUSIVELY on the backend server to hide/protect the API key.
  * Uses default POST server function which has robust support for .validator() and .handler().
  */
-export const fetchIndianHolidaysServer = createServerFn()
+export const fetchIndianHolidaysServer = createServerFn({ method: "GET" })
   .inputValidator((year: number) => year)
   .handler(async ({ data: year }): Promise<CalendarificHoliday[]> => {
-    // Read the secret key on the server-side (supports Node process.env and bundler scopes)
-    const apiKey = process.env.CALENDARIFIC_API_KEY || (import.meta.env && import.meta.env.CALENDARIFIC_API_KEY);
+    // Read the secret key on the server-side (Cloudflare Worker runtime env)
+    const apiKey = process.env.CALENDARIFIC_API_KEY;
     
     if (!apiKey) {
       throw new Error(
