@@ -371,7 +371,7 @@ function AppSidebar() {
                   >
                     <Link to="/class-assignments">
                       <BookOpen className="h-4 w-4" />
-                      <span>Class Assignments</span>
+                      <span>Assign Teachers</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

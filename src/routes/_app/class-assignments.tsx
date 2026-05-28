@@ -129,16 +129,16 @@ function ClassAssignmentsPage() {
       await save.mutateAsync(assignment);
       setDrafts((prev) => ({ ...prev, [cls]: {} }));
       setEditing((prev) => ({ ...prev, [cls]: false }));
-      toast.success(`Class ${cls} assignment saved.`);
+      toast.success(`Class ${cls} teacher assignment saved.`);
     } catch {
-      toast.error("Failed to save assignment.");
+      toast.error("Failed to save teacher assignment.");
     }
   };
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Class Teacher Assignments"
+        title="Assign Teachers to Classes"
         subtitle="Assign a Main Teacher (1 class only) and a Substitute Teacher (can cover multiple classes). Teachers will only see their assigned class on login."
       />
 
@@ -218,7 +218,7 @@ function ClassAssignmentsPage() {
                         onClick={() => startEdit(cls)}
                       >
                         <Pencil className="mr-2 h-4 w-4" />
-                        {isSaved ? "Edit Assignment" : "Assign Teachers"}
+                        {isSaved ? "Edit Teacher Assignment" : "Assign Teacher"}
                       </Button>
                     </>
                   )}
