@@ -20,6 +20,7 @@ import {
   Users,
   CalendarDays,
   BookOpen,
+  ClipboardCheck,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -333,6 +334,24 @@ function AppSidebar() {
                     <Link to="/reports">
                       <FileBarChart className="h-4 w-4" />
                       <span>Reports</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              {/* Test Marks — Admin + Teacher */}
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname.startsWith("/marks")}
+                    className={cn(
+                      "rounded-xl font-medium transition-all",
+                      pathname.startsWith("/marks")
+                        ? "bg-primary/10 text-primary"
+                        : "text-foreground/70 hover:bg-accent hover:text-foreground",
+                    )}
+                  >
+                    <Link to="/marks">
+                      <ClipboardCheck className="h-4 w-4" />
+                      <span>Test Marks</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
