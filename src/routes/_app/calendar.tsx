@@ -19,6 +19,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NumericInput } from "@/components/ui/numeric-input";
 import {
   Dialog,
   DialogContent,
@@ -608,10 +609,8 @@ function CalendarManager() {
             <div className="flex gap-2">
               <div className="flex-1 space-y-1.5">
                 <label className="text-xs font-medium text-muted-foreground">Select Year</label>
-                <Input
-                  type="number"
-                  min={2020}
-                  max={2049}
+                <NumericInput
+                  allowDecimals={false}
                   value={syncYear}
                   onChange={(e) => setSyncYear(e.target.value)}
                   placeholder="e.g. 2026"
