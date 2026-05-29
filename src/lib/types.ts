@@ -55,3 +55,47 @@ export interface CalendarEntry {
   isSystem?: boolean;     // Indicates if this entry was imported from an external API
 }
 
+// ── Test Marks (F6) ──────────────────────────────────────────────────────────
+
+export type ClassStandardId = "8" | "9" | "10";
+
+export const TEST_SUBJECTS = [
+  "Mathematics",
+  "Science",
+  "Social Science",
+  "English",
+  "Kannada",
+  "Hindi",
+] as const;
+export type TestSubject = (typeof TEST_SUBJECTS)[number];
+
+export const TEST_NAMES = [
+  "Unit Test 1",
+  "Unit Test 2",
+  "Midterm Exam",
+  "Annual Exam",
+] as const;
+export type TestName = (typeof TEST_NAMES)[number];
+
+/** One Firestore document per test — all students' scores grouped together. */
+export interface TestRecord {
+  id: string;                       // Firestore document ID
+  classId: ClassStandardId;
+  subject: TestSubject;
+  testName: TestName;
+  totalMarks: number;               // Max possible marks (25, 50, 100, ...)
+  date: string;                     // yyyy-MM-dd
+  scores: Record<string, number>;   // studentId -> marks obtained
+  absents: string[];                // studentIds who were absent
+  createdBy: string;                // author email/name
+  createdAt?: any;                  // Firestore serverTimestamp
+}
+
+/** Performance band derived from percentage (35% pass threshold). */
+export type GradeBand =
+  | "Distinction"   // >= 85
+  | "First Class"   // 60 – 84
+  | "Pass"          // 35 – 59
+  | "Fail"          // < 35
+  | "Absent";       // student missed the exam
+

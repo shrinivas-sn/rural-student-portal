@@ -13,6 +13,7 @@ import {
 } from "firebase/firestore";
 import { getDb } from "@/lib/firebase";
 import type { Notice } from "@/hooks/use-notices";
+import type { TestRecord } from "@/lib/types";
 
 // ── Notices ───────────────────────────────────────────────────────────────────
 
@@ -87,5 +88,33 @@ export function useStudentAttendanceForMonth(studentId: string, month: string) {
     },
     enabled: !!studentId && !!month,
     staleTime: isPast ? Infinity : 30_000,
+  });
+}
+
+// ── Test Marks ────────────────────────────────────────────────────────────────
+
+/**
+ * Fetch all test records for the student's class — always from the real
+ * `marks` collection (students have no demo / recruiter mode).
+ * Returns the raw TestRecord list ordered newest-first; the UI filters to
+ * the records that include this student.
+ */
+export function useStudentMarks(studentId: string, classId: string) {
+  return useQuery<TestRecord[]>({
+    queryKey: ["student-marks", classId, studentId],
+    queryFn: async () => {
+      const db = getDb();
+      const snap = await getDocs(
+        query(collection(db, "marks"), where("classId", "==", classId)),
+      );
+      const list = snap.docs.map(
+        (d) => ({ id: d.id, ...d.data() } as TestRecord),
+      );
+      // Newest first by date string (yyyy-MM-dd sorts lexically)
+      list.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+      return list;
+    },
+    enabled: !!studentId && !!classId,
+    staleTime: 60_000,
   });
 }
