@@ -21,11 +21,14 @@ import { Route as AppStaffRouteImport } from './routes/_app/staff'
 import { Route as AppReportsRouteImport } from './routes/_app/reports'
 import { Route as AppNoticesRouteImport } from './routes/_app/notices'
 import { Route as AppMoodRouteImport } from './routes/_app/mood'
+import { Route as AppMarksRouteImport } from './routes/_app/marks'
 import { Route as AppClassAssignmentsRouteImport } from './routes/_app/class-assignments'
 import { Route as AppCalendarRouteImport } from './routes/_app/calendar'
 import { Route as AppAttendanceRouteImport } from './routes/_app/attendance'
+import { Route as AppMarksIndexRouteImport } from './routes/_app/marks.index'
 import { Route as AppAttendanceIndexRouteImport } from './routes/_app/attendance.index'
 import { Route as AppStudentStudentIdRouteImport } from './routes/_app/student.$studentId'
+import { Route as AppMarksClassIdRouteImport } from './routes/_app/marks.$classId'
 import { Route as AppClassClassIdRouteImport } from './routes/_app/class.$classId'
 import { Route as AppBulkEditClassIdRouteImport } from './routes/_app/bulk-edit.$classId'
 import { Route as AppAttendanceClassIdRouteImport } from './routes/_app/attendance.$classId'
@@ -90,6 +93,11 @@ const AppMoodRoute = AppMoodRouteImport.update({
   path: '/mood',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMarksRoute = AppMarksRouteImport.update({
+  id: '/marks',
+  path: '/marks',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppClassAssignmentsRoute = AppClassAssignmentsRouteImport.update({
   id: '/class-assignments',
   path: '/class-assignments',
@@ -105,6 +113,11 @@ const AppAttendanceRoute = AppAttendanceRouteImport.update({
   path: '/attendance',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMarksIndexRoute = AppMarksIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppMarksRoute,
+} as any)
 const AppAttendanceIndexRoute = AppAttendanceIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -114,6 +127,11 @@ const AppStudentStudentIdRoute = AppStudentStudentIdRouteImport.update({
   id: '/student/$studentId',
   path: '/student/$studentId',
   getParentRoute: () => AppRoute,
+} as any)
+const AppMarksClassIdRoute = AppMarksClassIdRouteImport.update({
+  id: '/$classId',
+  path: '/$classId',
+  getParentRoute: () => AppMarksRoute,
 } as any)
 const AppClassClassIdRoute = AppClassClassIdRouteImport.update({
   id: '/class/$classId',
@@ -144,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/attendance': typeof AppAttendanceRouteWithChildren
   '/calendar': typeof AppCalendarRoute
   '/class-assignments': typeof AppClassAssignmentsRoute
+  '/marks': typeof AppMarksRouteWithChildren
   '/mood': typeof AppMoodRoute
   '/notices': typeof AppNoticesRoute
   '/reports': typeof AppReportsRoute
@@ -155,8 +174,10 @@ export interface FileRoutesByFullPath {
   '/attendance/$classId': typeof AppAttendanceClassIdRoute
   '/bulk-edit/$classId': typeof AppBulkEditClassIdRoute
   '/class/$classId': typeof AppClassClassIdRoute
+  '/marks/$classId': typeof AppMarksClassIdRoute
   '/student/$studentId': typeof AppStudentStudentIdRoute
   '/attendance/': typeof AppAttendanceIndexRoute
+  '/marks/': typeof AppMarksIndexRoute
   '/students/$classId/$gender': typeof AppStudentsClassIdGenderRoute
 }
 export interface FileRoutesByTo {
@@ -175,8 +196,10 @@ export interface FileRoutesByTo {
   '/attendance/$classId': typeof AppAttendanceClassIdRoute
   '/bulk-edit/$classId': typeof AppBulkEditClassIdRoute
   '/class/$classId': typeof AppClassClassIdRoute
+  '/marks/$classId': typeof AppMarksClassIdRoute
   '/student/$studentId': typeof AppStudentStudentIdRoute
   '/attendance': typeof AppAttendanceIndexRoute
+  '/marks': typeof AppMarksIndexRoute
   '/students/$classId/$gender': typeof AppStudentsClassIdGenderRoute
 }
 export interface FileRoutesById {
@@ -187,6 +210,7 @@ export interface FileRoutesById {
   '/_app/attendance': typeof AppAttendanceRouteWithChildren
   '/_app/calendar': typeof AppCalendarRoute
   '/_app/class-assignments': typeof AppClassAssignmentsRoute
+  '/_app/marks': typeof AppMarksRouteWithChildren
   '/_app/mood': typeof AppMoodRoute
   '/_app/notices': typeof AppNoticesRoute
   '/_app/reports': typeof AppReportsRoute
@@ -199,8 +223,10 @@ export interface FileRoutesById {
   '/_app/attendance/$classId': typeof AppAttendanceClassIdRoute
   '/_app/bulk-edit/$classId': typeof AppBulkEditClassIdRoute
   '/_app/class/$classId': typeof AppClassClassIdRoute
+  '/_app/marks/$classId': typeof AppMarksClassIdRoute
   '/_app/student/$studentId': typeof AppStudentStudentIdRoute
   '/_app/attendance/': typeof AppAttendanceIndexRoute
+  '/_app/marks/': typeof AppMarksIndexRoute
   '/_app/students/$classId/$gender': typeof AppStudentsClassIdGenderRoute
 }
 export interface FileRouteTypes {
@@ -212,6 +238,7 @@ export interface FileRouteTypes {
     | '/attendance'
     | '/calendar'
     | '/class-assignments'
+    | '/marks'
     | '/mood'
     | '/notices'
     | '/reports'
@@ -223,8 +250,10 @@ export interface FileRouteTypes {
     | '/attendance/$classId'
     | '/bulk-edit/$classId'
     | '/class/$classId'
+    | '/marks/$classId'
     | '/student/$studentId'
     | '/attendance/'
+    | '/marks/'
     | '/students/$classId/$gender'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -243,8 +272,10 @@ export interface FileRouteTypes {
     | '/attendance/$classId'
     | '/bulk-edit/$classId'
     | '/class/$classId'
+    | '/marks/$classId'
     | '/student/$studentId'
     | '/attendance'
+    | '/marks'
     | '/students/$classId/$gender'
   id:
     | '__root__'
@@ -254,6 +285,7 @@ export interface FileRouteTypes {
     | '/_app/attendance'
     | '/_app/calendar'
     | '/_app/class-assignments'
+    | '/_app/marks'
     | '/_app/mood'
     | '/_app/notices'
     | '/_app/reports'
@@ -266,8 +298,10 @@ export interface FileRouteTypes {
     | '/_app/attendance/$classId'
     | '/_app/bulk-edit/$classId'
     | '/_app/class/$classId'
+    | '/_app/marks/$classId'
     | '/_app/student/$studentId'
     | '/_app/attendance/'
+    | '/_app/marks/'
     | '/_app/students/$classId/$gender'
   fileRoutesById: FileRoutesById
 }
@@ -363,6 +397,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoodRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/marks': {
+      id: '/_app/marks'
+      path: '/marks'
+      fullPath: '/marks'
+      preLoaderRoute: typeof AppMarksRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/class-assignments': {
       id: '/_app/class-assignments'
       path: '/class-assignments'
@@ -384,6 +425,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAttendanceRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/marks/': {
+      id: '/_app/marks/'
+      path: '/'
+      fullPath: '/marks/'
+      preLoaderRoute: typeof AppMarksIndexRouteImport
+      parentRoute: typeof AppMarksRoute
+    }
     '/_app/attendance/': {
       id: '/_app/attendance/'
       path: '/'
@@ -397,6 +445,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/student/$studentId'
       preLoaderRoute: typeof AppStudentStudentIdRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/_app/marks/$classId': {
+      id: '/_app/marks/$classId'
+      path: '/$classId'
+      fullPath: '/marks/$classId'
+      preLoaderRoute: typeof AppMarksClassIdRouteImport
+      parentRoute: typeof AppMarksRoute
     }
     '/_app/class/$classId': {
       id: '/_app/class/$classId'
@@ -443,10 +498,25 @@ const AppAttendanceRouteWithChildren = AppAttendanceRoute._addFileChildren(
   AppAttendanceRouteChildren,
 )
 
+interface AppMarksRouteChildren {
+  AppMarksClassIdRoute: typeof AppMarksClassIdRoute
+  AppMarksIndexRoute: typeof AppMarksIndexRoute
+}
+
+const AppMarksRouteChildren: AppMarksRouteChildren = {
+  AppMarksClassIdRoute: AppMarksClassIdRoute,
+  AppMarksIndexRoute: AppMarksIndexRoute,
+}
+
+const AppMarksRouteWithChildren = AppMarksRoute._addFileChildren(
+  AppMarksRouteChildren,
+)
+
 interface AppRouteChildren {
   AppAttendanceRoute: typeof AppAttendanceRouteWithChildren
   AppCalendarRoute: typeof AppCalendarRoute
   AppClassAssignmentsRoute: typeof AppClassAssignmentsRoute
+  AppMarksRoute: typeof AppMarksRouteWithChildren
   AppMoodRoute: typeof AppMoodRoute
   AppNoticesRoute: typeof AppNoticesRoute
   AppReportsRoute: typeof AppReportsRoute
@@ -462,6 +532,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAttendanceRoute: AppAttendanceRouteWithChildren,
   AppCalendarRoute: AppCalendarRoute,
   AppClassAssignmentsRoute: AppClassAssignmentsRoute,
+  AppMarksRoute: AppMarksRouteWithChildren,
   AppMoodRoute: AppMoodRoute,
   AppNoticesRoute: AppNoticesRoute,
   AppReportsRoute: AppReportsRoute,
