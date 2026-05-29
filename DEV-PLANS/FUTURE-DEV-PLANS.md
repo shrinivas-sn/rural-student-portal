@@ -265,6 +265,21 @@ This document tracks features that have been discussed but deliberately postpone
 
 ---
 
+### F15. PWA Push Notifications (Web Push)
+**Status:** Postponed ⏸️
+**Effort:** Medium | **Impact:** High
+**What:** Instantly notify students/parents of new notice board updates using the browser's native Web Push API without paid SMS gateway dependencies.
+
+**How to build:**
+- Create standard Service Worker `public/sw.js` with `push` & `notificationclick` event listeners (skip caching to prevent hydration/offline conflicts).
+- Exclude SW registration in Lovable editor iframes (`window.self !== window.top`) or preview hostnames (`id-preview--*`).
+- Store subscriptions in `push_subscriptions` Firestore collection grouped by `getCollectionName` for Sandbox safety.
+- Write a secure TanStack Start Server Function `sendPushNotification` that signs payload with VAPID Private Key on the server using Web Crypto (no heavy Node-only packages).
+- Add opt-in prompt banner in the Student/Staff portals.
+- Trigger push notifications asynchronously in `useAddNotice` mutation.
+
+---
+
 ## Build Priority Reference
 
 ### For Portfolio Impact (demos & interviews):
