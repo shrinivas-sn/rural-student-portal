@@ -19,6 +19,7 @@ import { PageHeader } from "@/components/common/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NumericInput } from "@/components/ui/numeric-input";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
@@ -426,11 +427,8 @@ function MarksEntryPage() {
                       {s.gender === "male" ? "Boy" : "Girl"}
                     </p>
                   </div>
-                  <Input
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    max={totalMarks}
+                  <NumericInput
+                    allowDecimals={false}
                     placeholder="—"
                     value={isAbsent ? "" : (score ?? "")}
                     disabled={isAbsent}
