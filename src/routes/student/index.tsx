@@ -158,46 +158,6 @@ function StudentDashboard() {
           )}
         </CardContent>
       </Card>
-
-      {/* Quick link tiles */}
-      <div className="grid grid-cols-3 gap-3">
-        {QUICK_LINKS.map(({ to, label, icon: Icon, accent, color }) => (
-          <Link
-            key={to}
-            to={to}
-            style={{ borderTop: `3px solid ${accent}` }}
-            className="flex flex-col items-center gap-2 rounded-2xl border border-border/60 bg-card px-2 py-4 text-center shadow-sm transition-all hover:shadow-md active:scale-95"
-          >
-            <div className={cn("flex h-10 w-10 items-center justify-center rounded-xl", color)}>
-              <Icon className="h-5 w-5" />
-            </div>
-            <span className="text-[10px] font-semibold leading-tight text-foreground">
-              {label}
-            </span>
-          </Link>
-        ))}
-      </div>
-
-      {/* Student details summary */}
-      <Card className="border-border/60 shadow-card">
-        <CardContent className="p-4 space-y-2.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            My Details
-          </p>
-          {[
-            ["Class", `Class ${student.standard}`],
-            ["Roll Number", student.rollNumber ?? "–"],
-            ["Date of Birth", formatIndianDate(student.dob)],
-            ["Gender", student.gender === "male" ? "Male" : "Female"],
-            ...(student.fatherName ? [["Father's Name", student.fatherName]] : []),
-          ].map(([label, value]) => (
-            <div key={label} className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">{label}</span>
-              <span className="font-semibold text-right max-w-[60%] truncate">{value}</span>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
     </div>
   );
 }
