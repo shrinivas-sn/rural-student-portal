@@ -1,48 +1,14 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { format } from "date-fns";
 import { useStudentAuth } from "@/contexts/student-auth-context";
 import { useStudentAttendanceForMonth } from "@/hooks/use-student-data";
 import { useSchoolCalendar, getWorkingDaysInRange } from "@/hooks/use-school-calendar";
 import { Card, CardContent } from "@/components/ui/card";
-import { CalendarDays, User, Bell, BookCheck } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { formatIndianDate } from "@/lib/date-format";
 
 export const Route = createFileRoute("/student/")({
   component: StudentDashboard,
 });
-
-const QUICK_LINKS = [
-  {
-    to: "/student/attendance" as const,
-    label: "Attendance History",
-    icon: CalendarDays,
-    accent: "#3b82f6",
-    color: "bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-300",
-  },
-  {
-    to: "/student/results" as const,
-    label: "My Results",
-    icon: BookCheck,
-    accent: "#a855f7",
-    color: "bg-purple-50 text-purple-600 dark:bg-purple-950/40 dark:text-purple-300",
-  },
-  {
-    to: "/student/notices" as const,
-    label: "Events",
-    icon: Bell,
-    accent: "#f59e0b",
-    color: "bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300",
-  },
-  {
-    to: "/student/profile" as const,
-    label: "My Profile",
-    icon: User,
-    accent: "#22c55e",
-    color: "bg-green-50 text-green-600 dark:bg-green-950/40 dark:text-green-300",
-  },
-] as const;
 
 // Circular SVG ring constants
 const RING_R = 45;
@@ -190,46 +156,6 @@ function StudentDashboard() {
               ⚠️ Your attendance is below 75%. Please attend classes regularly to avoid detention.
             </p>
           )}
-        </CardContent>
-      </Card>
-
-      {/* Quick link tiles */}
-      <div className="grid grid-cols-3 gap-3">
-        {QUICK_LINKS.map(({ to, label, icon: Icon, accent, color }) => (
-          <Link
-            key={to}
-            to={to}
-            style={{ borderTop: `3px solid ${accent}` }}
-            className="flex flex-col items-center gap-2 rounded-2xl border border-border/60 bg-card px-2 py-4 text-center shadow-sm transition-all hover:shadow-md active:scale-95"
-          >
-            <div className={cn("flex h-10 w-10 items-center justify-center rounded-xl", color)}>
-              <Icon className="h-5 w-5" />
-            </div>
-            <span className="text-[10px] font-semibold leading-tight text-foreground">
-              {label}
-            </span>
-          </Link>
-        ))}
-      </div>
-
-      {/* Student details summary */}
-      <Card className="border-border/60 shadow-card">
-        <CardContent className="p-4 space-y-2.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            My Details
-          </p>
-          {[
-            ["Class", `Class ${student.standard}`],
-            ["Roll Number", student.rollNumber ?? "–"],
-            ["Date of Birth", formatIndianDate(student.dob)],
-            ["Gender", student.gender === "male" ? "Male" : "Female"],
-            ...(student.fatherName ? [["Father's Name", student.fatherName]] : []),
-          ].map(([label, value]) => (
-            <div key={label} className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">{label}</span>
-              <span className="font-semibold text-right max-w-[60%] truncate">{value}</span>
-            </div>
-          ))}
         </CardContent>
       </Card>
     </div>
