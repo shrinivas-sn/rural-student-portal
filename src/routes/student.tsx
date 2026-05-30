@@ -133,7 +133,7 @@ function StudentLayout() {
       <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-md">
         <div className="flex items-center justify-between px-4 py-3">
           {/* Student info */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 shrink-0">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary text-sm font-bold">
               {student.name?.[0]?.toUpperCase() ?? "S"}
             </div>
@@ -145,8 +145,37 @@ function StudentLayout() {
             </div>
           </div>
 
+          {/* ── Inline nav pills (hidden on small screens, shown md+) ── */}
+          <nav className="hidden md:flex flex-1 items-center justify-center gap-1.5 overflow-x-auto px-3 scrollbar-none">
+            {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
+              const isActive =
+                pathname === to ||
+                (to === "/student" && (pathname === "/student" || pathname === "/student/"));
+              return (
+                <Link
+                  key={to}
+                  to={to}
+                  className={cn(
+                    "group flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold transition-all",
+                    isActive
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-muted-foreground hover:bg-accent hover:text-foreground hover:scale-[1.03] active:scale-95",
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      "h-4 w-4 transition-transform",
+                      isActive ? "scale-110" : "group-hover:scale-110",
+                    )}
+                  />
+                  <span className="tracking-wide">{label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
           {/* Right actions: Bell + Logout */}
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 shrink-0">
             {/* ── Notification Bell ── */}
             <div className="relative" ref={popoverRef}>
               <Button
@@ -262,8 +291,8 @@ function StudentLayout() {
         </div>
       </header>
 
-      {/* ── Top navigation pills (horizontal scroll on small screens) ── */}
-      <nav className="sticky top-[57px] z-20 border-b border-border bg-background/80 backdrop-blur-md">
+      {/* ── Mobile nav pills (visible below md) ── */}
+      <nav className="sticky top-[57px] z-20 border-b border-border bg-background/80 backdrop-blur-md md:hidden">
         <div className="flex items-center gap-1.5 overflow-x-auto px-3 py-2 scrollbar-none">
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
             const isActive =
