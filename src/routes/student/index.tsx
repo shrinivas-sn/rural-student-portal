@@ -1,48 +1,14 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { format } from "date-fns";
 import { useStudentAuth } from "@/contexts/student-auth-context";
 import { useStudentAttendanceForMonth } from "@/hooks/use-student-data";
 import { useSchoolCalendar, getWorkingDaysInRange } from "@/hooks/use-school-calendar";
 import { Card, CardContent } from "@/components/ui/card";
-import { CalendarDays, User, Bell, BookCheck } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { formatIndianDate } from "@/lib/date-format";
 
 export const Route = createFileRoute("/student/")({
   component: StudentDashboard,
 });
-
-const QUICK_LINKS = [
-  {
-    to: "/student/attendance" as const,
-    label: "Attendance History",
-    icon: CalendarDays,
-    accent: "#3b82f6",
-    color: "bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-300",
-  },
-  {
-    to: "/student/results" as const,
-    label: "My Results",
-    icon: BookCheck,
-    accent: "#a855f7",
-    color: "bg-purple-50 text-purple-600 dark:bg-purple-950/40 dark:text-purple-300",
-  },
-  {
-    to: "/student/notices" as const,
-    label: "Events",
-    icon: Bell,
-    accent: "#f59e0b",
-    color: "bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300",
-  },
-  {
-    to: "/student/profile" as const,
-    label: "My Profile",
-    icon: User,
-    accent: "#22c55e",
-    color: "bg-green-50 text-green-600 dark:bg-green-950/40 dark:text-green-300",
-  },
-] as const;
 
 // Circular SVG ring constants
 const RING_R = 45;
