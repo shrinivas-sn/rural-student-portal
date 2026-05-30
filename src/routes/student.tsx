@@ -6,7 +6,7 @@ import { useEffect, useState, useRef } from "react";
 import { useStudentAuth } from "@/contexts/student-auth-context";
 import { useStudentNotices } from "@/hooks/use-student-data";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, CalendarDays, User, Bell, LogOut, Pin } from "lucide-react";
+import { LayoutDashboard, CalendarDays, User, Bell, LogOut, Pin, GraduationCap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import {
@@ -28,6 +28,7 @@ export const Route = createFileRoute("/student")({
 const NAV_ITEMS = [
   { to: "/student", label: "Dashboard", icon: LayoutDashboard },
   { to: "/student/attendance", label: "Attendance", icon: CalendarDays },
+  { to: "/student/results", label: "Academics", icon: GraduationCap },
   { to: "/student/notices", label: "Events", icon: Bell },
   { to: "/student/profile", label: "Profile", icon: User },
 ] as const;
