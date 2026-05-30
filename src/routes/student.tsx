@@ -262,14 +262,9 @@ function StudentLayout() {
         </div>
       </header>
 
-      {/* ── Page content — extra bottom padding for fixed nav bar ── */}
-      <main className="flex-1 overflow-y-auto px-4 py-5 pb-24">
-        <Outlet />
-      </main>
-
-      {/* ── Bottom navigation bar (mobile-first) ── */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-border bg-background/90 backdrop-blur-md">
-        <div className="flex items-center justify-around px-2 py-2">
+      {/* ── Top navigation pills (horizontal scroll on small screens) ── */}
+      <nav className="sticky top-[57px] z-20 border-b border-border bg-background/80 backdrop-blur-md">
+        <div className="flex items-center gap-1.5 overflow-x-auto px-3 py-2 scrollbar-none">
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
             const isActive =
               pathname === to ||
@@ -279,23 +274,29 @@ function StudentLayout() {
                 key={to}
                 to={to}
                 className={cn(
-                  "flex flex-col items-center gap-1 min-w-0 rounded-xl px-3 py-1.5 transition-all",
+                  "group flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-all",
                   isActive
-                    ? "text-primary"
-                    : "text-muted-foreground hover:text-foreground",
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground hover:scale-[1.03] active:scale-95",
                 )}
               >
                 <Icon
-                  className={cn("h-5 w-5 transition-transform", isActive && "scale-110")}
+                  className={cn(
+                    "h-4 w-4 transition-transform",
+                    isActive ? "scale-110" : "group-hover:scale-110",
+                  )}
                 />
-                <span className="text-[9px] font-semibold uppercase tracking-wide truncate">
-                  {label}
-                </span>
+                <span className="tracking-wide">{label}</span>
               </Link>
             );
           })}
         </div>
       </nav>
+
+      {/* ── Page content ── */}
+      <main className="flex-1 overflow-y-auto px-4 py-5">
+        <Outlet />
+      </main>
     </div>
   );
 }
