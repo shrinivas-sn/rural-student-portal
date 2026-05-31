@@ -1,9 +1,10 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { LayoutDashboard, ScanFace, Smile, FileBarChart, GraduationCap, Megaphone } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 type NavItem = {
-  label: string;
+  labelKey: string;
   Icon: React.ComponentType<{ className?: string }>;
   match: (p: string) => boolean;
 } & (
@@ -18,14 +19,14 @@ type NavItem = {
 const items: NavItem[] = [
   {
     to: "/",
-    label: "Home",
+    labelKey: "nav.dashboard",
     Icon: LayoutDashboard,
     match: (p: string) => p === "/",
   },
   {
     to: "/class/$classId",
     params: { classId: "8" },
-    label: "Classes",
+    labelKey: "nav.classes",
     Icon: GraduationCap,
     match: (p: string) =>
       p.startsWith("/class") ||
@@ -34,20 +35,20 @@ const items: NavItem[] = [
   },
   {
     to: "/attendance",
-    label: "Attendance",
+    labelKey: "student.attendance",
     Icon: ScanFace,
     match: (p: string) => p === "/attendance",
   },
   {
     to: "/reports",
-    label: "Reports",
+    labelKey: "nav.reports",
     Icon: FileBarChart,
     match: (p: string) =>
       p.startsWith("/reports") || p.startsWith("/attendance/"),
   },
   {
     to: "/notices",
-    label: "Notices",
+    labelKey: "nav.noticeBoard",
     Icon: Megaphone,
     match: (p: string) => p.startsWith("/notices"),
   },
@@ -55,6 +56,7 @@ const items: NavItem[] = [
 
 export function MobileNav() {
   const pathname = useRouterState({ select: (r) => r.location.pathname });
+  const { t } = useTranslation();
   return (
     <nav
       aria-label="Primary"
@@ -65,12 +67,13 @@ export function MobileNav() {
         {items.map((it) => {
           const active = it.match(pathname);
           const Icon = it.Icon;
+          const label = t(it.labelKey);
           return (
-            <li key={it.label}>
+            <li key={it.labelKey}>
               <Link
                 to={it.to}
                 params={it.params as any}
-                aria-label={it.label}
+                aria-label={label}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "relative flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-semibold tracking-tight transition-all active:scale-95",
@@ -95,7 +98,7 @@ export function MobileNav() {
                     )}
                   />
                 </span>
-                <span>{it.label}</span>
+                <span>{label}</span>
               </Link>
             </li>
           );
