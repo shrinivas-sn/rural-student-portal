@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { LayoutDashboard, CalendarDays, User, Bell, LogOut, Pin, GraduationCap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
+import { LanguageToggle } from "@/components/common/language-toggle";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,11 +28,11 @@ export const Route = createFileRoute("/student")({
 });
 
 const NAV_ITEMS = [
-  { to: "/student", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/student/attendance", label: "Attendance", icon: CalendarDays },
-  { to: "/student/results", label: "Academics", icon: GraduationCap },
-  { to: "/student/notices", label: "Events", icon: Bell },
-  { to: "/student/profile", label: "Profile", icon: User },
+  { to: "/student", labelKey: "student.dashboard", icon: LayoutDashboard },
+  { to: "/student/attendance", labelKey: "student.attendance", icon: CalendarDays },
+  { to: "/student/results", labelKey: "student.academics", icon: GraduationCap },
+  { to: "/student/notices", labelKey: "student.events", icon: Bell },
+  { to: "/student/profile", labelKey: "student.profile", icon: User },
 ] as const;
 
 // ── localStorage helpers for unread tracking ─────────────────────────────────
@@ -62,6 +64,7 @@ function timeAgo(date: Date): string {
 
 function StudentLayout() {
   const { isLoggedIn, session, logout } = useStudentAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { data: allNotices = [] } = useStudentNotices();
@@ -120,7 +123,7 @@ function StudentLayout() {
 
   const handleLogout = () => {
     logout();
-    toast.info("Signed out from Student Portal.");
+    toast.info(t("student.signedOutToast"));
     navigate({ to: "/student-login" });
   };
 
@@ -140,14 +143,14 @@ function StudentLayout() {
             <div className="leading-tight">
               <p className="text-[13px] font-semibold">{student.name}</p>
               <p className="text-[10px] text-muted-foreground">
-                Class {student.standard} · Roll No. {student.rollNumber}
+                {t("student.classLabel")} {student.standard} · {t("student.rollNo")} {student.rollNumber}
               </p>
             </div>
           </div>
 
           {/* ── Inline nav pills (hidden on small screens, shown md+) ── */}
           <nav className="hidden md:flex flex-1 items-center justify-center gap-1.5 overflow-x-auto px-3 scrollbar-none">
-            {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
+            {NAV_ITEMS.map(({ to, labelKey, icon: Icon }) => {
               const isActive =
                 pathname === to ||
                 (to === "/student" && (pathname === "/student" || pathname === "/student/"));
@@ -168,7 +171,7 @@ function StudentLayout() {
                       isActive ? "scale-110" : "group-hover:scale-110",
                     )}
                   />
-                  <span className="tracking-wide">{label}</span>
+                  <span className="tracking-wide">{t(labelKey)}</span>
                 </Link>
               );
             })}
@@ -176,13 +179,14 @@ function StudentLayout() {
 
           {/* Right actions: Bell + Logout */}
           <div className="flex items-center gap-1 shrink-0">
+            <LanguageToggle className="mr-1" />
             {/* ── Notification Bell ── */}
             <div className="relative" ref={popoverRef}>
               <Button
                 variant="ghost"
                 size="icon"
                 className="relative h-7 w-7 text-muted-foreground hover:text-foreground"
-                title="Notifications"
+                title={t("common.notifications")}
                 onClick={handleBellClick}
               >
                 <Bell className="h-4 w-4" />
@@ -197,15 +201,15 @@ function StudentLayout() {
               {bellOpen && (
                 <div className="absolute right-0 top-9 z-50 w-72 rounded-2xl border border-border bg-background shadow-xl">
                   <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-                    <p className="text-sm font-semibold">Notifications</p>
+                    <p className="text-sm font-semibold">{t("common.notifications")}</p>
                     {unreadCount === 0 && (
-                      <span className="text-[10px] text-muted-foreground">All caught up ✓</span>
+                      <span className="text-[10px] text-muted-foreground">{t("student.allCaughtUp")}</span>
                     )}
                   </div>
 
                   {previewNotices.length === 0 ? (
                     <div className="px-4 py-6 text-center text-xs text-muted-foreground">
-                      No notices yet
+                      {t("student.noNotices")}
                     </div>
                   ) : (
                     <ul className="divide-y divide-border">
@@ -250,7 +254,7 @@ function StudentLayout() {
                       className="block text-center text-xs font-medium text-primary hover:underline"
                       onClick={() => setBellOpen(false)}
                     >
-                      View all notices →
+                      {t("student.viewAllNotices")}
                     </Link>
                   </div>
                 </div>
@@ -264,25 +268,23 @@ function StudentLayout() {
                   variant="ghost"
                   size="icon"
                   className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                  title="Sign out"
+                  title={t("common.signOut")}
                 >
                   <LogOut className="h-4 w-4" />
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Sign out?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    You will be returned to the login page. Your session will be cleared.
-                  </AlertDialogDescription>
+                  <AlertDialogTitle>{t("common.signOutQuestion")}</AlertDialogTitle>
+                  <AlertDialogDescription>{t("student.signOutDesc")}</AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
+                  <AlertDialogCancel className="rounded-xl">{t("common.cancel")}</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={handleLogout}
                     className="rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   >
-                    Sign Out
+                    {t("common.signOut")}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -294,7 +296,7 @@ function StudentLayout() {
       {/* ── Mobile nav pills (visible below md) ── */}
       <nav className="sticky top-[57px] z-20 border-b border-border bg-background/80 backdrop-blur-md md:hidden">
         <div className="flex items-center gap-1.5 overflow-x-auto px-3 py-2 scrollbar-none">
-          {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
+          {NAV_ITEMS.map(({ to, labelKey, icon: Icon }) => {
             const isActive =
               pathname === to ||
               (to === "/student" && (pathname === "/student" || pathname === "/student/"));
@@ -315,7 +317,7 @@ function StudentLayout() {
                     isActive ? "scale-110" : "group-hover:scale-110",
                   )}
                 />
-                <span className="tracking-wide">{label}</span>
+                <span className="tracking-wide">{t(labelKey)}</span>
               </Link>
             );
           })}
