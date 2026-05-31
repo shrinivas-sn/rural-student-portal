@@ -228,7 +228,7 @@ function AppSidebar() {
                       >
                         <Link to="/class/$classId" params={{ classId: c.id }}>
                           <GraduationCap className="h-4 w-4" />
-                          <span>{c.label}</span>
+                          <span>{t("nav.class")} {c.labelKey}</span>
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
