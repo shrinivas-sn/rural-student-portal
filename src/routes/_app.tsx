@@ -163,7 +163,7 @@ function AppSidebar() {
           {/* ── Overview ── */}
           <SidebarGroup>
             <SidebarGroupLabel className="px-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">
-              Overview
+              {t("nav.overview")}
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
@@ -180,7 +180,7 @@ function AppSidebar() {
                   >
                     <Link to="/">
                       <LayoutDashboard className="h-4 w-4" />
-                      <span>Dashboard</span>
+                      <span>{t("nav.dashboard")}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -197,7 +197,7 @@ function AppSidebar() {
                   >
                     <Link to="/notices">
                       <Megaphone className="h-4 w-4" />
-                      <span>Notice Board</span>
+                      <span>{t("nav.noticeBoard")}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -208,7 +208,7 @@ function AppSidebar() {
           {/* ── Classes ── */}
           <SidebarGroup>
             <SidebarGroupLabel className="px-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">
-              Classes
+              {t("nav.classes")}
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
@@ -241,20 +241,20 @@ function AppSidebar() {
           {/* ── AI Tools ── */}
           <SidebarGroup>
             <SidebarGroupLabel className="px-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">
-              AI Tools
+              {t("nav.aiTools")}
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {[
                   {
                     to: "/attendance",
-                    label: "Mark Attendance",
+                    label: t("nav.markAttendance"),
                     icon: ScanFace,
                     active: pathname === "/attendance",
                   },
                   {
                     to: "/mood",
-                    label: "Class Mood",
+                    label: t("nav.classMood"),
                     icon: Smile,
                     active: pathname === "/mood",
                   },
@@ -285,7 +285,7 @@ function AppSidebar() {
           {/* ── Admin ── */}
           <SidebarGroup>
             <SidebarGroupLabel className="px-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">
-              Admin
+              {t("nav.admin")}
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
@@ -298,7 +298,7 @@ function AppSidebar() {
                     className="rounded-xl font-medium text-foreground/70 hover:bg-accent hover:text-foreground transition-all"
                   >
                     <ArrowUpCircle className="h-4 w-4" />
-                    <span>Promote Students</span>
+                    <span>{t("nav.promoteStudents")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}
@@ -317,7 +317,7 @@ function AppSidebar() {
                   >
                     <Link to="/staff">
                       <Users className="h-4 w-4" />
-                      <span>Staff Management</span>
+                      <span>{t("nav.staffManagement")}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -336,7 +336,7 @@ function AppSidebar() {
                   >
                     <Link to="/reports">
                       <FileBarChart className="h-4 w-4" />
-                      <span>Reports</span>
+                      <span>{t("nav.reports")}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -354,7 +354,7 @@ function AppSidebar() {
                   >
                     <Link to="/marks">
                       <ClipboardCheck className="h-4 w-4" />
-                      <span>Test Marks</span>
+                      <span>{t("nav.testMarks")}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -373,7 +373,7 @@ function AppSidebar() {
                   >
                     <Link to="/calendar">
                       <CalendarDays className="h-4 w-4" />
-                      <span>School Calendar</span>
+                      <span>{t("nav.schoolCalendar")}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -393,7 +393,7 @@ function AppSidebar() {
                   >
                     <Link to="/class-assignments">
                       <BookOpen className="h-4 w-4" />
-                      <span>Assign Teachers</span>
+                      <span>{t("nav.assignTeachers")}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -412,7 +412,7 @@ function AppSidebar() {
                     className="rounded-xl font-medium text-foreground/70 hover:bg-accent hover:text-foreground transition-all"
                   >
                     <HelpCircle className="h-4 w-4" />
-                    <span>User Guide</span>
+                    <span>{t("nav.userGuide")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
@@ -449,7 +449,7 @@ function AppSidebar() {
                       ? "bg-primary/15 text-primary"
                       : "bg-muted text-muted-foreground",
                   )}>
-                    {role === "admin" ? "👑 Admin" : "Teacher"}
+                    {role === "admin" ? `👑 ${t("common.admin")}` : t("common.teacher")}
                   </span>
                 )}
               </div>
@@ -466,18 +466,16 @@ function AppSidebar() {
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Sign out?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      You will be switched back to Demo Mode. Any unsaved changes will be lost.
-                    </AlertDialogDescription>
+                    <AlertDialogTitle>{t("common.signOutQuestion")}</AlertDialogTitle>
+                    <AlertDialogDescription>{t("auth.signOutAdminDesc")}</AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
+                    <AlertDialogCancel className="rounded-xl">{t("common.cancel")}</AlertDialogCancel>
                     <AlertDialogAction
                       onClick={() => signOut()}
                       className="rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
                     >
-                      Sign Out
+                      {t("common.signOut")}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
@@ -489,7 +487,7 @@ function AppSidebar() {
               className="rounded-xl font-medium text-foreground/70 hover:bg-accent hover:text-foreground transition-all"
             >
               <LogIn className="h-4 w-4" />
-              <span>Staff Access</span>
+              <span>{t("common.staffAccess")}</span>
               <ChevronRight className="ml-auto h-3.5 w-3.5 opacity-50" />
             </SidebarMenuButton>
           )}
@@ -499,7 +497,7 @@ function AppSidebar() {
             className="mt-2 flex items-center justify-center gap-1.5 rounded-xl border border-border/60 py-2 text-[11px] font-semibold text-muted-foreground hover:border-primary/40 hover:bg-primary/5 hover:text-primary transition-all"
           >
             <GraduationCap className="h-3.5 w-3.5" />
-            Student / Parent Portal →
+            {t("common.studentParentPortal")} →
           </Link>
         </SidebarFooter>
       </Sidebar>
