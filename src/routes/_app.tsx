@@ -513,6 +513,7 @@ function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
   const { isDemoMode, user, signOut } = useAuth();
   const { theme, toggle } = useTheme();
   const router = useRouter();
+  const { t } = useTranslation();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -520,14 +521,14 @@ function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
   useIdleTimeout({
     enabled: !!user && !isDemoMode,
     onWarn: () =>
-      toast.warning("You'll be signed out in 60 seconds due to inactivity.", {
+      toast.warning(t("auth.idleWarn"), {
         duration: 60000,
         id: "idle-warning",
       }),
     onSignOut: () => {
       toast.dismiss("idle-warning");
       signOut();
-      toast.info("Signed out due to inactivity.");
+      toast.info(t("auth.idleSignedOut"));
     },
   });
 
@@ -610,7 +611,7 @@ function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
           type="text"
-          placeholder="Search students, pages, notices..."
+          placeholder={t("common.searchPlaceholder")}
           className="h-9 w-full cursor-pointer rounded-xl border border-border bg-background pl-9 pr-4 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-shadow"
           readOnly
           onClick={onOpenSearch}
@@ -623,23 +624,26 @@ function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
         {mounted && !isOnline && (
           <span className="hidden items-center gap-1.5 rounded-full border border-warning/30 bg-warning/10 px-2.5 py-1 text-[11px] font-semibold text-warning sm:flex">
             <WifiOff className="h-3 w-3" />
-            Offline
+            {t("common.offline")}
           </span>
         )}
         {/* Today's date — desktop only */}
         <div className="hidden flex-col items-end leading-tight lg:flex">
-          <span className="text-[11px] font-medium text-muted-foreground">Today</span>
+          <span className="text-[11px] font-medium text-muted-foreground">{t("common.today")}</span>
           <span className="text-[12px] font-semibold" suppressHydrationWarning>{today}</span>
         </div>
 
         <div className="h-5 w-px bg-border hidden lg:block" />
+
+        {/* Language switch */}
+        <LanguageToggle />
 
         {/* Voice command */}
         <Button
           variant={isListening ? "default" : "ghost"}
           size="icon"
           onClick={toggleVoice}
-          title="Voice command"
+          title={t("common.voiceCommand")}
           className="h-9 w-9 rounded-xl"
         >
           <Mic className="h-4 w-4" />
@@ -649,7 +653,7 @@ function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
         <Button
           variant="ghost"
           size="icon"
-          title="Notifications"
+          title={t("common.notifications")}
           className="relative h-9 w-9 rounded-xl text-muted-foreground hover:text-foreground"
         >
           <Bell className="h-4 w-4" />
@@ -660,7 +664,7 @@ function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
           variant="ghost"
           size="icon"
           onClick={toggle}
-          title="Toggle theme"
+          title={t("common.toggleTheme")}
           className="h-9 w-9 rounded-xl text-muted-foreground hover:text-foreground"
           suppressHydrationWarning
         >
@@ -680,10 +684,10 @@ function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
           </div>
           <div className="hidden flex-col leading-tight sm:flex">
             <span className="text-[12px] font-semibold">
-              {isDemoMode ? "Demo User" : (user?.displayName?.split(" ")[0] ?? "Admin")}
+              {isDemoMode ? t("common.demoUser") : (user?.displayName?.split(" ")[0] ?? t("common.admin"))}
             </span>
             <span className="text-[10px] text-muted-foreground">
-              {isDemoMode ? "Read-only access" : "Staff"}
+              {isDemoMode ? t("common.demoReadOnly") : t("common.staff")}
             </span>
           </div>
         </div>
