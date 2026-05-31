@@ -66,6 +66,8 @@ import { GlobalSearch } from "@/components/layout/global-search";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
+import { LanguageToggle } from "@/components/common/language-toggle";
 
 export const Route = createFileRoute("/_app")({
   component: AppLayout,
@@ -92,13 +94,14 @@ function AppLayout() {
 }
 
 const classes = [
-  { id: "8", label: "Class 8" },
-  { id: "9", label: "Class 9" },
-  { id: "10", label: "Class 10" },
+  { id: "8", labelKey: "8" },
+  { id: "9", labelKey: "9" },
+  { id: "10", labelKey: "10" },
 ];
 
 function AppSidebar() {
   const { user, role, isDemoMode, signOut } = useAuth();
+  const { t } = useTranslation();
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const { isMobile, setOpenMobile } = useSidebar();
   const [tourOpen, setTourOpen] = useState(false);
