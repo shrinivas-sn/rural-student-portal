@@ -1,0 +1,87 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "loading": "Loading...",
+    "search": "Search",
+    "today": "Today",
+    "yes": "Yes",
+    "no": "No",
+    "confirm": "Confirm",
+    "signOut": "Sign Out",
+    "signOutQuestion": "Sign out?",
+    "signIn": "Sign in",
+    "staffAccess": "Staff Access",
+    "admin": "Admin",
+    "teacher": "Teacher",
+    "staff": "Staff",
+    "demoUser": "Demo User",
+    "demoReadOnly": "Read-only access",
+    "offline": "Offline",
+    "notifications": "Notifications",
+    "toggleTheme": "Toggle theme",
+    "voiceCommand": "Voice command",
+    "language": "Language",
+    "english": "English",
+    "kannada": "ಕನ್ನಡ",
+    "searchPlaceholder": "Search students, pages, notices...",
+    "studentParentPortal": "Student / Parent Portal",
+    "tryAgain": "Try again",
+    "goHome": "Go home"
+  },
+  "nav": {
+    "overview": "Overview",
+    "classes": "Classes",
+    "aiTools": "AI Tools",
+    "admin": "Admin",
+    "dashboard": "Dashboard",
+    "noticeBoard": "Notice Board",
+    "class": "Class",
+    "markAttendance": "Mark Attendance",
+    "classMood": "Class Mood",
+    "promoteStudents": "Promote Students",
+    "staffManagement": "Staff Management",
+    "reports": "Reports",
+    "testMarks": "Test Marks",
+    "schoolCalendar": "School Calendar",
+    "assignTeachers": "Assign Teachers",
+    "userGuide": "User Guide"
+  },
+  "student": {
+    "dashboard": "Dashboard",
+    "attendance": "Attendance",
+    "academics": "Academics",
+    "events": "Events",
+    "profile": "Profile",
+    "classLabel": "Class",
+    "rollNo": "Roll No.",
+    "allCaughtUp": "All caught up ✓",
+    "noNotices": "No notices yet",
+    "viewAllNotices": "View all notices →",
+    "signOutDesc": "You will be returned to the login page. Your session will be cleared.",
+    "signedOutToast": "Signed out from Student Portal."
+  },
+  "auth": {
+    "signOutAdminDesc": "You will be switched back to Demo Mode. Any unsaved changes will be lost.",
+    "idleWarn": "You'll be signed out in 60 seconds due to inactivity.",
+    "idleSignedOut": "Signed out due to inactivity."
+  },
+  "page": {
+    "markAttendance": {
+      "title": "Mark Attendance",
+      "subtitle": "AI face recognition will identify students from the camera and mark them present automatically."
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "desc": "The page you're looking for doesn't exist or has been moved."
+  },
+  "error": {
+    "title": "This page didn't load"
+  }
+}
