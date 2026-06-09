@@ -42,6 +42,8 @@ Rural schools in India still rely on paper registers for attendance, printed for
 | **State Management** | TanStack Query (React Query v5) | All server state is managed through query keys. Firestore `onSnapshot` listeners pipe realtime updates into the query cache. |
 | **Deployment** | Cloudflare Workers (via `@cloudflare/vite-plugin`) | SSR on Cloudflare's edge network. Hosting via Lovable platform. |
 | **PWA** | manifest.json + IndexedDB Firestore persistence | App is installable on mobile. Firestore has offline persistence enabled via `enableIndexedDbPersistence`. |
+| **Localization** | `react-i18next` + custom translation loader | UI localization (English/Kannada) with preferences saved to localStorage. |
+| **Holiday API** | Calendarific API | Fetches national holidays via a secure server function (`fetchIndianHolidaysServer`). |
 
 ---
 
@@ -53,7 +55,7 @@ src/
 │   ├── ui/              # shadcn/ui primitives (Button, Dialog, Card, etc.)
 │   ├── attendance/       # AttendanceScanner (face-api camera component)
 │   ├── auth/             # SignInDialog (Google sign-in popup)
-│   ├── common/           # FormField, PageHeader, StatCard, StatusBadge
+│   ├── common/           # FormField, PageHeader, StatCard, StatusBadge, LanguageToggle, OfflineBanner
 │   ├── layout/           # GlobalSearch, MobileNav (bottom tab bar for staff)
 │   ├── mood/             # MoodMonitor (expression detection camera)
 │   ├── student/          # AttendanceCard, ShareAttendanceModal (student portal components)
@@ -65,7 +67,8 @@ src/
 │   └── theme-context.tsx          # Dark/Light mode toggle
 ├── hooks/
 │   ├── use-students.ts        # CRUD hooks for student records (demo/recruiter-aware)
-│   ├── use-student-data.ts    # Read-only hooks for Student Portal (always real data)
+│   ├── use-student-data.ts    # Read-only hooks for Student Portal (always real data, includes useStudentMarks)
+│   ├── use-marks.ts           # CRUD hooks for test marks & stats (demo/recruiter-aware)
 │   ├── use-notices.ts         # CRUD hooks for notice board (demo/recruiter-aware)
 │   ├── use-staff-roles.ts     # CRUD hooks for staff_roles collection (always real)
 │   ├── use-class-assignments.ts # CRUD hooks for class teacher assignments (main/substitute)
@@ -75,10 +78,15 @@ src/
 │   ├── use-online-status.ts   # Network status detection for offline badge
 │   ├── use-recruiter-mode.ts  # Recruiter sandbox mode detection (?mode=recruiter)
 │   └── use-mobile.tsx         # Responsive breakpoint detection
+├── i18n/
+│   ├── index.ts               # i18next config (English & Kannada UI translations)
+│   └── locales/
+│       ├── en.json            # English translations
+│       └── kn.json            # Kannada translations
 ├── lib/
 │   ├── firebase.ts       # Firebase app init, Firestore offline persistence, bootstrap admin list
 │   ├── collections.ts    # getCollectionName() — demo / recruiter / live collection routing
-│   ├── types.ts           # Student, AttendanceRecord, CustomField, etc.
+│   ├── types.ts           # Student, AttendanceRecord, CustomField, TestRecord, etc.
 │   ├── face-api.ts        # Lazy model loading (attendance: 3 models, mood: 5 models)
 │   ├── cloudinary.ts      # Image upload + client-side compression
 │   ├── date-format.ts     # Indian date display (dd/MM/yyyy) — never for Firestore keys
@@ -86,6 +94,7 @@ src/
 │   ├── calendar-utils.ts  # Calendar helper functions (month/day calculations)
 │   ├── pdf-student.ts     # Student profile PDF generation
 │   ├── pdf-monthly.ts     # Monthly attendance register PDF
+│   ├── pdf-report-card.ts # Progress report card PDF generation
 │   ├── pdf.ts             # Shared PDF utilities
 │   ├── csv.ts             # CSV import/export (PapaParse, quotes: true for safe commas)
 │   ├── fuzzy-match.ts     # Fuzzy search matching (used by GlobalSearch)
@@ -106,8 +115,11 @@ src/
 │   │   ├── attendance.index.tsx   # Class selector for marking attendance
 │   │   ├── attendance.$classId.tsx # Face-scan attendance page for a class
 │   │   ├── bulk-edit.$classId.tsx # Spreadsheet-style bulk editing
-│   │   ├── calendar.tsx           # School calendar (holidays, events)
+│   │   ├── calendar.tsx           # School calendar (holidays, events, API sync)
 │   │   ├── class-assignments.tsx  # Class teacher assignment management (Admin)
+│   │   ├── marks.tsx              # Test Marks layout shell
+│   │   ├── marks.index.tsx        # Test records list & class stats
+│   │   ├── marks.$classId.tsx     # Spreadsheet-style marks entry grid
 │   │   ├── mood.tsx               # Class Mood Monitor
 │   │   ├── notices.tsx            # Notice Board (CRUD, class-target restricted for teachers)
 │   │   ├── reports.tsx            # Attendance reports + PDF download
@@ -118,7 +130,10 @@ src/
 │       ├── index.tsx              # Student dashboard (attendance %)
 │       ├── attendance.tsx         # Attendance calendar view
 │       ├── profile.tsx            # Read-only student profile + PDF download
-│       └── notices.tsx            # Read-only notice board
+│       ├── notices.tsx            # Read-only notice board
+│       └── results.tsx            # Read-only test results & Report Card PDF download
+├── services/
+│   └── calendarific.ts    # Secure Server Function to fetch holidays from Calendarific
 └── styles.css             # Global CSS + Tailwind config + CSS variables
 ```
 
@@ -171,6 +186,7 @@ The app uses TanStack Router's **layout route** pattern to split into two comple
 | `students` | `demo_students` | `recruiter_students` | Staff + Student Portal | All student records (name, roll, DOB, class, gender, photo, custom fields, face descriptor) |
 | `attendance` | `demo_attendance` | `recruiter_attendance` | Staff + Student Portal | Individual attendance records (studentId, date, status, method) |
 | `notices` | `demo_notices` | `recruiter_notices` | Staff + Student Portal | School announcements (title, body, pinned, targetClass, createdAt, createdBy) |
+| `marks` | `demo_marks` | `recruiter_marks` | Staff + Student Portal | Scores entered for class tests (classId, subject, testName, totalMarks, date, scores map, absents) |
 | `school_calendar` | `demo_school_calendar` | `recruiter_school_calendar` | Staff only | School calendar entries (holidays, events, exam dates) |
 | `class_assignments` | — | — | Staff only | Class teacher assignments (classId, mainTeacher, substituteTeacher) |
 | `staff_roles` | ❌ **Never prefixed** | ❌ **Never prefixed** | Staff only | Admin/Teacher email whitelist (email, name, role, addedBy, addedAt) |
@@ -292,8 +308,10 @@ The switch is controlled by a single function: `getCollectionName(baseName, isDe
 ### 8.12 School Calendar
 - Manage school holidays, events, and exam dates.
 - Staff can add/edit/delete calendar entries.
+- **External Holiday Sync**: Admins can fetch Indian national holidays for a selected year from the Calendarific API and sync them directly into the calendar. Call is executed on the server side via the `fetchIndianHolidaysServer` Server Function to hide/protect the API key.
 - Route: `/_app/calendar`
 - Hook: `hooks/use-school-calendar.ts`
+- Service: `services/calendarific.ts`
 - Utility: `lib/calendar-utils.ts`
 
 ### 8.13 Recruiter Sandbox Mode
@@ -307,6 +325,14 @@ The switch is controlled by a single function: `getCollectionName(baseName, isDe
 - Component: `components/student/share-attendance-modal.tsx`
 - Generates a visual attendance card (`components/student/attendance-card.tsx`) with stats.
 - Utility: `lib/attendance-utils.ts`
+
+### 8.15 Test Marks & Academic Results (F6)
+- **Teacher Grade Book (Staff Portal)**: Grid entry screen (optimized for mobile) located at `/_app/marks`. Allows entering scores, toggling student absence status, validating scores against the max marks bounds, and computing live statistics (Class Average, Highest/Lowest Marks, and Pass Rate) as values are typed.
+- **Student Performance Dashboard**: Read-only view under `/student/results` showing subject-wise progress bars, comparison overlays against class averages (+/- points), and performance grade bands (`Distinction`, `First Class`, `Pass`, `Fail`, `Absent`).
+- **PDF Report Cards**: Generates a progress report card compiling student information, marks history, and consolidated attendance figures using jsPDF + jsPDF-AutoTable.
+- Routes: `/_app/marks.tsx`, `/_app/marks.index.tsx`, `/_app/marks.$classId.tsx`, `/student/results.tsx`
+- Hooks: `hooks/use-marks.ts` (staff CRUD & stats), `hooks/use-student-data.ts` (`useStudentMarks`)
+- Helper: `lib/pdf-report-card.ts`
 
 ---
 
@@ -410,7 +436,7 @@ Currently, Firestore security rules are NOT heavily locked down (common for MVP 
 
 ## 16. Future Plans (Not Yet Implemented)
 
-1. **Kannada Language Support (i18n)** — Postponed due to complexity of translating dynamic user-entered data.
+1. **Kannada Translation for Dynamic Content** — UI translation for static text is already fully implemented using `react-i18next` (stored in `localStorage`). Translating dynamic, user-entered database content (student profiles, notices) is postponed.
 2. **Print-Friendly Styles (`@media print`)** — Postponed because dedicated PDF downloads already exist.
 3. **Custom Domain Routing** — Using separate domains for staff vs student portals. Can be done via Cloudflare Page Rules (zero code change) or `VITE_PORTAL_MODE` environment variable.
 
@@ -429,7 +455,7 @@ Currently, Firestore security rules are NOT heavily locked down (common for MVP 
 | Student Portal Data | `hooks/use-student-data.ts` |
 | Notice Board | `hooks/use-notices.ts`, `routes/_app/notices.tsx` |
 | Voice Commands | `hooks/use-voice-command.ts` |
-| PDF Generation | `lib/pdf-student.ts`, `lib/pdf-monthly.ts`, `lib/pdf.ts` |
+| PDF Generation | `lib/pdf-student.ts`, `lib/pdf-monthly.ts`, `lib/pdf-report-card.ts`, `lib/pdf.ts` |
 | Image Upload | `lib/cloudinary.ts` |
 | Date Formatting | `lib/date-format.ts` |
 | Theme | `contexts/theme-context.tsx`, `styles.css` |
@@ -440,8 +466,12 @@ Currently, Firestore security rules are NOT heavily locked down (common for MVP 
 | Promote Students | `components/students/promote-dialog.tsx` |
 | Class Teacher Assignments | `routes/_app/class-assignments.tsx`, `hooks/use-class-assignments.ts` |
 | School Calendar | `routes/_app/calendar.tsx`, `hooks/use-school-calendar.ts`, `lib/calendar-utils.ts` |
+| Holiday API Sync | `services/calendarific.ts`, `routes/_app/calendar.tsx` |
 | Recruiter Sandbox | `hooks/use-recruiter-mode.ts`, `lib/recruiter-seed.ts`, `lib/collections.ts` |
 | Share Attendance (WhatsApp) | `components/student/share-attendance-modal.tsx`, `components/student/attendance-card.tsx`, `lib/attendance-utils.ts` |
 | Network Status | `hooks/use-online-status.ts` |
+| Test Marks Entry & Stats | `hooks/use-marks.ts`, `routes/_app/marks.tsx`, `routes/_app/marks.index.tsx`, `routes/_app/marks.$classId.tsx` |
+| Student Results Dashboard | `routes/student/results.tsx`, `hooks/use-student-data.ts` (`useStudentMarks`) |
+| English / Kannada Toggle | `i18n/index.ts`, `components/common/language-toggle.tsx`, `routes/__root.tsx` |
 
 
