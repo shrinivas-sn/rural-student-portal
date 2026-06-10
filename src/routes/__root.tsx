@@ -70,10 +70,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "GHS Kotabagi — Student Portal" },
+      { title: "Student Portal" },
       { name: "description", content: "Modern AI-powered student portal." },
-      { property: "og:title", content: "GHS Kotabagi — Student Portal" },
-      { name: "twitter:title", content: "GHS Kotabagi — Student Portal" },
+      { property: "og:title", content: "Student Portal" },
+      { name: "twitter:title", content: "Student Portal" },
       { property: "og:description", content: "Modern AI-powered student portal." },
       { name: "twitter:description", content: "Modern AI-powered student portal." },
       { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/8548e9d0-dc46-411e-8b9e-9373cd7be14b" },

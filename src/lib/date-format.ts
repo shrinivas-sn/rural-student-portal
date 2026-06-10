@@ -1,5 +1,5 @@
 /**
- * Centralised date formatting for GHS Kotabagi Student Portal.
+ * Centralised date formatting for Student Portal.
  * All user-facing dates use Indian format: dd/MM/yyyy.
  *
  * IMPORTANT: Do NOT use these functions for internal Firestore date keys.

@@ -142,7 +142,7 @@ function AppSidebar() {
             </div>
             <div className="flex flex-col leading-tight">
               <span className="text-[13px] font-semibold tracking-tight">
-                GHS Kotabagi
+                Student Portal
               </span>
               <span className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
                 Student Portal

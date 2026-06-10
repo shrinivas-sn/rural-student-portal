@@ -94,7 +94,7 @@ export function generateMonthlyAttendancePdf({
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(10);
   doc.setFont("helvetica", "bold");
-  doc.text("GHS Kotabagi — Monthly Attendance Register", 14, 9);
+  doc.text("Monthly Attendance Register", 14, 9);
   doc.setFont("helvetica", "normal");
   doc.text(`Class ${classId}  ·  ${monthLabel}`, 297 - 14, 9, { align: "right" });
   doc.setTextColor(0, 0, 0);
@@ -138,7 +138,7 @@ export function generateMonthlyAttendancePdf({
   doc.setFontSize(7);
   doc.setTextColor(160, 160, 160);
   doc.text(
-    `Generated on ${new Date().toLocaleDateString("en-IN")} — GHS Kotabagi Student Portal`,
+    `Generated on ${new Date().toLocaleDateString("en-IN")} — Student Portal`,
     14,
     200,
   );
