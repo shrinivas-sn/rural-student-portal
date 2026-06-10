@@ -127,7 +127,7 @@ export function buildWhatsAppText(data: AttendanceCardData): string {
     `📈 *Attendance:* ${data.percentage}% ${badge}`,
     ``,
     `Regards,`,
-    `GHS Kotabagi High School`,
+    `Student Portal`,
   ];
   return lines.join("\n");
 }

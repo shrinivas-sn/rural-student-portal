@@ -52,7 +52,7 @@ function StudentDashboard() {
       {/* Welcome banner */}
       <div>
         <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">
-          GHS Kotabagi Student Portal
+          Student Portal
         </p>
         <h1 className="text-xl font-bold tracking-tight text-foreground">
           Hello, {student.name?.split(" ")[0]}! 👋

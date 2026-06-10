@@ -39,7 +39,7 @@ export function AttendanceCard({ data }: AttendanceCardProps) {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px" }}>
         <div>
           <div style={{ fontSize: "10px", fontWeight: 600, letterSpacing: "0.1em", color: "#94a3b8", textTransform: "uppercase", marginBottom: "2px" }}>
-            GHS Kotabagi Student Portal
+            Student Portal
           </div>
           <div style={{ fontSize: "16px", fontWeight: 700, color: "#f8fafc" }}>
             Attendance Report
@@ -117,7 +117,7 @@ export function AttendanceCard({ data }: AttendanceCardProps) {
 
       {/* Footer */}
       <div style={{ marginTop: "12px", textAlign: "center", fontSize: "9px", color: "#475569" }}>
-        GHS Kotabagi · Government High School, Kotabagi
+        Student Portal
       </div>
     </div>
   );
