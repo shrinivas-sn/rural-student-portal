@@ -1,7 +1,7 @@
 {
-  "name": "GHS Kotabagi — Student Portal",
-  "short_name": "GHS Kotabagi",
-  "description": "AI-powered student management portal for GHS Kotabagi.",
+  "name": "Student Portal",
+  "short_name": "Student Portal",
+  "description": "AI-powered student management portal.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
