@@ -51,7 +51,7 @@ function StudentLoginPage() {
         </div>
         <div className="text-center">
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            GHS Kotabagi
+            Student Portal
           </h1>
           <p className="text-sm text-muted-foreground">Student &amp; Parent Portal</p>
         </div>
@@ -147,7 +147,7 @@ function StudentLoginPage() {
       </Card>
 
       <p className="mt-8 text-center text-[11px] text-muted-foreground">
-        GHS Kotabagi — Powered by the Student Portal
+        Rural Student Portal
       </p>
     </div>
   );

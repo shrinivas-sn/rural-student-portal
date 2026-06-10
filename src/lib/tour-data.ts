@@ -17,7 +17,7 @@ export interface TourSlide {
 
 export const APP_TOUR: TourSlide[] = [
   {
-    title: "Welcome to GHS Kotabagi",
+    title: "Welcome to Student Portal",
     tagline: "Here's what this app does in 30 seconds",
     Icon: School,
     iconClassName: "text-primary",

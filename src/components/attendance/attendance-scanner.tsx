@@ -340,7 +340,7 @@ export function AttendanceScanner() {
         })
       : format(new Date(), "dd/MM/yyyy");
     const msg = encodeURIComponent(
-      `Dear Parent, ${student.name} of Class ${student.standard} was absent today, ${displayDate}. Please ensure regular attendance. — GHS Kotabagi`,
+      `Dear Parent, ${student.name} of Class ${student.standard} was absent today, ${displayDate}. Please ensure regular attendance. — Student Portal`,
     );
     return `https://wa.me/91${phone}?text=${msg}`;
   };

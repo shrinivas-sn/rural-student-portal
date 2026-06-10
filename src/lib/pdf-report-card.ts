@@ -173,7 +173,7 @@ export function generateStudentReportCardPdf({
   doc.setFontSize(8);
   doc.setTextColor(160, 160, 160);
   doc.text(
-    `Generated on ${new Date().toLocaleDateString("en-IN")} — GHS Kotabagi`,
+    `Generated on ${new Date().toLocaleDateString("en-IN")} — Student Portal`,
     14,
     287,
   );

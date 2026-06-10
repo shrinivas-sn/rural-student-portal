@@ -19,7 +19,7 @@ export async function generateStudentProfilePdf(student: Student) {
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(10);
   doc.setFont("helvetica", "bold");
-  doc.text("GHS Kotabagi — Student Portal", 14, 9);
+  doc.text("Student Portal", 14, 9);
   doc.setFont("helvetica", "normal");
   doc.text("Student Profile Card", W - 14, 9, { align: "right" });
   doc.setTextColor(0, 0, 0);
@@ -118,7 +118,7 @@ export async function generateStudentProfilePdf(student: Student) {
   doc.setFontSize(8);
   doc.setTextColor(160, 160, 160);
   doc.text(
-    `Generated on ${new Date().toLocaleDateString("en-IN")} — GHS Kotabagi Student Portal`,
+    `Generated on ${new Date().toLocaleDateString("en-IN")} — Student Portal`,
     14,
     285,
   );
